@@ -1,78 +1,81 @@
 {
   "extensionName": {
-    "message": "Osprey: Protection du navigateur"
+    "message": "Osprey : Protection du navigateur"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Bloque automatiquement hameçonnage, malwares, arnaques et sites dangereux. Protection gratuite pour naviguer plus sûr."
+    "message": "Bloque hameçonnage, logiciels malveillants, arnaques et sites dangereux. Protection gratuite pour une navigation plus sûre."
   },
   "logoAlt": {
-    "message": "Logo Osprey"
+    "message": "Logo d'Osprey"
   },
-  "warningPageTitle": {
-    "message": "Site web non sécurisé bloqué"
+  "warningProse": {
+    "message": "Site web nuisible bloqué"
   },
   "warningTitle": {
-    "message": "Avertissement: Ce site web est dangereux"
+    "message": "Site web nuisible bloqué"
   },
   "recommendation": {
-    "message": "Osprey a bloqué l'accès à ce site web. Il n'est pas sûr de continuer."
+    "message": "Osprey a bloqué l'accès à ce site web. Il n'est pas prudent de continuer."
   },
-  "details": {
-    "message": "Si vous êtes le propriétaire de ce site web, veuillez contacter le fournisseur de sécurité pour résoudre le problème."
+  "supportContactLabel": {
+    "message": "Besoin d'aide ?"
+  },
+  "supportContactLink": {
+    "message": "Contacter le support"
   },
   "urlLabel": {
-    "message": "URL: "
+    "message": "URL : "
   },
   "reportedByLabel": {
-    "message": "Signalé par: "
+    "message": "Signalé par : "
   },
   "reportedByOthers": {
     "message": "(et ___ autres)"
   },
   "reportedByAlso": {
-    "message": "Aussi signalé par: "
+    "message": "Également signalé par : "
   },
   "reasonLabel": {
-    "message": "Raison: "
+    "message": "Motif : "
   },
   "reportWebsite": {
-    "message": "Signaler ce site comme sûr"
+    "message": "Signaler ce site web comme sûr"
   },
   "allowWebsite": {
-    "message": "Toujours ignorer ce site"
+    "message": "Ajouter le site web aux exclusions"
   },
   "backButton": {
-    "message": "Retour à la sécurité"
+    "message": "Retour en sécurité"
   },
   "continueButton": {
     "message": "Continuer quand même"
   },
-  "version": {
-    "message": "Version: "
-  },
   "websiteLink": {
     "message": "Site web"
   },
-  "privacyPolicy": {
-    "message": "Politique de confidentialité"
+  "openProviderWebsite": {
+    "message": "Cliquez pour ouvrir le site web de ce fournisseur"
   },
-  "termsLink": {
-    "message": "Conditions"
+  "commercialDisabledTooltip": {
+    "message": "Ce fournisseur de protection est désactivé pour les utilisateurs commerciaux."
   },
   "knownSafe": {
-    "message": "Sécurisé connu"
+    "message": "Connu comme sûr"
   },
   "failed": {
-    "message": "Échoué"
+    "message": "Échec"
   },
   "waiting": {
     "message": "En attente"
   },
   "allowed": {
     "message": "Autorisé"
+  },
+  "phishing": {
+    "message": "Hameçonnage"
   },
   "malicious": {
     "message": "Malveillant"
@@ -84,16 +87,13 @@
     "message": "Domaine récemment enregistré"
   },
   "dynamicDns": {
-    "message": "Domaine à DNS dynamique"
-  },
-  "phishing": {
-    "message": "Hameçonnage"
+    "message": "Domaine DNS dynamique"
   },
   "clearAllowedWebsites": {
-    "message": "Effacer la liste des sites autorisés"
+    "message": "Effacer tous les sites web exclus"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Tous les sites autorisés ont été effacés."
+    "message": "Tous les sites web exclus ont été effacés."
   },
   "settingsTitle": {
     "message": "Paramètres"
@@ -101,11 +101,8 @@
   "providersSection": {
     "message": "Fournisseurs de protection"
   },
-  "thirdPartySection": {
-    "message": "Intégrations tierces"
-  },
   "resetDefaultProviders": {
-    "message": "Réinitialiser les fournisseurs par défaut"
+    "message": "Réinitialiser les fournisseurs de protection"
   },
   "resetAll": {
     "message": "Tout réinitialiser"
@@ -117,7 +114,7 @@
     "message": "Ignorer le seuil de blocage"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Lorsque cette option est activée, tout domaine signalé par ce fournisseur est immédiatement bloqué, contournant le seuil de deux fournisseurs. Cela peut augmenter les faux positifs."
+    "message": "Lorsque cette option est activée, tout domaine signalé par ce fournisseur sera immédiatement bloqué, en contournant le seuil de deux fournisseurs. Cela peut augmenter les faux positifs."
   },
   "blockNewlyRegistered": {
     "message": "Bloquer les domaines récemment enregistrés"
@@ -132,10 +129,10 @@
     "message": "Lorsque cette option est activée, ce fournisseur bloque les domaines qu'il a signalés comme suspects, même s'il n'a pas été confirmé qu'ils hébergent du contenu malveillant. Cela peut augmenter les faux positifs."
   },
   "blockDynamicDns": {
-    "message": "Bloquer les domaines utilisant un DNS dynamique"
+    "message": "Bloquer les domaines DNS dynamiques"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Lorsque cette option est activée, ce fournisseur bloque les domaines qui utilisent des services de DNS dynamique, parfois détournés par des acteurs malveillants. Cela peut augmenter les faux positifs."
+    "message": "Lorsque cette option est activée, ce fournisseur bloque les domaines qui utilisent des services DNS dynamiques, parfois détournés par des acteurs malveillants. Cela peut augmenter les faux positifs."
   },
   "applyButton": {
     "message": "Appliquer"
@@ -153,7 +150,7 @@
     "message": "Masquer la clé API"
   },
   "getApiKey": {
-    "message": "Obtenir la clé API"
+    "message": "Obtenir une clé API"
   },
   "toastSaved": {
     "message": "Enregistré."
@@ -162,10 +159,10 @@
     "message": "Échec de l'enregistrement."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Fournisseurs par défaut restaurés."
+    "message": "Fournisseurs de protection restaurés."
   },
   "toastAllSettingsRestored": {
-    "message": "Tous les paramètres restaurés."
+    "message": "Tous les paramètres ont été restaurés."
   },
   "toastSaveApiKeyFirst": {
     "message": "Enregistrez une clé API valide avant d'activer cette intégration."
@@ -174,7 +171,7 @@
     "message": "Échec de la mise à jour de l'état du fournisseur."
   },
   "statusHeadingSecure": {
-    "message": "Vous êtes en sécurité"
+    "message": "Vous êtes protégé"
   },
   "statusHeadingNoProviders": {
     "message": "Aucun fournisseur activé"
@@ -183,10 +180,13 @@
     "message": "Protégé"
   },
   "providersEnabledCount": {
-    "message": "___ sur ___ fournisseurs activés"
+    "message": "___ fournisseurs activés sur ___"
   },
   "openSettings": {
     "message": "Ouvrir les paramètres"
+  },
+  "themeToggleLabel": {
+    "message": "Basculer le mode clair/sombre"
   },
   "unknownOrigin": {
     "message": "Inconnu"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "Indisponible"
   },
-  "contextVerifyFailed": {
-    "message": "Cette page d'avertissement n'a pas pu vérifier un contexte d'action sécurisé. Continuer et autoriser sont désactivés."
-  },
   "providerLogoAlt": {
-    "message": "Logo $1"
+    "message": "Logo de $1"
   },
   "providerNameFallback": {
     "message": "Fournisseur"
+  },
+  "navProviders": {
+    "message": "Fournisseurs"
+  },
+  "navExclusions": {
+    "message": "Exclusions"
+  },
+  "trustedSitesLabel": {
+    "message": "Sites web exclus"
+  },
+  "bypassesLabel": {
+    "message": "Avertissements ignorés"
+  },
+  "addSiteButton": {
+    "message": "Ajouter"
+  },
+  "addSiteAriaLabel": {
+    "message": "Site web à ajouter aux sites web exclus"
+  },
+  "removeExclusionLabel": {
+    "message": "Retirer"
+  },
+  "removeAllForSite": {
+    "message": "Tout retirer"
+  },
+  "temporaryBadge": {
+    "message": "Temporaire"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Cette exclusion expire d'elle-même."
+  },
+  "noTrustedSites": {
+    "message": "Aucun site web exclu pour le moment."
+  },
+  "noBypasses": {
+    "message": "Rien ici pour le moment. Les avertissements que vous ignorez apparaissent dans cette liste."
+  },
+  "exclusionsLockedNote": {
+    "message": "La gestion des sites web exclus a été désactivée par votre administrateur."
+  },
+  "exclusionsLoadError": {
+    "message": "Impossible de charger vos sites web exclus. Essayez de rouvrir cette page."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$ a été ajouté aux sites web exclus.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ est déjà exclu.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Saisissez une adresse de site web valide."
+  },
+  "toastExclusionRemoved": {
+    "message": "Exclusion retirée."
+  },
+  "toastSettingsImported": {
+    "message": "Paramètres importés."
+  },
+  "toastSettingsExported": {
+    "message": "Paramètres exportés."
+  },
+  "toastImportInvalid": {
+    "message": "Ce fichier n'est pas un export de paramètres Osprey valide."
+  },
+  "navAbout": {
+    "message": "À propos"
+  },
+  "aboutLabel": {
+    "message": "À propos"
+  },
+  "aboutVersion": {
+    "message": "Version $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey est un logiciel libre et open source, sous licence GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Tous droits réservés."
+  },
+  "aboutChangelog": {
+    "message": "Journal des modifications"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Site web"
+  },
+  "aboutPrivacy": {
+    "message": "Politique de confidentialité"
+  },
+  "aboutTerms": {
+    "message": "Conditions d'utilisation"
+  },
+  "importSettings": {
+    "message": "Importer les paramètres"
+  },
+  "exportSettings": {
+    "message": "Exporter les paramètres"
+  },
+  "masterDisableAll": {
+    "message": "Désactiver tous les fournisseurs de protection"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Tous les fournisseurs de protection désactivés."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Tous les fournisseurs de protection activés."
+  },
+  "welcomeTitle": {
+    "message": "Bienvenue sur Osprey"
+  },
+  "welcomeIntro": {
+    "message": "La protection d'Osprey est activée. Vous n'avez rien d'autre à faire."
+  },
+  "welcomeWhyHeading": {
+    "message": "Pourquoi en ai-je besoin ?"
+  },
+  "welcomeWhyBody": {
+    "message": "Certains sites web sont faux. Ils se font passer pour votre banque, un livreur ou une plateforme en ligne comme Instagram afin de voler vos mots de passe, vos coordonnées bancaires ou vos informations personnelles. Ces faux sites peuvent avoir l'air très vrais. Osprey en bloque jusqu'à 99 % avant qu'ils ne s'ouvrent pour que vous naviguiez en sécurité."
+  },
+  "welcomeHowHeading": {
+    "message": "Comment ça marche ?"
+  },
+  "welcomeHowStep1": {
+    "message": "Utilisez Internet exactement comme d'habitude."
+  },
+  "welcomeHowStep2": {
+    "message": "Si vous essayez d'ouvrir un site dangereux, Osprey le bloque et affiche une page d'avertissement à la place."
+  },
+  "welcomeHowStep3": {
+    "message": "Appuyez sur le bouton « Retour en sécurité » pour fermer le site dangereux."
+  },
+  "welcomeSafeHeading": {
+    "message": "Les sites sûrs ne sont pas concernés"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey n'intervient que lorsqu'un site est connu pour être dangereux. Tout le reste fonctionne normalement."
+  },
+  "welcomeIconHeading": {
+    "message": "Où est Osprey ?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey travaille discrètement en arrière-plan. L'icône se trouve dans le coin supérieur de votre navigateur (cliquez sur l'icône en forme de pièce de puzzle si vous ne la voyez pas). Vous pouvez cliquer dessus pour voir que vous êtes protégé."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Exemple de la page d'avertissement"
+  },
+  "welcomeDoneButton": {
+    "message": "Compris"
+  },
+  "welcomeLearnMore": {
+    "message": "En savoir plus sur notre site web"
   }
 }

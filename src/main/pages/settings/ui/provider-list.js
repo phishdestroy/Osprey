@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,9 +18,7 @@
 'use strict';
 
 globalThis.OspreyProviderList = (() => {
-    const browserAPI = globalThis.OspreyBrowserAPI;
     const formHelpers = globalThis.OspreyFormHelpers;
-    const messageBus = globalThis.OspreyMessageBus;
     const providerCard = globalThis.OspreyProviderCard;
     const providerCatalog = globalThis.OspreyProviderCatalog;
     const providerStateStore = globalThis.OspreyProviderStateStore;
@@ -36,27 +34,12 @@ globalThis.OspreyProviderList = (() => {
 
     const emitSettingsChanged = () => document.dispatchEvent(new CustomEvent('osprey:settings-changed'));
 
-    function runStoreAction(promise, successMessage, errorMessage) {
+    function runStoreAction(promise, successMessage, errorMessage, successIsError = false) {
         return promise.then(() => {
-            toast.show(successMessage);
+            toast.show(successMessage, successIsError);
             emitSettingsChanged();
         }).catch(error => {
             console.error(errorMessage, error);
-            toast.show(LangUtil.TOAST_FAILED_TO_SAVE, true);
-        });
-    }
-
-    function clearAllowedWebsites() {
-        return browserAPI.runtimeSendMessage({
-            messageType: messageBus.Messages.CLEAR_ALLOWED_WEBSITES,
-        }).then(response => {
-            if (response?.ok) {
-                toast.show(LangUtil.CLEAR_ALLOWED_WEBSITES_MESSAGE);
-            } else {
-                toast.show(LangUtil.TOAST_FAILED_TO_SAVE, true);
-            }
-        }).catch(error => {
-            console.error('ProviderList failed to clear allowed websites', error);
             toast.show(LangUtil.TOAST_FAILED_TO_SAVE, true);
         });
     }
@@ -68,9 +51,7 @@ globalThis.OspreyProviderList = (() => {
             return;
         }
 
-        if (target.id === 'clearAllowedWebsitesBtn') {
-            clearAllowedWebsites();
-        } else if (target.id === 'resetDefaultProvidersBtn') {
+        if (target.id === 'resetDefaultProvidersBtn') {
             runStoreAction(
                 providerStateStore.resetDefaultProviders(),
                 LangUtil.TOAST_DEFAULT_PROVIDERS_RESTORED,
@@ -83,6 +64,60 @@ globalThis.OspreyProviderList = (() => {
                 'ProviderList failed to reset all settings',
             );
         }
+    }
+
+    function createMasterDisableRow(state, runtime) {
+        const isDisabledAll = Boolean(state?.app?.disableAllProviders);
+        const locked = Boolean(runtime?.effectiveState?.app?.lockProviderSettings);
+
+        const row = formHelpers.createElement('div', {
+            className: 'master-disable-row',
+        });
+
+        const label = formHelpers.createElement('span', {
+            className: 'master-disable-label',
+            textContent: LangUtil.MASTER_DISABLE_ALL,
+        });
+
+        const toggle = formHelpers.createElement('span', {
+            className: isDisabledAll ? 'toggle-switch on' : 'toggle-switch off',
+            role: 'switch',
+            ariaChecked: isDisabledAll,
+            tabIndex: locked ? -1 : 0,
+            ariaLabel: LangUtil.MASTER_DISABLE_ALL,
+        });
+
+        if (locked) {
+            toggle.classList.add('disabled');
+            toggle.setAttribute('aria-disabled', 'true');
+        }
+
+        const activate = () => {
+            if (locked) {
+                return;
+            }
+
+            const next = !toggle.classList.contains('on');
+
+            runStoreAction(
+                providerStateStore.setDisableAllProviders(next),
+                next ? LangUtil.TOAST_ALL_PROVIDERS_DISABLED : LangUtil.TOAST_ALL_PROVIDERS_ENABLED,
+                'ProviderList failed to update disable-all state',
+                next,
+            );
+        };
+
+        toggle.addEventListener('click', activate);
+
+        toggle.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                activate();
+            }
+        });
+
+        row.append(label, toggle);
+        return row;
     }
 
     function createSection(title, items, extraHeaderControl = null) {
@@ -117,16 +152,7 @@ globalThis.OspreyProviderList = (() => {
         });
 
         const appState = runtime?.effectiveState?.app;
-        const resetProvidersDisabled = Boolean(appState?.disableResetButtons || appState?.lockSettings);
-        const clearAllowedDisabled = Boolean(appState?.disableClearAllowedWebsites);
-
-        const clearAllowedButton = formHelpers.createElement('button', {
-            id: 'clearAllowedWebsitesBtn',
-            type: 'button',
-            className: 'reset-btn reset-providers-btn clear-allowed-btn',
-            textContent: LangUtil.CLEAR_ALLOWED_WEBSITES,
-            disabled: clearAllowedDisabled,
-        });
+        const resetProvidersDisabled = Boolean(appState?.disableSettingsReset || appState?.lockProviderSettings);
 
         const resetRow = formHelpers.createElement('div', {
             className: 'reset-footer-row',
@@ -149,7 +175,13 @@ globalThis.OspreyProviderList = (() => {
         });
 
         resetRow.append(resetProvidersButton, resetAllButton);
-        footer.append(clearAllowedButton, resetRow);
+        footer.append(resetRow);
+
+        const importExportPage = globalThis.OspreyImportExportPage;
+
+        if (importExportPage) {
+            footer.append(importExportPage.buildControls(runtime));
+        }
         return footer;
     }
 
@@ -176,19 +208,20 @@ globalThis.OspreyProviderList = (() => {
         const providersState = state.providers;
 
         const builtIns = [];
-        const thirdParty = [];
 
         for (let i = 0, len = definitions.length; i < len; i++) {
             const def = definitions[i];
 
-            if (def.kind === 'proxy_builtin') {
+            if (def.kind === 'proxy_builtin' || def.kind === 'direct_static') {
                 builtIns.push(def);
-            } else if (def.kind === 'direct_static') {
-                thirdParty.push(def);
             }
         }
 
         const fragment = document.createDocumentFragment();
+        const masterDisabled = Boolean(state.app?.disableAllProviders);
+
+        fragment.appendChild(createMasterDisableRow(state, runtime));
+
         const builtInLength = builtIns.length;
         const builtInItems = Array.from({length: builtInLength});
 
@@ -198,29 +231,17 @@ globalThis.OspreyProviderList = (() => {
             builtInItems[i] = providerCard.buildProviderCard(def, pState, runtime);
         }
 
-        fragment.appendChild(createSection(
+        const builtInSection = createSection(
             LangUtil.PROVIDERS_SECTION,
             builtInItems,
-        ).section);
-
-        const thirdPartyLength = thirdParty.length;
-        const thirdPartyItems = Array.from({length: thirdPartyLength});
-
-        if (thirdPartyLength > 0) {
-            for (let i = 0; i < thirdPartyLength; i++) {
-                const def = thirdParty[i];
-                const pState = providersState?.[def.id] || defaultProviderState;
-                thirdPartyItems[i] = providerCard.buildProviderCard(def, pState, runtime);
-            }
-        }
-
-        const thirdPartySection = createSection(
-            LangUtil.THIRD_PARTY_SECTION,
-            thirdPartyItems,
         );
 
-        thirdPartySection.section.classList.add('integrations-section');
-        fragment.appendChild(thirdPartySection.section);
+        if (masterDisabled) {
+            builtInSection.inner.classList.add('providers-locked');
+        }
+
+        fragment.appendChild(builtInSection.section);
+
         fragment.appendChild(createResetFooter(runtime));
 
         container.replaceChildren(fragment);

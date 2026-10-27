@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,11 +19,20 @@
 
 globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
     const browserAPI = globalThis.OspreyBrowserAPI;
+    const formHelpers = globalThis.OspreyFormHelpers;
     const providerList = globalThis.OspreyProviderList;
+    const exclusionsPage = globalThis.OspreyExclusionsPage;
+    const aboutPage = globalThis.OspreyAboutPage;
     const providerRuntimeFactory = globalThis.OspreyProviderRuntimeFactory;
+
+    const defaultPage = 'providers';
 
     let cachedExtensionVersion = null;
     let isInitialized = false;
+    let activePage = defaultPage;
+    let currentRuntime = null;
+
+    const navButtons = new Map();
 
     function setTextById(id, text) {
         const element = document.getElementById(id);
@@ -47,8 +56,105 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         }
 
         document.title = LangUtil.SETTINGS_TITLE;
-        setTextById('version', LangUtil.VERSION + cachedExtensionVersion);
+        setTextById('version', cachedExtensionVersion);
         setTextBySelector('.bannerText', LangUtil.TITLE);
+
+        const themeToggle = document.getElementById('themeToggle');
+
+        if (themeToggle !== null) {
+            themeToggle.setAttribute('aria-label', LangUtil.THEME_TOGGLE_LABEL);
+            themeToggle.setAttribute('title', LangUtil.THEME_TOGGLE_LABEL);
+        }
+    }
+
+    const navItems = () => [
+        {
+            page: 'providers',
+            label: LangUtil.NAV_PROVIDERS
+        },
+        {
+            page: 'exclusions',
+            label: LangUtil.NAV_EXCLUSIONS
+        },
+        {
+            page: 'about',
+            label: LangUtil.NAV_ABOUT
+        },
+    ];
+
+    function buildNav() {
+        const nav = document.getElementById('settingsNav');
+
+        if (!nav || navButtons.size > 0) {
+            return;
+        }
+
+        const items = navItems();
+
+        for (let i = 0, len = items.length; i < len; i++) {
+            const item = items[i];
+
+            const button = formHelpers.createElement('button', {
+                type: 'button',
+                className: 'nav-item',
+                textContent: item.label,
+                dataset: {page: item.page},
+                ariaPressed: item.page === activePage,
+            });
+
+            button.addEventListener('click', () => setActivePage(item.page));
+            navButtons.set(item.page, button);
+            nav.appendChild(button);
+        }
+
+        syncNavState();
+    }
+
+    function syncNavState() {
+        for (const [page, button] of navButtons.entries()) {
+            const isActive = page === activePage;
+            button.classList.toggle('active', isActive);
+            button.setAttribute('aria-pressed', String(isActive));
+        }
+    }
+
+    function syncPageVisibility() {
+        const pages = document.querySelectorAll('.settings-page');
+
+        for (let i = 0, len = pages.length; i < len; i++) {
+            const pageElement = pages[i];
+            pageElement.hidden = pageElement.dataset.page !== activePage;
+        }
+    }
+
+    function renderActivePage() {
+        if (activePage === 'about') {
+            aboutPage?.render();
+            return;
+        }
+
+        if (!currentRuntime) {
+            return;
+        }
+
+        if (activePage === 'exclusions') {
+            exclusionsPage?.render(currentRuntime).then(() => {
+                // ignored
+            });
+        } else {
+            providerList.render(currentRuntime.effectiveState, currentRuntime);
+        }
+    }
+
+    function setActivePage(page) {
+        if (!navButtons.has(page)) {
+            return;
+        }
+
+        activePage = page;
+        syncNavState();
+        syncPageVisibility();
+        renderActivePage();
     }
 
     const onRefreshError = error => {
@@ -59,10 +165,21 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         console.error('SettingsPage: initialization failed', error);
     };
 
+    let refreshSequence = 0;
+
     const refresh = async () => {
+        const sequence = ++refreshSequence;
+
         try {
             const runtime = await providerRuntimeFactory.createRuntime();
-            providerList.render(runtime.effectiveState, runtime);
+
+            // A newer refresh has started, so this result may already be stale.
+            if (sequence !== refreshSequence) {
+                return;
+            }
+
+            currentRuntime = runtime;
+            renderActivePage();
         } catch (error) {
             onRefreshError(error);
         }
@@ -74,6 +191,8 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         }
 
         isInitialized = true;
+        buildNav();
+        syncPageVisibility();
         document.addEventListener('osprey:settings-changed', refresh);
 
         refresh().then(initFooter).catch(onInitError);

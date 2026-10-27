@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,6 +32,83 @@ globalThis.OspreyCatalogValidator = (() => {
     ]);
 
     const idPattern = /^[a-z0-9-]+$/;
+    const categoryKeyPattern = /^[a-z0-9_]+$/;
+    // The address is placed before the link's own query, so it must not carry one of its own.
+    const reportEmailPattern = /^[^\s@?&#/:%]+@[^\s@?&#/:%]+\.[^\s@?&#/:%]+$/;
+    // Matches idPattern but collides with Object.prototype members used as keys on plain-object state.
+    const reservedIds = new Set(['constructor', 'prototype']);
+    const maxRegexPatternLength = 512;
+
+    const isSafeRegexPattern = pattern => {
+        if (typeof pattern !== 'string' || pattern.length > maxRegexPatternLength) {
+            return false;
+        }
+
+        let inClass = false;
+        let quantifiers = 0;
+
+        for (let i = 0; i < pattern.length; i++) {
+            const char = pattern[i];
+
+            if (char === '\\') {
+                if (++i >= pattern.length || /[1-9]/.test(pattern[i])) {
+                    return false;
+                }
+                continue;
+            }
+
+            if (char === '[' && !inClass) {
+                inClass = true;
+            } else if (char === ']' && inClass) {
+                inClass = false;
+            } else if (!inClass) {
+                if (char === '(' || char === ')' || char === '|' || char === '{' || char === '}') {
+                    return false;
+                }
+                if (char === '*' || char === '+' || char === '?') {
+                    if (++quantifiers > 1) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return !inClass;
+    };
+
+    const isPrivateHost = hostname => {
+        const host = String(hostname || '').toLowerCase();
+
+        if (!host) {
+            return false;
+        }
+
+        if (host === 'localhost' || host === '[::1]' || host.endsWith('.localhost') || host.endsWith('.local')) {
+            return true;
+        }
+
+        const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+
+        if (!v4) {
+            return false;
+        }
+
+        const a = Number(v4[1]);
+        const b = Number(v4[2]);
+
+        if (a === 127 || a === 10) {
+            return true;
+        }
+
+        if (a === 192 && b === 168) {
+            return true;
+        }
+
+        if (a === 169 && b === 254) {
+            return true;
+        }
+        return a === 172 && b >= 16 && b <= 31;
+    };
+
     const templateRegex = /{lookupValue}|{hostname}|{url}|{apiKey}|{api_key}/g;
 
     const urlValidationCache = new Map();
@@ -80,6 +157,11 @@ globalThis.OspreyCatalogValidator = (() => {
                 fail('unsupported protocol');
             }
 
+            if (parsed.protocol === 'http:' && !isPrivateHost(parsed.hostname)) {
+                cacheUrlResult(strValue, false);
+                fail(`${label} must use https for non-private hosts`);
+            }
+
             cacheUrlResult(strValue, true);
         } catch {
             cacheUrlResult(strValue, false);
@@ -93,7 +175,7 @@ globalThis.OspreyCatalogValidator = (() => {
 
         switch (report.type) {
             case 'mailto_false_positive':
-                if (typeof report.email !== 'string' || !report.email.includes('@')) {
+                if (typeof report.email !== 'string' || !reportEmailPattern.test(report.email)) {
                     fail(`Invalid report email for ${definition.id}`);
                 }
 
@@ -105,12 +187,36 @@ globalThis.OspreyCatalogValidator = (() => {
                 break;
 
             case 'url_template':
-                if (typeof report.template !== 'string' || !report.template.includes('{url}')) {
-                    fail(`URL-template report for ${definition.id} must include {url}`);
+                if (typeof report.template !== 'string' ||
+                    (!report.template.includes('{url}') && !report.template.includes('{hostname}'))) {
+                    fail(`URL-template report for ${definition.id} must include {url} or {hostname}`);
                 }
 
-                ensureUrl(`Template report URL for ${definition.id}`, report.template.replaceAll('{url}', 'https%3A%2F%2Fexample.com'));
+                ensureUrl(`Template report URL for ${definition.id}`,
+                    report.template.replaceAll('{url}', 'https%3A%2F%2Fexample.com').replaceAll('{hostname}', 'example.com'));
                 break;
+        }
+    };
+
+    const validateBlockCategories = definition => {
+        if (definition.blockCategories === undefined) {
+            return;
+        }
+
+        requireArray(definition.blockCategories, `Block categories must be an array for ${definition.id}`);
+        const keys = new Set();
+
+        for (const category of definition.blockCategories) {
+            requireObject(category, `Invalid block category for ${definition.id}`);
+            requirePattern(category.key, categoryKeyPattern, `Invalid block category key for ${definition.id}`);
+            addUnique(keys, category.key, `Duplicate block category for ${definition.id}: ${category.key}`);
+            requireString(category.label, `Missing block category label for ${definition.id}`);
+
+            for (const flag of ['defaultEnabled', 'managedOnly']) {
+                if (category[flag] !== undefined) {
+                    requireBoolean(category[flag], `Invalid block category ${flag} flag for ${definition.id}`);
+                }
+            }
         }
     };
 
@@ -119,6 +225,20 @@ globalThis.OspreyCatalogValidator = (() => {
         requireString(rule.path, `Response rule path missing for ${definition.id}`);
         requireOneOf(String(rule.operator || 'equals'), validRuleOperators, `Invalid response rule operator for ${definition.id}`);
         requireString(rule.result, `Response rule result missing for ${definition.id}`);
+
+        if (String(rule.operator || '') === 'regex') {
+            const pattern = String(rule.value == null ? '' : rule.value);
+
+            if (!isSafeRegexPattern(pattern)) {
+                fail(`Unsafe response rule regex for ${definition.id}`);
+            }
+
+            try {
+                new RegExp(pattern);
+            } catch {
+                fail(`Invalid response rule regex for ${definition.id}`);
+            }
+        }
     };
 
     const templateReplacer = match => {
@@ -189,6 +309,20 @@ globalThis.OspreyCatalogValidator = (() => {
             fail(`Invalid proxy base URL for ${definition.id}`);
         }
 
+        let parsedProxyBase = null;
+
+        try {
+            parsedProxyBase = new URL(proxyBaseUrl);
+        } catch {
+            fail(`Invalid proxy base URL for ${definition.id}`);
+            return;
+        }
+
+        if (parsedProxyBase.protocol !== 'https:' &&
+            !(parsedProxyBase.protocol === 'http:' && isPrivateHost(parsedProxyBase.hostname))) {
+            fail(`Proxy base URL for ${definition.id} must use https for non-private hosts`);
+        }
+
         requirePattern(definition.endpoint, idPattern, `Invalid proxy endpoint for ${definition.id}`);
         addUnique(proxyEndpoints, definition.endpoint, `Duplicate proxy endpoint: ${definition.endpoint}`);
     };
@@ -201,6 +335,10 @@ globalThis.OspreyCatalogValidator = (() => {
 
         requireOneOf(kind, validKinds, `Invalid provider kind for ${id}: ${kind}`);
         requirePattern(id, idPattern, `Invalid provider id: ${id}`);
+
+        if (reservedIds.has(id)) {
+            fail(`Reserved provider id: ${id}`);
+        }
 
         addUnique(state.ids, id, `Duplicate provider id: ${id}`);
         validateAliases(definition, state.aliases);
@@ -220,12 +358,7 @@ globalThis.OspreyCatalogValidator = (() => {
         requireString(definition.icon, `Icon path must be a string for ${id}`);
         requireArray(definition.tags, `Tags must be an array for ${id}`);
         validateReport(definition, definition.report);
-
-        const policyKey = definition.policyKey;
-
-        if (policyKey) {
-            addUnique(state.policyKeys, policyKey, `Duplicate policy key: ${policyKey}`);
-        }
+        validateBlockCategories(definition);
 
         if (kind === 'proxy_builtin') {
             validateProxyBuiltin(definition, state.proxyEndpoints);
@@ -242,7 +375,6 @@ globalThis.OspreyCatalogValidator = (() => {
         const state = {
             ids: new Set(),
             aliases: new Set(),
-            policyKeys: new Set(),
             proxyEndpoints: new Set(),
             groups: new Set(Object.keys(providerGroups || {})),
         };
@@ -254,7 +386,78 @@ globalThis.OspreyCatalogValidator = (() => {
         }
     };
 
+    const seedStateFromExisting = existingDefinitions => {
+        const state = {
+            ids: new Set(),
+            aliases: new Set(),
+            proxyEndpoints: new Set(),
+            groups: new Set(Object.keys(providerGroups || {})),
+        };
+
+        if (!Array.isArray(existingDefinitions)) {
+            return state;
+        }
+
+        for (const definition of existingDefinitions) {
+            if (!definition) {
+                continue;
+            }
+
+            if (definition.id) {
+                state.ids.add(definition.id);
+                state.aliases.add(definition.id);
+            }
+
+            if (Array.isArray(definition.aliases)) {
+                for (const alias of definition.aliases) {
+                    if (alias) {
+                        state.aliases.add(alias);
+                    }
+                }
+            }
+
+            if (definition.kind === 'proxy_builtin' && definition.endpoint) {
+                state.proxyEndpoints.add(definition.endpoint);
+            }
+        }
+        return state;
+    };
+
+    const validateCustom = (customDefinitions, existingDefinitions) => {
+        const valid = [];
+        const errors = [];
+
+        if (!Array.isArray(customDefinitions)) {
+            return {valid, errors};
+        }
+
+        let committed = seedStateFromExisting(existingDefinitions);
+
+        for (const candidate of customDefinitions) {
+            const trial = {
+                ids: new Set(committed.ids),
+                aliases: new Set(committed.aliases),
+                proxyEndpoints: new Set(committed.proxyEndpoints),
+                groups: committed.groups,
+            };
+
+            try {
+                validateDefinition(candidate, trial);
+                valid.push(candidate);
+                committed = trial;
+            } catch (error) {
+                errors.push({
+                    id: candidate && typeof candidate === 'object' ? candidate.id : undefined,
+                    message: error?.message ? error.message : String(error),
+                });
+            }
+        }
+        return {valid, errors};
+    };
+
     return Object.freeze({
         validate,
+        validateCustom,
+        isSafeRegexPattern,
     });
 })();

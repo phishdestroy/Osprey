@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,6 +31,41 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
     const dynamicDns = protectionResult.resultTypes.DYNAMIC_DNS;
 
     const emptyCategoryState = Object.freeze(Object.create(null));
+    const managedBlocklistID = 'managed-blocklist';
+
+    const resolveProxyBaseOverride = raw => {
+        if (typeof raw !== 'string') {
+            return '';
+        }
+
+        const trimmed = raw.trim();
+
+        if (!trimmed) {
+            return '';
+        }
+
+        let parsed;
+
+        try {
+            parsed = new URL(trimmed);
+        } catch {
+            return '';
+        }
+
+        if (!policyService.isAllowedTransport(parsed)) {
+            return '';
+        }
+        return parsed.origin;
+    };
+
+    const resolveRequestTimeoutMs = rawState => {
+        if (rawState === undefined) {
+            return 0;
+        }
+
+        const value = Number(rawState.requestTimeoutMs);
+        return Number.isFinite(value) && value > 0 ? value : 0;
+    };
 
     const resolveBlockCategoryState = (definition, rawState) => {
         const declared = Array.isArray(definition.blockCategories) ? definition.blockCategories : null;
@@ -53,6 +88,7 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
         return Object.freeze(out);
     };
 
+    let generation = 0;
     let cachedRuntime = null;
     let loadingRuntime = null;
     let cachedAppRuntime = null;
@@ -67,8 +103,11 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
             policies,
             appManagedKeys,
             providerManagedIds,
-            providerManagedApiKeyIds,
+            commercialDisabledIds,
         } = policyResult;
+
+        const proxyBaseOverride = resolveProxyBaseOverride(policies.ProxyBaseUrl);
+        const proxyApiKey = proxyBaseOverride && typeof policies.ProxyApiKey === 'string' ? policies.ProxyApiKey.trim() : '';
 
         const definitions = providerCatalog.getAllDefinitions();
         const definitionsLength = definitions.length;
@@ -96,12 +135,23 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
                 Boolean(definition.bypassBlockingThreshold);
 
             const blockCategoryState = resolveBlockCategoryState(definition, rawState);
+            const requestTimeoutMs = resolveRequestTimeoutMs(rawState);
+
+            const effectiveProxyBaseUrl = definition.kind === 'proxy_builtin' && proxyBaseOverride && !providerCatalog.isCustomProvider(definition.id)
+                ? proxyBaseOverride
+                : definition.proxyBaseUrl;
+
+            const effectiveProxyApiKey = definition.kind === 'proxy_builtin' && proxyApiKey && !providerCatalog.isCustomProvider(definition.id)
+                ? proxyApiKey
+                : '';
 
             const provider = Object.freeze({
                 ...definition,
+                proxyBaseUrl: effectiveProxyBaseUrl,
+                proxyApiKey: effectiveProxyApiKey,
                 bypassBlockingThreshold,
                 blockCategoryState,
-                state: Object.freeze({enabled, apiKey, bypassBlockingThreshold, blockCategoryState}),
+                state: Object.freeze({enabled, apiKey, bypassBlockingThreshold, blockCategoryState, requestTimeoutMs}),
                 managed: providerManagedIds.has(definition.id),
             });
 
@@ -131,6 +181,40 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
             }
         }
 
+        const managedBlocklist = Array.isArray(policies.ManagedBlocklist) ?
+            policies.ManagedBlocklist.filter(entry => typeof entry === 'string' && entry.trim()) :
+            [];
+
+        if (managedBlocklist.length > 0) {
+            const managedProvider = Object.freeze({
+                id: managedBlocklistID,
+                kind: 'managed_local',
+                displayName: 'Managed Blocklist',
+                group: 'security_filters',
+                icon: '',
+                aliases: [],
+                enabledByDefault: true,
+                bypassBlockingThreshold: true,
+                blockCategories: [],
+                blockCategoryState: emptyCategoryState,
+                lookupTarget: 'url',
+                tags: ['managed'],
+                report: {type: 'none'},
+                managed: true,
+                state: Object.freeze({
+                    enabled: true,
+                    apiKey: '',
+                    bypassBlockingThreshold: true,
+                    blockCategoryState: emptyCategoryState,
+                    requestTimeoutMs: 0,
+                }),
+            });
+
+            providers.push(managedProvider);
+            providersById.set(managedBlocklistID, managedProvider);
+            blockingProviderIdsByResult[malicious].add(managedBlocklistID);
+        }
+
         providers.sort((a, b) => {
             const orderA = providerGroups[a.group]?.order ?? 999;
             const orderB = providerGroups[b.group]?.order ?? 999;
@@ -143,7 +227,7 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
             policies,
             appManagedKeys,
             providerManagedIds,
-            providerManagedApiKeyIds,
+            commercialDisabledIds,
             providers,
             providersById,
             blockingProviderIdsByResult: Object.freeze(blockingProviderIdsByResult),
@@ -173,12 +257,18 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
             return loadingRuntime;
         }
 
+        const startedAt = generation;
         const loadPromise = buildRuntime();
         loadingRuntime = loadPromise;
 
         try {
-            cachedRuntime = await loadPromise;
-            return cachedRuntime;
+            const runtime = await loadPromise;
+
+            // An invalidation during the build means this runtime was derived from stale state.
+            if (startedAt === generation) {
+                cachedRuntime = runtime;
+            }
+            return runtime;
         } finally {
             if (loadingRuntime === loadPromise) {
                 loadingRuntime = null;
@@ -195,12 +285,17 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
             return loadingAppRuntime;
         }
 
+        const startedAt = generation;
         const loadPromise = buildAppRuntime();
         loadingAppRuntime = loadPromise;
 
         try {
-            cachedAppRuntime = await loadPromise;
-            return cachedAppRuntime;
+            const runtime = await loadPromise;
+
+            if (startedAt === generation) {
+                cachedAppRuntime = runtime;
+            }
+            return runtime;
         } finally {
             if (loadingAppRuntime === loadPromise) {
                 loadingAppRuntime = null;
@@ -209,12 +304,21 @@ globalThis.OspreyProviderRuntimeFactory = (() => {
     };
 
     const invalidate = () => {
+        generation++;
         cachedRuntime = null;
         cachedAppRuntime = null;
+        loadingRuntime = null;
+        loadingAppRuntime = null;
     };
 
+    const remoteConfigStorageKey = 'osprey_remote_config';
+
+    globalThis.OspreyProviderCatalog?.onCustomDefinitionsChanged?.(invalidate);
+
     globalThis.OspreyBrowserAPI.api?.storage?.onChanged?.addListener((changes, area) => {
-        if (area === 'local' && changes?.[providerStateStore.stateKey] || area === 'managed') {
+        const localRelevant = area === 'local' && (changes?.[providerStateStore.stateKey] || changes?.[remoteConfigStorageKey]);
+
+        if (localRelevant || area === 'managed') {
             invalidate();
         }
     });

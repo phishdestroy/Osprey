@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,6 +20,24 @@
 globalThis.OspreyBrowserAPI = (() => {
     const api = globalThis.browser ?? globalThis.chrome;
 
+    // A host call that never settles must not wedge its caller forever. Unlike the old
+    // fake-success timeout, this rejects, so callers see a failure instead of an empty result.
+    const hostCallTimeoutMs = 30000;
+
+    const withTimeout = promise => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            reject(new Error(`OspreyBrowserAPI host call did not settle within ${hostCallTimeoutMs}ms`));
+        }, hostCallTimeoutMs);
+
+        promise.then(value => {
+            clearTimeout(timer);
+            resolve(value);
+        }, error => {
+            clearTimeout(timer);
+            reject(error);
+        });
+    });
+
     const invoke = (context, fn, argCount, arg1, arg2) => {
         if (typeof fn !== 'function') {
             return Promise.resolve(undefined);
@@ -37,7 +55,7 @@ globalThis.OspreyBrowserAPI = (() => {
             }
 
             if (result != null && typeof result.then === 'function') {
-                return result;
+                return withTimeout(result);
             }
             return Promise.resolve(result);
         } catch (error) {

@@ -6,43 +6,46 @@
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Automatikusan blokkolja az adathalászatot, kártevőket, csalásokat és veszélyes oldalakat. Ingyenes, biztonságosabb böngészés."
+    "message": "Blokkolja az adathalászatot, kártevőket, csalásokat és veszélyes webhelyeket. Ingyenes védelem a biztonságos böngészéshez."
   },
   "logoAlt": {
     "message": "Osprey logó"
   },
-  "warningPageTitle": {
-    "message": "Nem biztonságos weboldal blokkolva"
+  "warningProse": {
+    "message": "Káros webhely letiltva"
   },
   "warningTitle": {
-    "message": "Figyelmeztetés: Ez a weboldal nem biztonságos"
+    "message": "Káros webhely letiltva"
   },
   "recommendation": {
-    "message": "Az Osprey blokkolta a hozzáférést ehhez a weboldalhoz. Nem biztonságos a folytatás."
+    "message": "Az Osprey letiltotta a hozzáférést ehhez a webhelyhez. A folytatás nem biztonságos."
   },
-  "details": {
-    "message": "Ha Ön a weboldal tulajdonosa, kérjük vegye fel a kapcsolatot a biztonsági szolgáltatóval a probléma megoldása érdekében."
+  "supportContactLabel": {
+    "message": "Segítségre van szüksége?"
+  },
+  "supportContactLink": {
+    "message": "Kapcsolatfelvétel a támogatással"
   },
   "urlLabel": {
     "message": "URL: "
   },
   "reportedByLabel": {
-    "message": "Jelentette: "
+    "message": "Bejelentette: "
   },
   "reportedByOthers": {
-    "message": "(és ___ másik)"
+    "message": "(és ___ további)"
   },
   "reportedByAlso": {
-    "message": "Szintén jelentette: "
+    "message": "Szintén bejelentette: "
   },
   "reasonLabel": {
     "message": "Ok: "
   },
   "reportWebsite": {
-    "message": "Weboldal jelentése biztonságosként"
+    "message": "Webhely biztonságosként való bejelentése"
   },
   "allowWebsite": {
-    "message": "Weboldal mindig figyelmen kívül hagyása"
+    "message": "Webhely hozzáadása a kivételekhez"
   },
   "backButton": {
     "message": "Vissza a biztonságba"
@@ -50,17 +53,14 @@
   "continueButton": {
     "message": "Folytatás mindenképpen"
   },
-  "version": {
-    "message": "Verzió: "
-  },
   "websiteLink": {
-    "message": "Weboldal"
+    "message": "Webhely"
   },
-  "privacyPolicy": {
-    "message": "Adatvédelmi szabályzat"
+  "openProviderWebsite": {
+    "message": "Kattintson a szolgáltató webhelyének megnyitásához"
   },
-  "termsLink": {
-    "message": "Feltételek"
+  "commercialDisabledTooltip": {
+    "message": "Ez a védelmi szolgáltató kereskedelmi felhasználók számára le van tiltva."
   },
   "knownSafe": {
     "message": "Ismerten biztonságos"
@@ -69,31 +69,31 @@
     "message": "Sikertelen"
   },
   "waiting": {
-    "message": "Várakozás"
+    "message": "Várakozik"
   },
   "allowed": {
-    "message": "Engedélyezett"
+    "message": "Engedélyezve"
+  },
+  "phishing": {
+    "message": "Adathalászat"
   },
   "malicious": {
-    "message": "Rosszindulatú"
+    "message": "Kártékony"
   },
   "suspicious": {
     "message": "Gyanús"
   },
   "newlyRegistered": {
-    "message": "Újonnan regisztrált domain"
+    "message": "Nemrég regisztrált domain"
   },
   "dynamicDns": {
-    "message": "Dinamikus DNS-t használó domain"
-  },
-  "phishing": {
-    "message": "Adathalászat"
+    "message": "Dinamikus DNS-domain"
   },
   "clearAllowedWebsites": {
-    "message": "Engedélyezett weboldalak listájának törlése"
+    "message": "Összes kizárt webhely törlése"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Az összes engedélyezett weboldal törölve lett."
+    "message": "Az összes kizárt webhely törölve lett."
   },
   "settingsTitle": {
     "message": "Beállítások"
@@ -101,41 +101,38 @@
   "providersSection": {
     "message": "Védelmi szolgáltatók"
   },
-  "thirdPartySection": {
-    "message": "Harmadik féltől származó integrációk"
-  },
   "resetDefaultProviders": {
-    "message": "Alapértelmezett szolgáltatók visszaállítása"
+    "message": "Védelmi szolgáltatók visszaállítása"
   },
   "resetAll": {
     "message": "Összes visszaállítása"
   },
   "fieldLabelApiKey": {
-    "message": "API kulcs"
+    "message": "API-kulcs"
   },
   "bypassBlockingThreshold": {
     "message": "Blokkolási küszöb figyelmen kívül hagyása"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Ha engedélyezve van, az e szolgáltató által megjelölt bármely domaint azonnal blokkolja, megkerülve a két szolgáltatós küszöböt. Ez növelheti a téves riasztások számát."
+    "message": "Ha engedélyezve van, a szolgáltató által megjelölt bármely domain azonnal letiltásra kerül, megkerülve a kétszolgáltatós küszöböt. Ez növelheti a téves riasztások számát."
   },
   "blockNewlyRegistered": {
-    "message": "Újonnan regisztrált domainek blokkolása"
+    "message": "Nemrég regisztrált domainek blokkolása"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Ha engedélyezve van, ez a szolgáltató blokkolja azokat a domaineket, amelyeket az elmúlt 90 napban regisztráltak. Ez növelheti a téves riasztások számát."
+    "message": "Ha engedélyezve van, ez a szolgáltató letiltja az elmúlt 90 napban regisztrált domaineket. Ez növelheti a téves riasztások számát."
   },
   "blockSuspicious": {
     "message": "Gyanús domainek blokkolása"
   },
   "blockSuspiciousTooltip": {
-    "message": "Ha engedélyezve van, ez a szolgáltató blokkolja azokat a domaineket, amelyeket gyanúsként jelölt meg, még akkor is, ha nem nyert megerősítést, hogy káros tartalmat tárolnak. Ez növelheti a téves riasztások számát."
+    "message": "Ha engedélyezve van, ez a szolgáltató letiltja az általa gyanúsként megjelölt domaineket, még akkor is, ha nem erősítették meg, hogy kártékony tartalmat szolgálnak ki. Ez növelheti a téves riasztások számát."
   },
   "blockDynamicDns": {
-    "message": "Dinamikus DNS-t használó domainek blokkolása"
+    "message": "Dinamikus DNS-domainek blokkolása"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Ha engedélyezve van, ez a szolgáltató blokkolja azokat a domaineket, amelyek dinamikus DNS-szolgáltatásokat használnak, amelyekkel a fenyegető szereplők olykor visszaélnek. Ez növelheti a téves riasztások számát."
+    "message": "Ha engedélyezve van, ez a szolgáltató letiltja a dinamikus DNS-szolgáltatásokat használó domaineket, amelyekkel a fenyegető szereplők időnként visszaélnek. Ez növelheti a téves riasztások számát."
   },
   "applyButton": {
     "message": "Alkalmaz"
@@ -144,63 +141,231 @@
     "message": "Hivatalos partner"
   },
   "indicatorIpProtected": {
-    "message": "IP-cím védett"
+    "message": "IP-cím védve"
   },
   "showApiKey": {
-    "message": "API kulcs megjelenítése"
+    "message": "API-kulcs megjelenítése"
   },
   "hideApiKey": {
-    "message": "API kulcs elrejtése"
+    "message": "API-kulcs elrejtése"
   },
   "getApiKey": {
-    "message": "API kulcs lekérése"
+    "message": "API-kulcs beszerzése"
   },
   "toastSaved": {
     "message": "Mentve."
   },
   "toastFailedToSave": {
-    "message": "Mentés sikertelen."
+    "message": "A mentés sikertelen."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Alapértelmezett szolgáltatók visszaállítva."
+    "message": "Védelmi szolgáltatók visszaállítva."
   },
   "toastAllSettingsRestored": {
-    "message": "Minden beállítás visszaállítva."
+    "message": "Az összes beállítás visszaállítva."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Mentsen el egy érvényes API kulcsot az integráció engedélyezése előtt."
+    "message": "Az integráció engedélyezése előtt mentsen el egy érvényes API-kulcsot."
   },
   "toastFailedToUpdateState": {
     "message": "A szolgáltató állapotának frissítése sikertelen."
   },
   "statusHeadingSecure": {
-    "message": "Biztonságban van"
+    "message": "Ön védve van"
   },
   "statusHeadingNoProviders": {
     "message": "Nincs engedélyezett szolgáltató"
   },
   "statusIconAltProtected": {
-    "message": "Védett"
+    "message": "Védve"
   },
   "providersEnabledCount": {
-    "message": "___ / ___ szolgáltató engedélyezve"
+    "message": "___/___ szolgáltató engedélyezve"
   },
   "openSettings": {
     "message": "Beállítások megnyitása"
+  },
+  "themeToggleLabel": {
+    "message": "Világos/sötét mód váltása"
   },
   "unknownOrigin": {
     "message": "Ismeretlen"
   },
   "urlUnavailable": {
-    "message": "Nem elérhető"
-  },
-  "contextVerifyFailed": {
-    "message": "Ez a figyelmeztető oldal nem tudta ellenőrizni a biztonságos műveleti környezetet. A folytatás és az engedélyezés le van tiltva."
+    "message": "Nem érhető el"
   },
   "providerLogoAlt": {
     "message": "$1 logó"
   },
   "providerNameFallback": {
     "message": "Szolgáltató"
+  },
+  "navProviders": {
+    "message": "Szolgáltatók"
+  },
+  "navExclusions": {
+    "message": "Kivételek"
+  },
+  "trustedSitesLabel": {
+    "message": "Kizárt webhelyek"
+  },
+  "bypassesLabel": {
+    "message": "Figyelmen kívül hagyott figyelmeztetések"
+  },
+  "addSiteButton": {
+    "message": "Hozzáadás"
+  },
+  "addSiteAriaLabel": {
+    "message": "A kizárt webhelyekhez hozzáadandó webhely"
+  },
+  "removeExclusionLabel": {
+    "message": "Eltávolítás"
+  },
+  "removeAllForSite": {
+    "message": "Összes eltávolítása"
+  },
+  "temporaryBadge": {
+    "message": "Ideiglenes"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Ez a kivétel magától lejár."
+  },
+  "noTrustedSites": {
+    "message": "Még nincsenek kizárt webhelyek."
+  },
+  "noBypasses": {
+    "message": "Itt még nincs semmi. Az általad figyelmen kívül hagyott figyelmeztetések ebben a listában jelennek meg."
+  },
+  "exclusionsLockedNote": {
+    "message": "A kizárt webhelyek kezelését a rendszergazdád kikapcsolta."
+  },
+  "exclusionsLoadError": {
+    "message": "Nem sikerült betölteni a kizárt webhelyeidet. Próbáld meg újra megnyitni ezt az oldalt."
+  },
+  "toastExclusionAdded": {
+    "message": "A(z) $host$ hozzáadva a kizárt webhelyekhez.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "A(z) $host$ már ki van zárva.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Adj meg egy érvényes webhelycímet."
+  },
+  "toastExclusionRemoved": {
+    "message": "Kivétel eltávolítva."
+  },
+  "toastSettingsImported": {
+    "message": "Beállítások importálva."
+  },
+  "toastSettingsExported": {
+    "message": "Beállítások exportálva."
+  },
+  "toastImportInvalid": {
+    "message": "Ez a fájl nem érvényes Osprey-beállításexport."
+  },
+  "navAbout": {
+    "message": "Névjegy"
+  },
+  "aboutLabel": {
+    "message": "Névjegy"
+  },
+  "aboutVersion": {
+    "message": "Verzió: $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Az Osprey szabad és nyílt forráskódú szoftver, a GNU General Public License v3 licenc alatt."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Minden jog fenntartva."
+  },
+  "aboutChangelog": {
+    "message": "Változásnapló"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Webhely"
+  },
+  "aboutPrivacy": {
+    "message": "Adatvédelmi szabályzat"
+  },
+  "aboutTerms": {
+    "message": "Szolgáltatási feltételek"
+  },
+  "importSettings": {
+    "message": "Beállítások importálása"
+  },
+  "exportSettings": {
+    "message": "Beállítások exportálása"
+  },
+  "masterDisableAll": {
+    "message": "Az összes védelmi szolgáltató letiltása"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Az összes védelmi szolgáltató letiltva."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Az összes védelmi szolgáltató engedélyezve."
+  },
+  "welcomeTitle": {
+    "message": "Üdvözli az Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Az Osprey védelme aktív. Nincs más teendője."
+  },
+  "welcomeWhyHeading": {
+    "message": "Miért van erre szükségem?"
+  },
+  "welcomeWhyBody": {
+    "message": "Egyes weboldalak hamisak. A bankjának, egy futárcégnek vagy egy online platformnak, például az Instagramnak adják ki magukat, hogy ellopják a jelszavait, a banki adatait vagy a személyes adatait. Ezek a hamis oldalak nagyon valódinak tűnhetnek. Az Osprey akár 99%-ukat blokkolja, mielőtt megnyílnának, hogy a böngészése biztonságos maradjon."
+  },
+  "welcomeHowHeading": {
+    "message": "Hogyan működik?"
+  },
+  "welcomeHowStep1": {
+    "message": "Használja az internetet pontosan úgy, ahogy eddig."
+  },
+  "welcomeHowStep2": {
+    "message": "Ha veszélyes weboldalt próbál megnyitni, az Osprey blokkolja, és helyette egy figyelmeztető oldalt mutat."
+  },
+  "welcomeHowStep3": {
+    "message": "Nyomja meg a 'Vissza a biztonságba' gombot a veszélyes weboldal bezárásához."
+  },
+  "welcomeSafeHeading": {
+    "message": "A biztonságos oldalakat nem érinti"
+  },
+  "welcomeSafeBody": {
+    "message": "Az Osprey csak akkor lép közbe, ha egy oldal ismerten veszélyes. Minden más a megszokott módon működik."
+  },
+  "welcomeIconHeading": {
+    "message": "Hol van az Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Az Osprey csendben, a háttérben működik. Az ikon a böngésző felső sarkában található (kattintson a kirakódarab ikonra, ha nem látja). Rákattintva láthatja, hogy védve van."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Példa a figyelmeztető oldalra"
+  },
+  "welcomeDoneButton": {
+    "message": "Értem"
+  },
+  "welcomeLearnMore": {
+    "message": "További információ a weboldalunkon"
   }
 }

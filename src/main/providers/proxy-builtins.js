@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,6 +18,9 @@
 'use strict';
 
 (() => {
+    const defaultProxyBaseURL = 'https://api.osprey.ac';
+    globalThis.OspreyDefaultProxyBaseUrl = defaultProxyBaseURL;
+
     Object.defineProperty(globalThis, 'OspreyProxyBuiltins', {
         configurable: true,
         enumerable: true,
@@ -41,7 +44,7 @@
 
             const buildMonomorphicShape = def => Object.freeze({
                 kind: 'proxy_builtin',
-                proxyBaseUrl: 'https://api.osprey.ac',
+                proxyBaseUrl: defaultProxyBaseURL,
                 id: def.id,
                 aliases: def.aliases || [],
                 displayName: def.displayName,
@@ -52,7 +55,7 @@
                 blockCategories: def.blockCategories || emptyBlockCategories,
                 endpoint: def.endpoint,
                 tags: def.tags || ['proxy'],
-                policyKey: def.policyKey,
+
                 report: def.report,
                 lookupTarget: def.lookupTarget || 'url',
                 website: def.website || '',
@@ -68,7 +71,7 @@
 
             const cloudflareReport = Object.freeze({
                 type: 'url_template',
-                template: 'https://radar.cloudflare.com/domains/feedback/{url}',
+                template: 'https://radar.cloudflare.com/domains/feedback/{hostname}',
             });
 
             const spamhausReport = Object.freeze({
@@ -97,7 +100,6 @@
                     blockCategories: alphaMountainBlockCategories,
                     endpoint: 'alphamountain',
                     tags: ['proxy', 'partner'],
-                    policyKey: 'AlphaMountainEnabled',
                     report: externalUrlReport('https://alphamountain.freshdesk.com/support/tickets/new'),
                 }),
 
@@ -112,7 +114,6 @@
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'bforeai',
                     tags: ['proxy', 'partner'],
-                    policyKey: 'BforeAIEnabled',
                     report: externalUrlReport('https://bfore.ai/support'),
                 }),
 
@@ -127,7 +128,6 @@
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'chainpatrol',
                     tags: ['proxy', 'partner'],
-                    policyKey: 'ChainPatrolEnabled',
                     report: externalUrlReport('https://app.chainpatrol.io/dispute'),
                 }),
 
@@ -142,7 +142,6 @@
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'izoologic',
                     tags: ['proxy', 'partner'],
-                    policyKey: 'iZOOlogicEnabled',
                     report: mailtoReport('reporting.cti@izoologic.com', 'iZOOlogic GetUrlVerdict API'),
                 }),
 
@@ -157,7 +156,6 @@
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'precisionsec',
                     tags: ['proxy', 'hostname_only', 'partner'],
-                    policyKey: 'PrecisionSecEnabled',
                     report: mailtoReport('info@precisionsec.com', 'PrecisionSec Check Domain API'),
                 }),
 
@@ -173,7 +171,6 @@
                     endpoint: 'adguard-dns',
                     lookupTarget: 'hostname',
                     tags: ['proxy', 'hostname_only'],
-                    policyKey: 'AdGuardDNSEnabled',
                     report: mailtoReport('support@adguard.com', 'AdGuard Public DNS'),
                 }),
 
@@ -187,8 +184,20 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: true,
                     endpoint: 'aa419',
-                    policyKey: 'AA419Enabled',
                     report: externalUrlReport('https://wiki.aa419.org/index.php/Contact_Us'),
+                }),
+
+                hostnameBuiltin({
+                    id: 'acomics',
+                    website: 'https://acomics.ru/?utm_source=osprey',
+                    aliases: ['acomics'],
+                    displayName: 'Acomics Anti-Spam',
+                    group: providerGroups.feeds.id,
+                    icon: 'assets/providers/acomics.avif',
+                    enabledByDefault: true,
+                    bypassBlockingThreshold: false, // keep this 'false'
+                    endpoint: 'acomics',
+                    report: mailtoReport('support@osprey.ac', 'Acomics Anti-Spam'),
                 }),
 
                 hostnameBuiltin({
@@ -201,7 +210,6 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'cloudflare',
-                    policyKey: 'CloudflareEnabled',
                     report: cloudflareReport,
                 }),
 
@@ -215,7 +223,6 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'control-d',
-                    policyKey: 'ControlDEnabled',
                     report: mailtoReport('help@controld.com', 'Control D \'no-malware-typo\' DNS'),
                 }),
 
@@ -229,22 +236,7 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: true,
                     endpoint: 'openphish',
-                    policyKey: 'OpenPhishEnabled',
                     report: mailtoReport('support@openphish.com', 'OpenPhish Public List'),
-                }),
-
-                hostnameBuiltin({
-                    id: 'phishdestroy',
-                    website: 'https://phishdestroy.io/?utm_source=osprey',
-                    aliases: ['phishDestroy'],
-                    displayName: 'PhishDestroy',
-                    group: providerGroups.feeds.id,
-                    icon: 'assets/providers/phishdestroy.avif',
-                    enabledByDefault: true,
-                    bypassBlockingThreshold: false, // keep this 'false'
-                    endpoint: 'phishdestroy',
-                    policyKey: 'PhishDestroyEnabled',
-                    report: externalUrlReport('https://phishdestroy.io/appeals'),
                 }),
 
                 hostnameBuiltin({
@@ -255,9 +247,8 @@
                     group: providerGroups.feeds.id,
                     icon: 'assets/providers/phishuntio.avif',
                     enabledByDefault: true,
-                    bypassBlockingThreshold: true,
+                    bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'phishunt-io',
-                    policyKey: 'PhishuntIOEnabled',
                     report: mailtoReport('info@phishunt.io', 'Phishunt.io Feed'),
                 }),
 
@@ -271,7 +262,6 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'quad9',
-                    policyKey: 'Quad9Enabled',
                     report: externalUrlReport('https://quad9.net/support/contact'),
                 }),
 
@@ -285,22 +275,7 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'red-flag-domains',
-                    policyKey: 'RedFlagDomainsEnabled',
                     report: mailtoReport('hello@red.flag.domains', 'Red Flag Domains List'),
-                }),
-
-                hostnameBuiltin({
-                    id: 'securefeed',
-                    website: 'https://securefeed.com/?utm_source=osprey',
-                    aliases: ['securefeed'],
-                    displayName: 'SecureFeed',
-                    group: providerGroups.feeds.id,
-                    icon: 'assets/providers/securefeed.avif',
-                    enabledByDefault: true,
-                    bypassBlockingThreshold: false, // keep this 'false'
-                    endpoint: 'securefeed',
-                    policyKey: 'SecureFeedEnabled',
-                    report: mailtoReport('contact@securefeed.com', 'SecureFeed Host List'),
                 }),
 
                 hostnameBuiltin({
@@ -313,13 +288,12 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: true,
                     endpoint: 'sinking-yachts',
-                    policyKey: 'SinkingYachtsEnabled',
                     report: mailtoReport('sinkingyachts@gmail.com', 'SinkingYachts List'),
                 }),
 
                 hostnameBuiltin({
                     id: 'switch-ch',
-                    website: 'https://www.switch.ch/?utm_source=osprey',
+                    website: 'https://www.switch.ch/en/dns-firewall/?utm_source=osprey',
                     aliases: ['switchCH'],
                     displayName: 'Switch.ch',
                     group: providerGroups.security_filters.id,
@@ -327,7 +301,6 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'switch-ch',
-                    policyKey: 'SwitchCHEnabled',
                     report: mailtoReport('dnsfirewall@switch.ch', 'Switch.ch Public DNS'),
                 }),
 
@@ -341,7 +314,6 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: true,
                     endpoint: 'threatfox',
-                    policyKey: 'THREATfoxEnabled',
                     report: spamhausReport,
                 }),
 
@@ -355,7 +327,6 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: true,
                     endpoint: 'urlhaus',
-                    policyKey: 'URLhausEnabled',
                     report: spamhausReport,
                 }),
 
@@ -369,7 +340,6 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: false, // keep this 'false'
                     endpoint: 'urlabuse',
-                    policyKey: 'URLAbuseEnabled',
                     report: mailtoReport('info@urlabuse.com', 'URLAbuse Lookup API'),
                 }),
 
@@ -383,8 +353,7 @@
                     enabledByDefault: true,
                     bypassBlockingThreshold: true,
                     endpoint: 'validin',
-                    policyKey: 'ValidinEnabled',
-                    report: mailtoReport('lets.talk@validin.com', 'Validin Public Phish Feeds'),
+                    report: mailtoReport('lets.talk@validin.com', 'Validin Community Edition'),
                 }),
             ]);
 

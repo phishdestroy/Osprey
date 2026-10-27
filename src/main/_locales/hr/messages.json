@@ -6,22 +6,25 @@
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Automatski blokira phishing, zlonamjerni softver, prijevare i opasne stranice. Besplatna zaštita za sigurnije pregledavanje."
+    "message": "Blokira phishing, zlonamjerni softver, prijevare i opasne web-stranice. Besplatna zaštita za sigurnije pregledavanje."
   },
   "logoAlt": {
     "message": "Osprey logotip"
   },
-  "warningPageTitle": {
-    "message": "Nesigurna web-stranica blokirana"
+  "warningProse": {
+    "message": "Štetna web-stranica blokirana"
   },
   "warningTitle": {
-    "message": "Upozorenje: Ova web-stranica nije sigurna"
+    "message": "Štetna web-stranica blokirana"
   },
   "recommendation": {
-    "message": "Osprey je blokirao pristup ovoj web-stranici. Nije sigurno nastaviti."
+    "message": "Osprey je blokirao pristup ovoj web-stranici. Nastavak nije siguran."
   },
-  "details": {
-    "message": "Ako ste vlasnik ove web-stranice, obratite se sigurnosnom pružatelju za rješavanje problema."
+  "supportContactLabel": {
+    "message": "Trebate pomoć?"
+  },
+  "supportContactLink": {
+    "message": "Kontaktirajte podršku"
   },
   "urlLabel": {
     "message": "URL: "
@@ -30,7 +33,7 @@
     "message": "Prijavio: "
   },
   "reportedByOthers": {
-    "message": "(i ___ ostalih)"
+    "message": "(i još ___)"
   },
   "reportedByAlso": {
     "message": "Također prijavio: "
@@ -42,37 +45,37 @@
     "message": "Prijavi ovu web-stranicu kao sigurnu"
   },
   "allowWebsite": {
-    "message": "Uvijek zanemarivati ovu web-stranicu"
+    "message": "Dodaj web-stranicu u iznimke"
   },
   "backButton": {
-    "message": "Natrag na sigurnost"
+    "message": "Natrag na sigurno"
   },
   "continueButton": {
-    "message": "Svejedno nastavi"
-  },
-  "version": {
-    "message": "Verzija: "
+    "message": "Ipak nastavi"
   },
   "websiteLink": {
     "message": "Web-stranica"
   },
-  "privacyPolicy": {
-    "message": "Pravila privatnosti"
+  "openProviderWebsite": {
+    "message": "Kliknite za otvaranje web-stranice ovog pružatelja"
   },
-  "termsLink": {
-    "message": "Uvjeti"
+  "commercialDisabledTooltip": {
+    "message": "Ovaj pružatelj zaštite onemogućen je za komercijalne korisnike."
   },
   "knownSafe": {
-    "message": "Poznato sigurno"
+    "message": "Poznato kao sigurno"
   },
   "failed": {
     "message": "Neuspješno"
   },
   "waiting": {
-    "message": "Čekanje"
+    "message": "Na čekanju"
   },
   "allowed": {
     "message": "Dopušteno"
+  },
+  "phishing": {
+    "message": "Krađa identiteta"
   },
   "malicious": {
     "message": "Zlonamjerno"
@@ -84,16 +87,13 @@
     "message": "Nedavno registrirana domena"
   },
   "dynamicDns": {
-    "message": "Domena s dinamičkim DNS-om"
-  },
-  "phishing": {
-    "message": "Krađa identiteta"
+    "message": "Domena dinamičkog DNS-a"
   },
   "clearAllowedWebsites": {
-    "message": "Obriši popis dopuštenih web-stranica"
+    "message": "Očisti sve isključene web-stranice"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Sve dopuštene web-stranice su obrisane."
+    "message": "Sve isključene web-stranice su očišćene."
   },
   "settingsTitle": {
     "message": "Postavke"
@@ -101,14 +101,11 @@
   "providersSection": {
     "message": "Pružatelji zaštite"
   },
-  "thirdPartySection": {
-    "message": "Integracije trećih strana"
-  },
   "resetDefaultProviders": {
-    "message": "Vrati zadane pružatelje"
+    "message": "Vrati pružatelje zaštite na zadano"
   },
   "resetAll": {
-    "message": "Vrati sve"
+    "message": "Vrati sve na zadano"
   },
   "fieldLabelApiKey": {
     "message": "API ključ"
@@ -117,13 +114,13 @@
     "message": "Zanemari prag blokiranja"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Kada je omogućeno, svaka domena koju ovaj pružatelj označi bit će odmah blokirana, zaobilazeći prag dvaju pružatelja. To može povećati broj lažno pozitivnih rezultata."
+    "message": "Kada je omogućeno, svaka domena koju ovaj pružatelj označi bit će odmah blokirana, zaobilazeći prag od dva pružatelja. To može povećati broj lažno pozitivnih rezultata."
   },
   "blockNewlyRegistered": {
     "message": "Blokiraj nedavno registrirane domene"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Kada je omogućeno, ovaj pružatelj blokira domene koje su registrirane unutar posljednjih 90 dana. To može povećati broj lažno pozitivnih rezultata."
+    "message": "Kada je omogućeno, ovaj pružatelj blokira domene registrirane u posljednjih 90 dana. To može povećati broj lažno pozitivnih rezultata."
   },
   "blockSuspicious": {
     "message": "Blokiraj sumnjive domene"
@@ -132,7 +129,7 @@
     "message": "Kada je omogućeno, ovaj pružatelj blokira domene koje je označio kao sumnjive, čak i ako nije potvrđeno da udomljuju zlonamjerni sadržaj. To može povećati broj lažno pozitivnih rezultata."
   },
   "blockDynamicDns": {
-    "message": "Blokiraj domene s dinamičkim DNS-om"
+    "message": "Blokiraj domene dinamičkog DNS-a"
   },
   "blockDynamicDnsTooltip": {
     "message": "Kada je omogućeno, ovaj pružatelj blokira domene koje koriste usluge dinamičkog DNS-a, koje ponekad zloupotrebljavaju akteri prijetnji. To može povećati broj lažno pozitivnih rezultata."
@@ -153,7 +150,7 @@
     "message": "Sakrij API ključ"
   },
   "getApiKey": {
-    "message": "Dohvati API ključ"
+    "message": "Nabavi API ključ"
   },
   "toastSaved": {
     "message": "Spremljeno."
@@ -162,22 +159,22 @@
     "message": "Spremanje nije uspjelo."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Zadani pružatelji vraćeni."
+    "message": "Pružatelji zaštite vraćeni."
   },
   "toastAllSettingsRestored": {
     "message": "Sve postavke vraćene."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Spremi valjani API ključ prije omogućavanja ove integracije."
+    "message": "Spremite valjani API ključ prije omogućavanja ove integracije."
   },
   "toastFailedToUpdateState": {
     "message": "Ažuriranje stanja pružatelja nije uspjelo."
   },
   "statusHeadingSecure": {
-    "message": "Zaštićeni ste"
+    "message": "Sigurni ste"
   },
   "statusHeadingNoProviders": {
-    "message": "Nema omogućenih pružatelja"
+    "message": "Nijedan pružatelj nije omogućen"
   },
   "statusIconAltProtected": {
     "message": "Zaštićeno"
@@ -188,19 +185,187 @@
   "openSettings": {
     "message": "Otvori postavke"
   },
+  "themeToggleLabel": {
+    "message": "Promijeni svijetli/tamni način"
+  },
   "unknownOrigin": {
     "message": "Nepoznato"
   },
   "urlUnavailable": {
     "message": "Nedostupno"
   },
-  "contextVerifyFailed": {
-    "message": "Ova stranica s upozorenjem nije mogla provjeriti siguran kontekst radnje. Nastavi i dopusti su onemogućeni."
-  },
   "providerLogoAlt": {
     "message": "$1 logotip"
   },
   "providerNameFallback": {
     "message": "Pružatelj"
+  },
+  "navProviders": {
+    "message": "Pružatelji"
+  },
+  "navExclusions": {
+    "message": "Iznimke"
+  },
+  "trustedSitesLabel": {
+    "message": "Isključene web-stranice"
+  },
+  "bypassesLabel": {
+    "message": "Zanemarena upozorenja"
+  },
+  "addSiteButton": {
+    "message": "Dodaj"
+  },
+  "addSiteAriaLabel": {
+    "message": "Web-stranica za dodavanje u isključene web-stranice"
+  },
+  "removeExclusionLabel": {
+    "message": "Ukloni"
+  },
+  "removeAllForSite": {
+    "message": "Ukloni sve"
+  },
+  "temporaryBadge": {
+    "message": "Privremeno"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Ova iznimka istječe sama od sebe."
+  },
+  "noTrustedSites": {
+    "message": "Još nema isključenih web-stranica."
+  },
+  "noBypasses": {
+    "message": "Ovdje još nema ničega. Upozorenja koja zanemarite pojavljuju se na ovom popisu."
+  },
+  "exclusionsLockedNote": {
+    "message": "Upravljanje isključenim web-stranicama isključio je vaš administrator."
+  },
+  "exclusionsLoadError": {
+    "message": "Nije moguće učitati vaše isključene web-stranice. Pokušajte ponovno otvoriti ovu stranicu."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$ dodan je u isključene web-stranice.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ već je isključen.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Unesite valjanu adresu web-stranice."
+  },
+  "toastExclusionRemoved": {
+    "message": "Iznimka uklonjena."
+  },
+  "toastSettingsImported": {
+    "message": "Postavke uvezene."
+  },
+  "toastSettingsExported": {
+    "message": "Postavke izvezene."
+  },
+  "toastImportInvalid": {
+    "message": "Ta datoteka nije valjani izvoz postavki Osprey."
+  },
+  "navAbout": {
+    "message": "O aplikaciji"
+  },
+  "aboutLabel": {
+    "message": "O aplikaciji"
+  },
+  "aboutVersion": {
+    "message": "Verzija $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey je slobodan softver otvorenog koda, licenciran pod GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Sva prava pridržana."
+  },
+  "aboutChangelog": {
+    "message": "Zapisnik promjena"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Web-stranica"
+  },
+  "aboutPrivacy": {
+    "message": "Pravila o privatnosti"
+  },
+  "aboutTerms": {
+    "message": "Uvjeti pružanja usluge"
+  },
+  "importSettings": {
+    "message": "Uvezi postavke"
+  },
+  "exportSettings": {
+    "message": "Izvezi postavke"
+  },
+  "masterDisableAll": {
+    "message": "Onemogući sve pružatelje zaštite"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Svi pružatelji zaštite onemogućeni."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Svi pružatelji zaštite omogućeni."
+  },
+  "welcomeTitle": {
+    "message": "Dobro došli u Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Zaštita Ospreya je aktivirana. Ne trebate ništa više učiniti."
+  },
+  "welcomeWhyHeading": {
+    "message": "Zašto mi ovo treba?"
+  },
+  "welcomeWhyBody": {
+    "message": "Neke web stranice su lažne. Pretvaraju se da su vaša banka, dostavna tvrtka ili online platforma poput Instagrama kako bi ukrale vaše lozinke, bankovne podatke ili osobne podatke. Te lažne stranice mogu izgledati vrlo stvarno. Osprey blokira do 99 % njih prije nego što se otvore kako bi vaše pregledavanje bilo sigurno."
+  },
+  "welcomeHowHeading": {
+    "message": "Kako radi?"
+  },
+  "welcomeHowStep1": {
+    "message": "Koristite internet točno kao i uvijek."
+  },
+  "welcomeHowStep2": {
+    "message": "Ako pokušate otvoriti opasnu stranicu, Osprey je blokira i umjesto nje prikazuje stranicu upozorenja."
+  },
+  "welcomeHowStep3": {
+    "message": "Pritisnite gumb 'Natrag na sigurno' da biste zatvorili opasnu stranicu."
+  },
+  "welcomeSafeHeading": {
+    "message": "Sigurne stranice nisu pogođene"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey se uključuje samo kada je stranica poznata kao opasna. Sve ostalo radi normalno."
+  },
+  "welcomeIconHeading": {
+    "message": "Gdje je Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey tiho radi u pozadini. Ikona je u gornjem kutu preglednika (kliknite ikonu dijela slagalice ako je ne vidite). Možete je kliknuti da vidite da ste zaštićeni."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Primjer stranice upozorenja"
+  },
+  "welcomeDoneButton": {
+    "message": "Razumijem"
+  },
+  "welcomeLearnMore": {
+    "message": "Saznajte više na našoj web stranici"
   }
 }

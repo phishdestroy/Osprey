@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -63,7 +63,7 @@ globalThis.OspreyRequestBuilder = (() => {
         });
     };
 
-    const buildProxyRequest = (provider, url) => {
+    const buildProxyRequest = (provider, url, providerState = {}) => {
         const base = String(provider.proxyBaseUrl || '');
         const end = String(provider.endpoint || '');
 
@@ -82,21 +82,24 @@ globalThis.OspreyRequestBuilder = (() => {
 
         const proxyUrl = `${baseLen === base.length ? base : base.slice(0, baseLen)}/${endStart === 0 ? end : end.slice(endStart)}`;
 
+        const tenantKey = typeof provider.proxyApiKey === 'string' ? provider.proxyApiKey : '';
+        const headers = tenantKey ? {...proxyHeaders, 'X-Osprey-Tenant-Key': tenantKey} : proxyHeaders;
+
         return {
             url: proxyUrl,
             options: {
                 method: 'POST',
-                headers: proxyHeaders,
+                headers,
                 body: JSON.stringify({
-                    url: urlService.normalizeUrl(url),
+                    url: urlService.normalizeLookupUrl(url),
                 }),
             },
-            timeoutMs: 7000,
+            timeoutMs: providerState.requestTimeoutMs > 0 ? providerState.requestTimeoutMs : 7000,
             lookupKey: urlService.lookupValueForTarget(url, provider.lookupTarget),
         };
     };
 
-    const buildDirectRequest = (provider, url, apiKey = '') => {
+    const buildDirectRequest = (provider, url, apiKey = '', providerState = {}) => {
         const parsed = urlService.parseHttpUrl(url);
 
         if (!parsed) {
@@ -105,9 +108,10 @@ globalThis.OspreyRequestBuilder = (() => {
         }
 
         const request = provider.request || {};
-        const normUrl = urlService.normalizeUrl(parsed);
+        const normUrl = urlService.normalizeLookupUrl(parsed);
         const hostname = parsed.hostname;
-        const lookupValue = urlService.lookupValueForTarget(parsed, provider.lookupTarget || 'url');
+        const lookupKey = urlService.lookupValueForTarget(parsed, provider.lookupTarget || 'url');
+        const lookupValue = provider.lookupTarget === 'hostname' ? lookupKey : normUrl;
 
         const reqHeaders = request.headers;
         const headers = {};
@@ -132,7 +136,7 @@ globalThis.OspreyRequestBuilder = (() => {
             }
         }
 
-        if (method === 'POST' && !headers['Content-Type']) {
+        if (method === 'POST' && !Object.keys(headers).some(name => name.toLowerCase() === 'content-type')) {
             headers['Content-Type'] = request.contentType || 'application/json';
         }
 
@@ -140,6 +144,10 @@ globalThis.OspreyRequestBuilder = (() => {
 
         if (!(timeoutMs > 0)) {
             timeoutMs = 7000;
+        }
+
+        if (providerState.requestTimeoutMs > 0) {
+            timeoutMs = providerState.requestTimeoutMs;
         }
 
         return {
@@ -150,14 +158,14 @@ globalThis.OspreyRequestBuilder = (() => {
                 body: method === 'POST' ? replaceTemplate(request.bodyTemplate, normUrl, hostname, lookupValue, apiKey, false) : undefined,
             },
             timeoutMs,
-            lookupKey: lookupValue,
+            lookupKey,
         };
     };
 
     const buildRequest = (provider, url, providerState = {}) =>
         provider.kind === 'proxy_builtin' ?
-            buildProxyRequest(provider, url) :
-            buildDirectRequest(provider, url, providerState.apiKey || '');
+            buildProxyRequest(provider, url, providerState) :
+            buildDirectRequest(provider, url, providerState.apiKey || '', providerState);
 
     return Object.freeze({
         buildRequest,

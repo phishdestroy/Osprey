@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,6 +20,7 @@
 globalThis.OspreyResponseRuleEngine = (() => {
     const defaultResult = 'ALLOWED';
     const maxCacheSize = 5000;
+    const maxRegexInputLength = 1024;
 
     const operators = Object.freeze(Object.assign(Object.create(null), {
         greater_than: (actual, expected) => Number(actual) > Number(expected),
@@ -156,6 +157,12 @@ globalThis.OspreyResponseRuleEngine = (() => {
         }
 
         if (operator === 'regex') {
+            if (!globalThis.OspreyCatalogValidator?.isSafeRegexPattern(expected) ||
+                String(actual ?? '').length > maxRegexInputLength) {
+                console.warn('OspreyResponseRuleEngine rejected unsafe regex rule or oversized input');
+                return false;
+            }
+
             try {
                 let rx = lruGet(regexCache, expected);
 

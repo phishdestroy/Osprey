@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -68,19 +68,29 @@ globalThis.OspreyProviderCard = (() => {
         }
     };
 
-    const createExternalLinkText = (rawUrl, label, className, providerId) => {
+    const createExternalLinkText = (rawUrl, label, className, providerId, accessibleName, titleText) => {
         const safeUrl = sanitizeExternalUrl(rawUrl);
 
         if (!safeUrl) {
             return null;
         }
 
-        const link = formHelpers.createElement('div', {
+        const linkProps = {
             className,
             textContent: label,
             role: 'link',
             tabIndex: 0,
-        });
+        };
+
+        if (accessibleName) {
+            linkProps.ariaLabel = accessibleName;
+        }
+
+        if (titleText) {
+            linkProps.title = titleText;
+        }
+
+        const link = formHelpers.createElement('div', linkProps);
 
         const open = () => openExternalUrl(safeUrl, providerId);
 
@@ -100,26 +110,54 @@ globalThis.OspreyProviderCard = (() => {
         return link;
     };
 
-    function onHeaderClick(event) {
-        if (!event.target.closest('.provider-toggle-wrap')) {
-            const currentItem = headerContextMap.get(event.currentTarget);
+    function isItemEnabled(header) {
+        const toggle = header.querySelector('.toggle-switch');
+        return toggle ? toggle.classList.contains(onString) : true;
+    }
 
-            if (currentItem) {
-                const expanded = currentItem.classList.toggle('expanded');
-                event.currentTarget.setAttribute('aria-expanded', String(expanded));
+    function isExpandGatedOnEnabled(item) {
+        return item.dataset.expandGate === 'enabled';
+    }
+
+    function setItemExpandable(item, isEnabled) {
+        const expandable = isExpandGatedOnEnabled(item) ? isEnabled : true;
+        const expandButton = item.querySelector('.expand-arrow');
+
+        if (!expandable) {
+            item.classList.remove('expanded');
+        }
+
+        if (expandButton) {
+            expandButton.hidden = !expandable;
+
+            if (!expandable) {
+                expandButton.setAttribute('aria-expanded', 'false');
             }
         }
     }
 
-    function onHeaderKeyDown(event) {
-        if ((event.key === enterString || event.key === spaceString) && event.target === event.currentTarget) {
-            event.preventDefault();
-            const currentItem = headerContextMap.get(event.currentTarget);
+    function onHeaderClick(event) {
+        if (event.target.closest('.provider-toggle-wrap')) {
+            return;
+        }
 
-            if (currentItem) {
-                const expanded = currentItem.classList.toggle('expanded');
-                event.currentTarget.setAttribute('aria-expanded', String(expanded));
-            }
+        const header = event.currentTarget;
+        const currentItem = headerContextMap.get(header);
+
+        if (!currentItem) {
+            return;
+        }
+
+        if (isExpandGatedOnEnabled(currentItem) && !isItemEnabled(header)) {
+            setItemExpandable(currentItem, false);
+            return;
+        }
+
+        const expanded = currentItem.classList.toggle('expanded');
+        const expandButton = header.querySelector('.expand-arrow');
+
+        if (expandButton) {
+            expandButton.setAttribute('aria-expanded', String(expanded));
         }
     }
 
@@ -233,38 +271,48 @@ globalThis.OspreyProviderCard = (() => {
         return indicators;
     }
 
-    function createHeaderToggle(isEnabled) {
+    function createHeaderToggle(isEnabled, providerName) {
         return formHelpers.createElement('span', {
             className: isEnabled ? 'toggle-switch on' : 'toggle-switch off',
             role: 'switch',
             ariaChecked: isEnabled,
             tabIndex: 0,
+            ariaLabel: providerName,
         });
     }
 
     function createProviderHeader(definition, iconUrl, isEnabled, indicators = []) {
         const header = createDiv('provider-header');
-        const toggleSwitch = createHeaderToggle(isEnabled);
+        const providerName = formHelpers.normalizeProviderName(definition.displayName) || 'Unnamed Provider';
+        const toggleSwitch = createHeaderToggle(isEnabled, providerName);
 
-        header.tabIndex = 0;
-        header.setAttribute('role', 'button');
-        header.setAttribute('aria-expanded', 'false');
+        const expandButton = formHelpers.createElement('button', {
+            type: 'button',
+            className: 'expand-arrow',
+            ariaLabel: providerName,
+            attributes: {
+                'aria-expanded': 'false',
+            },
+        }, formHelpers.createElement('span', {
+            className: 'expand-arrow-glyph',
+            textContent: '▼',
+            attributes: {
+                'aria-hidden': 'true',
+            },
+        }));
 
         header.append(
             createProviderLogo(definition.displayName, iconUrl),
 
             formHelpers.createElement('span', {
                 className: 'provider-name',
-                textContent: formHelpers.normalizeProviderName(definition.displayName) || 'Unnamed Provider',
+                textContent: providerName,
             }),
 
             ...indicators,
             createDiv('provider-toggle-wrap', toggleSwitch),
 
-            formHelpers.createElement('span', {
-                className: 'expand-arrow',
-                textContent: '▼',
-            }),
+            expandButton,
         );
         return {header, toggleSwitch};
     }
@@ -276,14 +324,13 @@ globalThis.OspreyProviderCard = (() => {
     }
 
     function wireProviderInteractions(item, header, toggleSwitch, providerId, options = {}) {
-        const isThirdParty = options.isThirdParty === true;
+        const requiresApiKey = options.requiresApiKey === true;
         const getApiKey = options.getApiKey || null;
         const onStateChanged = options.onStateChanged || null;
         const disabled = options.disabled === true;
 
         headerContextMap.set(header, item);
         header.addEventListener(clickString, onHeaderClick, captureListenerOptions);
-        header.addEventListener(keydownString, onHeaderKeyDown, captureListenerOptions);
 
         const handleToggleClick = () => {
             if (disabled) {
@@ -293,17 +340,19 @@ globalThis.OspreyProviderCard = (() => {
             const wasEnabled = toggleSwitch.classList.contains(onString);
             const nextState = !wasEnabled;
 
-            if (nextState && isThirdParty && getApiKey) {
+            if (nextState && requiresApiKey && getApiKey) {
                 const key = getApiKey();
 
                 if (!key?.trim()) {
                     toast.show(LangUtil.TOAST_SAVE_API_KEY_FIRST, true);
                     setToggleVisualState(toggleSwitch, false);
+                    setItemExpandable(item, false);
                     return;
                 }
             }
 
             setToggleVisualState(toggleSwitch, nextState);
+            setItemExpandable(item, nextState);
 
             providerStateStore.setProviderEnabled(providerId, nextState)
                 .then(() => {
@@ -314,6 +363,7 @@ globalThis.OspreyProviderCard = (() => {
                 .catch(error => {
                     console.error(`ProviderCard failed to persist enabled state for provider '${providerId}'`, error);
                     setToggleVisualState(toggleSwitch, wasEnabled);
+                    setItemExpandable(item, wasEnabled);
                     toast.show(LangUtil.TOAST_FAILED_TO_UPDATE_STATE, true);
                 });
         };
@@ -437,7 +487,8 @@ globalThis.OspreyProviderCard = (() => {
     }
 
     function createBlockCategoriesControl(definition, providerState, disabled) {
-        const categories = Array.isArray(definition.blockCategories) ? definition.blockCategories : null;
+        const declaredCategories = Array.isArray(definition.blockCategories) ? definition.blockCategories : null;
+        const categories = declaredCategories ? declaredCategories.filter(entry => !entry.managedOnly) : null;
 
         if (!categories || categories.length === 0) {
             return null;
@@ -449,6 +500,15 @@ globalThis.OspreyProviderCard = (() => {
             container.append(createBlockCategoryRow(definition, category, providerState, disabled));
         }
         return container;
+    }
+
+    function applyCommercialDisabledState(item, toggleSwitch) {
+        item.classList.add('commercial-disabled');
+        item.title = LangUtil.COMMERCIAL_DISABLED_TOOLTIP;
+        item.dataset.expandGate = 'enabled';
+
+        setToggleVisualState(toggleSwitch, false);
+        setItemExpandable(item, false);
     }
 
     function createCardShell(className, id, definition, iconUrl, isEnabled, indicators = []) {
@@ -472,10 +532,21 @@ globalThis.OspreyProviderCard = (() => {
             buildIndicators(definition),
         );
 
-        const websiteLink = createExternalLinkText(definition.website, LangUtil.WEBSITE_LINK + ' ↗', 'provider-website-link', definition.id);
+        const builtInProviderName = formHelpers.normalizeProviderName(definition.displayName) || definition.id;
+
+        const websiteLink = createExternalLinkText(definition.website,
+            LangUtil.WEBSITE_LINK + ' ↗',
+            'provider-website-link', definition.id,
+            `${builtInProviderName}, ${LangUtil.WEBSITE_LINK}`,
+            LangUtil.OPEN_PROVIDER_WEBSITE
+        );
+
+        const commercialDisabled = Boolean(runtime?.commercialDisabledIds?.has(definition.id));
 
         const isDisabled = Boolean(
-            runtime?.effectiveState?.app?.lockSettings ||
+            commercialDisabled ||
+            runtime?.effectiveState?.app?.lockProviderSettings ||
+            runtime?.effectiveState?.app?.disableAllProviders ||
             runtime?.providerManagedIds?.has(definition.id),
         );
 
@@ -493,32 +564,50 @@ globalThis.OspreyProviderCard = (() => {
         });
 
         item.append(header, body);
+
+        const masterDisabled = Boolean(runtime?.effectiveState?.app?.disableAllProviders);
+
+        if (masterDisabled) {
+            item.dataset.expandGate = 'enabled';
+        }
+
+        setItemExpandable(item, !masterDisabled);
+
+        if (commercialDisabled) {
+            applyCommercialDisabledState(item, toggleSwitch);
+        }
         return item;
     }
 
-    function createThirdPartyCard(definition, providerState, iconUrl, runtime = null) {
+    function createDirectProviderCard(definition, providerState, iconUrl, runtime = null) {
         const isEnabled = Boolean(providerState?.enabled);
         const savedApiKey = String(providerState?.apiKey || '');
 
         const {item, header, toggleSwitch, body} = createCardShell(
-            'third-party',
+            'direct-provider',
             definition.id,
             definition,
             iconUrl,
             isEnabled,
         );
 
+        const masterDisabled = Boolean(runtime?.effectiveState?.app?.disableAllProviders);
+        const commercialDisabled = Boolean(runtime?.commercialDisabledIds?.has(definition.id));
+
         const fieldsLocked = Boolean(
-            runtime?.effectiveState?.app?.lockSettings ||
-            runtime?.effectiveState?.app?.disableThirdPartyIntegrations ||
-            runtime?.providerManagedApiKeyIds?.has(definition.id),
+            commercialDisabled ||
+            runtime?.effectiveState?.app?.lockProviderSettings ||
+            masterDisabled
         );
 
         const toggleLocked = Boolean(
-            runtime?.effectiveState?.app?.lockSettings ||
-            runtime?.effectiveState?.app?.disableThirdPartyIntegrations ||
+            commercialDisabled ||
+            runtime?.effectiveState?.app?.lockProviderSettings ||
+            masterDisabled ||
             runtime?.providerManagedIds?.has(definition.id),
         );
+
+        const providerName = formHelpers.normalizeProviderName(definition.displayName) || definition.id;
 
         const passwordField = formHelpers.createPasswordField({
             value: formHelpers.sanitizeMultiline(savedApiKey, formHelpers.maxAPIKeyLength),
@@ -527,12 +616,13 @@ globalThis.OspreyProviderCard = (() => {
 
         const applyButton = formHelpers.createElement('button', {
             type: 'button',
-            className: 'action-btn apply-btn third-party-apply-btn',
+            className: 'action-btn apply-btn direct-provider-apply-btn',
             textContent: LangUtil.APPLY_BUTTON,
             disabled: true,
         });
 
-        const apiKeyLink = createExternalLinkText(definition.apiKeyUrl, LangUtil.GET_API_KEY + ' ↗', 'api-key-link-text', definition.id);
+        const apiKeyLink = createExternalLinkText(definition.apiKeyUrl, LangUtil.GET_API_KEY + ' ↗',
+            'api-key-link-text', definition.id, `${providerName}, ${LangUtil.GET_API_KEY}`);
 
         passwordField.input.disabled = fieldsLocked;
 
@@ -555,12 +645,7 @@ globalThis.OspreyProviderCard = (() => {
                     await providerStateStore.setProviderApiKey(definition.id, apiKey);
 
                     if (apiKey.length === 0) {
-                        const sharedMembers = providerCatalog.getSharedGroupMembersById(definition.id);
-                        const idsToDisable = sharedMembers.length > 0 ? sharedMembers : [definition.id];
-
-                        for (const memberId of idsToDisable) {
-                            await providerStateStore.setProviderEnabled(memberId, false);
-                        }
+                        await providerStateStore.setProviderEnabled(definition.id, false);
 
                         setToggleVisualState(toggleSwitch, false);
                     }
@@ -581,7 +666,10 @@ globalThis.OspreyProviderCard = (() => {
             apiKeyLink,
         );
 
-        const websiteLink = createExternalLinkText(definition.website, LangUtil.WEBSITE_LINK + ' ↗', 'provider-website-link', definition.id);
+        const websiteLink = createExternalLinkText(definition.website, LangUtil.WEBSITE_LINK + ' ↗',
+            'provider-website-link', definition.id, `${providerName}, ${LangUtil.WEBSITE_LINK}`,
+            LangUtil.OPEN_PROVIDER_WEBSITE);
+
         const bypassControl = createBypassThresholdControl(definition, providerState, toggleLocked);
 
         body.append(...[
@@ -594,12 +682,23 @@ globalThis.OspreyProviderCard = (() => {
         const getSavedKeyField = () => String(providerState?.apiKey || '');
 
         wireProviderInteractions(item, header, toggleSwitch, definition.id, {
-            isThirdParty: providerCatalog.requiresApiKey(definition),
+            requiresApiKey: providerCatalog.requiresApiKey(definition),
             getApiKey: getSavedKeyField,
             disabled: toggleLocked,
         });
 
         item.append(header, body);
+
+        if (masterDisabled) {
+            item.dataset.expandGate = 'enabled';
+        }
+
+        setItemExpandable(item, !masterDisabled);
+
+        if (commercialDisabled) {
+            applyCommercialDisabledState(item, toggleSwitch);
+        }
+
         syncApplyState();
         return item;
     }
@@ -615,7 +714,7 @@ globalThis.OspreyProviderCard = (() => {
         if (kind === 'proxy_builtin') {
             return createBuiltInCard(definition, providerState, iconUrl, runtime);
         } else if (kind === 'direct_static') {
-            return createThirdPartyCard(definition, providerState, iconUrl, runtime);
+            return createDirectProviderCard(definition, providerState, iconUrl, runtime);
         }
         return null;
     }

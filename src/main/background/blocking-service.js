@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,9 +21,11 @@ globalThis.OspreyBlockingService = (() => {
     const badgeService = globalThis.OspreyBadgeService;
     const browserAPI = globalThis.OspreyBrowserAPI;
     const cacheService = globalThis.OspreyCacheService;
+    const eventLogService = globalThis.OspreyEventLogService;
     const messages = globalThis.OspreyMessageBus.Messages;
     const providerEngine = globalThis.OspreyProviderEngine;
     const providerRuntimeFactory = globalThis.OspreyProviderRuntimeFactory;
+    const policyService = globalThis.OspreyPolicyService;
     const resultAggregationService = globalThis.OspreyResultAggregationService;
     const urlService = globalThis.OspreyUrlService;
 
@@ -37,12 +39,28 @@ globalThis.OspreyBlockingService = (() => {
 
     const buildNavigationKey = (tabId, normalizedUrl) => `${tabId}::${normalizedUrl}`;
 
+    // Synthetic origin for verdicts produced by local domain intelligence rather than a provider.
+    const domainIntelOrigin = 'osprey';
+
+    // A lookalike the user already allowed (whole host, or by continuing past the warning) is not blocked again.
+    const isUserAllowedLookalike = async (normalizedUrl, parsed) => {
+        if (await cacheService.matchesGlobalPattern(normalizedUrl)) {
+            return true;
+        }
+
+        const entry = await cacheService.getAllowedEntry(domainIntelOrigin, urlService.canonicalizeHostname(parsed.hostname));
+        return Boolean(entry);
+    };
+
     const getBlockingThreshold = enabledCount => enabledCount >= 4 ? 2 : 1;
 
-    const getPayloadSignature = p => `${p.count}|${p.primaryOrigin}|${p.primaryResult}|${p.systems.join(',')}`;
+    const getPayloadSignature = p => `${p.known}|${p.count}|${p.remaining}|${p.total}|${p.primaryOrigin}|${p.primaryResult}|${p.systems.join(',')}`;
 
     const getBlockingAnalysis = (runtime, blockedContext, result) => {
         const blockedOrigins = blockedContext?.origins;
+        if (result === 'lookalike' && blockedOrigins?.includes(domainIntelOrigin)) {
+            return {blockedCount: 1, thresholdBypassed: true, requiredBlockedCount: 1};
+        }
         const supportedOrigins = runtime?.blockingProviderIdsByResult?.[result];
 
         if (!supportedOrigins?.size || !blockedOrigins?.length) {
@@ -118,10 +136,14 @@ globalThis.OspreyBlockingService = (() => {
         if (!context) {
             return {
                 messageType: messages.BLOCKED_COUNTER_PONG,
+                known: false,
                 count: 0,
                 systems: [],
                 primaryOrigin: null,
                 primaryResult: null,
+                remaining: 0,
+                total: 0,
+                blockedUrl: '',
             };
         }
 
@@ -130,10 +152,14 @@ globalThis.OspreyBlockingService = (() => {
 
         return {
             messageType: messages.BLOCKED_COUNTER_PONG,
+            known: true,
             count: systems.length,
             systems,
             primaryOrigin,
             primaryResult,
+            remaining: context.remaining,
+            total: context.total,
+            blockedUrl: typeof context.url === 'string' ? context.url : '',
         };
     };
 
@@ -157,7 +183,37 @@ globalThis.OspreyBlockingService = (() => {
         }
     };
 
+    const getBlockedUrlFromWarningPage = warningPageUrl => {
+        if (typeof warningPageUrl !== 'string' || warningPageUrl.length === 0) {
+            return '';
+        }
+
+        try {
+            return new URL(warningPageUrl).searchParams.get('url') || '';
+        } catch {
+            return '';
+        }
+    };
+
+    const reactivateForWarningPage = async (tabId, warningPageUrl) => {
+        await resultAggregationService.ensureHydrated();
+
+        let changed = resultAggregationService.reactivate(tabId);
+        const blockedUrl = getBlockedUrlFromWarningPage(warningPageUrl);
+
+        if (blockedUrl && resultAggregationService.adoptForUrl(tabId, blockedUrl)) {
+            changed = true;
+        }
+
+        if (changed) {
+            lastBlockedSignatureByTab.delete(tabId);
+            await resultAggregationService.persist();
+        }
+    };
+
     const pushBlockedContextUpdate = async tabId => {
+        await resultAggregationService.ensureHydrated();
+
         if (!resultAggregationService.isRedirected(tabId)) {
             pendingBlockedPayloadByTab.delete(tabId);
             lastBlockedSignatureByTab.delete(tabId);
@@ -198,13 +254,20 @@ globalThis.OspreyBlockingService = (() => {
             return;
         }
 
+        const warningPageUrl = port?.sender?.url || port?.sender?.tab?.url || '';
+
         warningPortsByTab.set(tabId, port);
-        resultAggregationService.markWarningPageReady(tabId);
 
         port.onMessage.addListener(msg => {
-            if (msg?.messageType === messages.BLOCKED_COUNTER_PING && warningPortsByTab.get(tabId) === port) {
-                sendCurrentBlockedContext(tabId, port);
+            if (msg?.messageType !== messages.BLOCKED_COUNTER_PING) {
+                return;
             }
+
+            reactivateForWarningPage(tabId, warningPageUrl).then(() => {
+                if (warningPortsByTab.get(tabId) === port) {
+                    sendCurrentBlockedContext(tabId, port);
+                }
+            });
         });
 
         port.onDisconnect.addListener(() => {
@@ -213,12 +276,35 @@ globalThis.OspreyBlockingService = (() => {
             }
         });
 
-        sendCurrentBlockedContext(tabId, port);
-        pendingBlockedPayloadByTab.delete(tabId);
+        resultAggregationService.ensureHydrated().then(() => {
+            if (warningPortsByTab.get(tabId) !== port) {
+                return;
+            }
+
+            reactivateForWarningPage(tabId, warningPageUrl).then(() => {
+                if (warningPortsByTab.get(tabId) !== port) {
+                    return;
+                }
+
+                resultAggregationService.markWarningPageReady(tabId);
+                sendCurrentBlockedContext(tabId, port);
+                pendingBlockedPayloadByTab.delete(tabId);
+            });
+        });
     };
 
     const clearBlockedUI = async tabId => {
         resultAggregationService.clear(tabId);
+        await resultAggregationService.persist();
+        lastBlockedSignatureByTab.delete(tabId);
+        pendingBlockedPayloadByTab.delete(tabId);
+        badgeService.clear(tabId);
+    };
+
+    const retireBlockedUI = async tabId => {
+        await resultAggregationService.ensureHydrated();
+        resultAggregationService.retire(tabId);
+        await resultAggregationService.persist();
         lastBlockedSignatureByTab.delete(tabId);
         pendingBlockedPayloadByTab.delete(tabId);
         badgeService.clear(tabId);
@@ -230,7 +316,9 @@ globalThis.OspreyBlockingService = (() => {
         pendingBlockedPayloadByTab.delete(tabId);
     };
 
-    const markWarningPageReady = tabId => {
+    const markWarningPageReady = async (tabId, warningPageUrl) => {
+        await resultAggregationService.ensureHydrated();
+        await reactivateForWarningPage(tabId, warningPageUrl);
         resultAggregationService.markWarningPageReady(tabId);
         return pushBlockedContextUpdate(tabId);
     };
@@ -247,7 +335,7 @@ globalThis.OspreyBlockingService = (() => {
 
     const sendToSafety = async tabId => {
         await providerEngine.abortTab(tabId);
-        await clearBlockedUI(tabId);
+        await retireBlockedUI(tabId);
 
         try {
             await browserAPI.tabsUpdate(tabId, {url: 'about:newtab'});
@@ -273,8 +361,14 @@ globalThis.OspreyBlockingService = (() => {
         }
     };
 
-    const handleProtectionResult = async (tabId, navigationUrl, runtime, protectionResult) => {
+    const handleProtectionResult = async (tabId, navigationUrl, runtime, protectionResult, originalUrl = navigationUrl) => {
         if (!protectionResult?.isBlocking) {
+            return;
+        }
+
+        await resultAggregationService.ensureHydrated();
+
+        if (resultAggregationService.isRetired(tabId)) {
             return;
         }
 
@@ -285,6 +379,14 @@ globalThis.OspreyBlockingService = (() => {
         }
 
         resultAggregationService.recordBlockingResult(tabId, navigationUrl, protectionResult.origin, protectionResult.result);
+
+        if (runtime.effectiveState.app.notificationProtection === 'on') {
+            globalThis.OspreyNotificationService?.blockForUrl?.(originalUrl).catch(error => {
+                console.warn('OspreyBlockingService failed to block notifications', error);
+            });
+        }
+
+        await resultAggregationService.persist();
 
         const blockedContext = resultAggregationService.getBlockedContext(tabId);
         const analysis = getBlockingAnalysis(runtime, blockedContext, protectionResult.result);
@@ -308,12 +410,14 @@ globalThis.OspreyBlockingService = (() => {
             url: navigationUrl,
             origin: protectionResult.origin,
             result: protectionResult.result,
-            tabId,
         });
 
-        await browserAPI.tabsUpdate(tabId, {url: warningUrl}).then(() => pushBlockedContextUpdate(tabId)).then(() => {
-            // ignored
-        });
+        try {
+            await browserAPI.tabsUpdate(tabId, {url: warningUrl});
+            await pushBlockedContextUpdate(tabId);
+        } catch (error) {
+            console.warn(`OspreyBlockingService failed to redirect tab ${tabId} to the warning page`, error);
+        }
     };
 
     const handleNavigation = async details => {
@@ -340,22 +444,61 @@ globalThis.OspreyBlockingService = (() => {
                 return;
             }
 
-            if (runtime.effectiveState.app.hidePopupPanel && details.url.includes('/pages/popup/popup-page.html')) {
-                return;
-            }
-
+            await resultAggregationService.ensureHydrated();
             resultAggregationService.beginNavigation(details.tabId);
             resultAggregationService.setFrameZeroUrl(details.tabId, normalizedUrl);
             lastBlockedSignatureByTab.delete(details.tabId);
 
             badgeService.clear(details.tabId);
 
+            const intelMode = runtime.effectiveState.app.domainIntelMode;
+
+            if ((intelMode === 'warn' || intelMode === 'block') && globalThis.OspreyDomainIntel) {
+                let finding;
+                let shortEditDistance = false;
+
+                try {
+                    finding = globalThis.OspreyDomainIntel.analyze(
+                        parsed.hostname, runtime.effectiveState.app.protectedDomains
+                    );
+
+                    if (finding?.detail === 'edit_distance') {
+                        shortEditDistance =
+                            globalThis.OspreyDomainIntel.registrable(finding.target).split('.')[0].length <= 5;
+                    }
+                } catch (error) {
+                    console.warn('OspreyBlockingService domain intelligence analysis failed', error);
+                    finding = null;
+                }
+
+                if (finding) {
+                    eventLogService.recordLocal('domain_intel', {
+                        url: normalizedUrl, kind: finding.kind, target: finding.target, detail: finding.detail,
+                    });
+
+                    const managedDecision = intelMode === 'block' && finding.kind === 'protected_lookalike'
+                        ? await cacheService.getManagedListDecision(normalizedUrl) : null;
+
+                    if (intelMode === 'block' && finding.kind === 'protected_lookalike' &&
+                        !shortEditDistance && !(managedDecision.allowed && !managedDecision.blocked) &&
+                        !(managedDecision.blocked !== true && await isUserAllowedLookalike(normalizedUrl, parsed))) {
+                        await handleProtectionResult(details.tabId, normalizedUrl, runtime,
+                            globalThis.OspreyProtectionResult.create({
+                                url: normalizedUrl,
+                                result: 'lookalike',
+                                origin: domainIntelOrigin,
+                            }), details.url);
+                        return;
+                    }
+                }
+            }
+
             await providerEngine.scanUrl({
                 tabId: details.tabId,
                 url: normalizedUrl,
                 providers: runtime.providers,
                 expirationSeconds: runtime.effectiveState.app.cacheExpirationSeconds,
-                onResult: res => handleProtectionResult(details.tabId, normalizedUrl, runtime, res).then(() => {
+                onResult: res => handleProtectionResult(details.tabId, normalizedUrl, runtime, res, details.url).then(() => {
                     // ignored
                 }),
             });
@@ -367,6 +510,14 @@ globalThis.OspreyBlockingService = (() => {
     };
 
     const allowWebsite = async (tabId, blockedUrl) => {
+        const restrictions = await policyService.getActionRestrictions();
+
+        if (restrictions.hideWarningProceedButton || restrictions.lockUserAllowlist ||
+            restrictions.disableUserAllowlist) {
+            console.warn('OspreyBlockingService refused ALLOW_WEBSITE under managed policy');
+            return {ok: false, navigated: false};
+        }
+
         const parsed = urlService.parseHttpUrl(blockedUrl);
 
         if (!parsed) {
@@ -375,25 +526,62 @@ globalThis.OspreyBlockingService = (() => {
 
         const runtime = await providerRuntimeFactory.createRuntime();
         const normalizedUrl = urlService.normalizeUrl(parsed);
+
+        await resultAggregationService.ensureHydrated();
+        const allowContext = resultAggregationService.getBlockedContext(tabId);
+
+        eventLogService?.recordOverride({
+            action: 'allowWebsite',
+            url: normalizedUrl,
+            providerId: allowContext?.primaryOrigin ?? null,
+            verdict: allowContext?.primaryResult ?? null,
+        });
+
         const pattern = '*.' + urlService.canonicalizeHostname(parsed.hostname);
 
-        cacheService.allowPattern(pattern).then(() => {
-            // ignored
-        });
-
-        cacheService.clearBlockedForLookup(normalizedUrl).then(() => {
-            // ignored
-        });
-
         const providers = runtime.providers;
+        const allowResult = await cacheService.allowPattern(pattern);
+
+        if (allowResult?.ok === false) {
+            return {ok: false, navigated: false};
+        }
+
+        // The allowlist entry is already saved, so a failed notification reset must not turn the
+        // action into an error the user sees while the site is in fact allowed. It is best-effort.
+        if (globalThis.OspreyNotificationService) {
+            try {
+                const reset = await globalThis.OspreyNotificationService.resetForHost(parsed.hostname);
+
+                if (!reset?.ok) {
+                    console.warn('OspreyBlockingService could not fully reset notification protection for an allowed website');
+                }
+            } catch (error) {
+                console.warn('OspreyBlockingService failed to reset notification protection for an allowed website', error);
+            }
+        }
+
+        const pendingWrites = [
+            cacheService.clearBlockedForLookup(normalizedUrl).then(() => {
+                // ignored
+            })
+        ];
 
         for (const element of providers) {
             const key = urlService.lookupValueForTarget(blockedUrl, element.lookupTarget || 'url');
 
             if (key && key !== normalizedUrl) {
-                cacheService.clearBlockedForProviderLookup(element.id, key).then(() => {
-                });
+                pendingWrites.push(cacheService.clearBlockedForProviderLookup(element.id, key));
             }
+        }
+
+        await Promise.allSettled(pendingWrites);
+
+        const latestRestrictions = await policyService.getActionRestrictions();
+
+        if (latestRestrictions.hideWarningProceedButton || latestRestrictions.lockUserAllowlist ||
+            latestRestrictions.disableUserAllowlist) {
+            console.warn('OspreyBlockingService refused ALLOW_WEBSITE after a managed policy change');
+            return {ok: false, navigated: false};
         }
 
         rememberSuppressedNavigation(tabId, normalizedUrl);
@@ -416,28 +604,83 @@ globalThis.OspreyBlockingService = (() => {
             return failClosed(tabId);
         }
 
-        const runtime = await providerRuntimeFactory.createRuntime();
-        const provider = runtime.providers.find(p => p.id === origin);
+        await resultAggregationService.ensureHydrated();
 
-        if (!provider) {
+        const bypassContext = resultAggregationService.getBlockedContext(tabId);
+        const normalizedUrl = urlService.normalizeUrl(parsed);
+
+        if (!bypassContext || bypassContext.url !== normalizedUrl || !bypassContext.origins.includes(origin)) {
+            console.warn(`OspreyBlockingService refused CONTINUE_TO_WEBSITE for tab ${tabId} because the blocked context does not match`);
+
+            return {
+                ok: false,
+                navigated: false,
+                context: null,
+                known: false
+            };
+        }
+
+        const managedDecision = await cacheService.getManagedListDecision(normalizedUrl);
+        const approved = managedDecision.allowed === true && managedDecision.blocked !== true;
+
+        if (managedDecision.blocked) {
+            console.warn('OspreyBlockingService refused CONTINUE_TO_WEBSITE for a managed block');
+            return {ok: false, navigated: false};
+        }
+
+        if (!approved && (await policyService.getActionRestrictions()).hideWarningProceedButton) {
+            console.warn('OspreyBlockingService refused CONTINUE_TO_WEBSITE under managed policy');
+            return {ok: false, navigated: false};
+        }
+
+        const runtime = approved ? null : await providerRuntimeFactory.createRuntime();
+        const provider = runtime?.providers.find(p => p.id === origin);
+
+        if (!approved && !provider && origin !== domainIntelOrigin) {
             return failClosed(tabId);
         }
 
-        const lookupKey = urlService.lookupValueForTarget(parsed, provider.lookupTarget || 'url');
+        const lookupKey = provider && !approved
+            ? urlService.lookupValueForTarget(parsed, provider.lookupTarget || 'url') : null;
 
-        if (!lookupKey) {
+        if (provider && !approved && !lookupKey) {
             return failClosed(tabId);
         }
 
-        cacheService.markAllowed(provider.id, lookupKey, runtime.effectiveState.app.cacheExpirationSeconds).then(() => {
-            // ignored
-        });
+        if (approved) {
+            eventLogService?.recordLocal('admin_approval', {url: normalizedUrl});
+        } else {
+            eventLogService?.recordOverride({
+                action: 'continueToWebsite',
+                url: normalizedUrl,
+                providerId: origin,
+                verdict: bypassContext?.primaryResult ?? null,
+            });
+        }
 
-        cacheService.clearBlockedForProviderLookup(provider.id, lookupKey).then(() => {
-            // ignored
-        });
+        if (provider && !approved) {
+            await Promise.allSettled([
+                cacheService.markAllowed(provider.id, lookupKey, runtime.effectiveState.app.cacheExpirationSeconds, true),
+                cacheService.clearBlockedForProviderLookup(provider.id, lookupKey),
+            ]);
+        } else if (!provider && !approved && origin === domainIntelOrigin) {
+            // Domain-intel blocks have no provider; remember the host so the same lookalike isn't blocked again.
+            const hostKey = urlService.canonicalizeHostname(parsed.hostname);
+            const expirationSeconds = (await providerRuntimeFactory.createRuntime()).effectiveState.app.cacheExpirationSeconds;
 
-        const nextContext = resultAggregationService.removeOrigin(tabId, origin);
+            await Promise.allSettled([
+                cacheService.markAllowed(domainIntelOrigin, hostKey, expirationSeconds, true),
+                cacheService.clearBlockedForProviderLookup(domainIntelOrigin, hostKey),
+            ]);
+        }
+
+        if (!approved && (await policyService.getActionRestrictions()).hideWarningProceedButton) {
+            console.warn('OspreyBlockingService refused CONTINUE_TO_WEBSITE after a managed policy change');
+            return {ok: false, navigated: false};
+        }
+
+        const nextContext = approved ? null : resultAggregationService.removeOrigin(tabId, origin);
+        await resultAggregationService.persist();
 
         if (nextContext) {
             resultAggregationService.markRedirected(tabId);
@@ -454,8 +697,7 @@ globalThis.OspreyBlockingService = (() => {
             };
         }
 
-        const resumeUrl = urlService.normalizeUrl(parsed);
-        rememberSuppressedNavigation(tabId, resumeUrl);
+        rememberSuppressedNavigation(tabId, normalizedUrl);
 
         const success = await navigateWithSafetyFallback(tabId, blockedUrl);
 

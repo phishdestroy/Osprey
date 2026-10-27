@@ -11,17 +11,20 @@
   "logoAlt": {
     "message": "Osprey Logo"
   },
-  "warningPageTitle": {
-    "message": "Unsafe Website Blocked"
+  "warningProse": {
+    "message": "Harmful Website Blocked"
   },
   "warningTitle": {
-    "message": "Warning: This website is unsafe"
+    "message": "Harmful website blocked"
   },
   "recommendation": {
     "message": "Osprey has blocked access to this website. It is unsafe to continue."
   },
-  "details": {
-    "message": "If you are the owner of this website, please contact the security provider to resolve the issue."
+  "supportContactLabel": {
+    "message": "Need help?"
+  },
+  "supportContactLink": {
+    "message": "Contact support"
   },
   "urlLabel": {
     "message": "URL: "
@@ -42,7 +45,7 @@
     "message": "Report this website as safe"
   },
   "allowWebsite": {
-    "message": "Always ignore this website"
+    "message": "Add website to exclusions"
   },
   "backButton": {
     "message": "Back to safety"
@@ -50,17 +53,14 @@
   "continueButton": {
     "message": "Continue anyway"
   },
-  "version": {
-    "message": "Version: "
-  },
   "websiteLink": {
     "message": "Website"
   },
-  "privacyPolicy": {
-    "message": "Privacy Policy"
+  "openProviderWebsite": {
+    "message": "Click to open this provider's website"
   },
-  "termsLink": {
-    "message": "Terms"
+  "commercialDisabledTooltip": {
+    "message": "This protection provider is disabled for commercial users."
   },
   "knownSafe": {
     "message": "Known Safe"
@@ -90,10 +90,10 @@
     "message": "Dynamic DNS Domain"
   },
   "clearAllowedWebsites": {
-    "message": "Clear list of allowed websites"
+    "message": "Clear all excluded websites"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "All allowed websites have been cleared."
+    "message": "All excluded websites have been cleared."
   },
   "settingsTitle": {
     "message": "Settings"
@@ -101,11 +101,8 @@
   "providersSection": {
     "message": "Protection Providers"
   },
-  "thirdPartySection": {
-    "message": "Third-Party Integrations"
-  },
   "resetDefaultProviders": {
-    "message": "Reset Default Providers"
+    "message": "Reset Protection Providers"
   },
   "resetAll": {
     "message": "Reset All"
@@ -162,13 +159,13 @@
     "message": "Failed to save."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Default providers restored."
+    "message": "Protection providers restored."
   },
   "toastAllSettingsRestored": {
     "message": "All settings restored."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Save a valid API key before enabling this integration."
+    "message": "Save a valid API key before enabling this provider."
   },
   "toastFailedToUpdateState": {
     "message": "Failed to update provider state."
@@ -188,19 +185,193 @@
   "openSettings": {
     "message": "Open Settings"
   },
+  "themeToggleLabel": {
+    "message": "Toggle light/dark mode"
+  },
   "unknownOrigin": {
     "message": "Unknown"
   },
   "urlUnavailable": {
     "message": "Unavailable"
   },
-  "contextVerifyFailed": {
-    "message": "This warning page could not verify a safe action context. Continue and allow actions are disabled."
-  },
   "providerLogoAlt": {
     "message": "$1 Logo"
   },
   "providerNameFallback": {
     "message": "Provider"
+  },
+  "navProviders": {
+    "message": "Providers"
+  },
+  "navExclusions": {
+    "message": "Exclusions"
+  },
+  "trustedSitesLabel": {
+    "message": "Excluded websites"
+  },
+  "bypassesLabel": {
+    "message": "Ignored warnings"
+  },
+  "addSiteButton": {
+    "message": "Add"
+  },
+  "addSiteAriaLabel": {
+    "message": "Website to add to excluded websites"
+  },
+  "removeExclusionLabel": {
+    "message": "Remove"
+  },
+  "removeAllForSite": {
+    "message": "Remove all"
+  },
+  "temporaryBadge": {
+    "message": "Temporary"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "This exclusion expires on its own."
+  },
+  "noTrustedSites": {
+    "message": "No excluded websites yet."
+  },
+  "noBypasses": {
+    "message": "Nothing here yet. Warnings you ignore show up in this list."
+  },
+  "exclusionsLockedNote": {
+    "message": "Managing excluded websites is turned off by your administrator."
+  },
+  "exclusionsLoadError": {
+    "message": "Couldn't load your excluded websites. Try reopening this page."
+  },
+  "toastExclusionAdded": {
+    "message": "Added $host$ to excluded websites.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ is already excluded.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Enter a valid website address."
+  },
+  "toastExclusionRemoved": {
+    "message": "Exclusion removed."
+  },
+  "toastSettingsImported": {
+    "message": "Settings imported."
+  },
+  "toastSettingsExported": {
+    "message": "Settings exported."
+  },
+  "toastImportInvalid": {
+    "message": "That file is not a valid Osprey settings export."
+  },
+  "navAbout": {
+    "message": "About"
+  },
+  "aboutLabel": {
+    "message": "About"
+  },
+  "aboutVersion": {
+    "message": "Version $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey is free and open-source software, licensed under the GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. All rights reserved."
+  },
+  "aboutChangelog": {
+    "message": "Changelog"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Website"
+  },
+  "aboutPrivacy": {
+    "message": "Privacy Policy"
+  },
+  "aboutTerms": {
+    "message": "Terms of Service"
+  },
+  "importSettings": {
+    "message": "Import Settings"
+  },
+  "exportSettings": {
+    "message": "Export Settings"
+  },
+  "masterDisableAll": {
+    "message": "Disable all protection providers"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "All protection providers disabled."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "All protection providers enabled."
+  },
+  "welcomeTitle": {
+    "message": "Welcome to Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Osprey's protection is activated. You don't need to do anything else."
+  },
+  "welcomeWhyHeading": {
+    "message": "Why do I need this?"
+  },
+  "welcomeWhyBody": {
+    "message": "Some websites are fake. They pretend to be your bank, a delivery company, or an online platform like Instagram so they can steal your passwords, your banking details, or your personal information. These fake websites can look extremely real. Osprey blocks up to 99% of them before they open to keep your browsing safe."
+  },
+  "welcomeHowHeading": {
+    "message": "How does it work?"
+  },
+  "welcomeHowStep1": {
+    "message": "Use the internet exactly like you always do."
+  },
+  "welcomeHowStep2": {
+    "message": "If you try to open a dangerous website, Osprey blocks it and shows a warning page instead."
+  },
+  "welcomeHowStep3": {
+    "message": "Press the 'Back to safety' button to close the dangerous website."
+  },
+  "welcomeSafeHeading": {
+    "message": "Safe websites are not affected"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey only steps in when a website is known to be dangerous. Everything else works as normal."
+  },
+  "welcomeIconHeading": {
+    "message": "Where is Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey works quietly in the background. The icon is in the top corner of your browser (click the puzzle piece icon if you don't see it). You can click it to see that you are protected."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Example of the warning page"
+  },
+  "welcomeDoneButton": {
+    "message": "Got it"
+  },
+  "welcomeLearnMore": {
+    "message": "Learn more on our website"
+  },
+  "policyWarningTitle": {
+    "message": "This site is blocked by your organization's policy"
+  },
+  "lookalike": {
+    "message": "Lookalike Domain"
   }
 }

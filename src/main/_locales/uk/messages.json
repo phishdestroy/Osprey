@@ -6,73 +6,76 @@
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Автоматично блокує фішинг, шкідливі програми, шахрайство та небезпечні сайти. Безкоштовний захист для безпечнішого перегляду."
+    "message": "Блокує фішинг, шкідливі програми, шахрайство та небезпечні сайти. Безкоштовний захист для безпечного перегляду."
   },
   "logoAlt": {
     "message": "Логотип Osprey"
   },
-  "warningPageTitle": {
-    "message": "Небезпечний сайт заблоковано"
+  "warningProse": {
+    "message": "Шкідливий сайт заблоковано"
   },
   "warningTitle": {
-    "message": "Попередження: цей сайт небезпечний"
+    "message": "Шкідливий сайт заблоковано"
   },
   "recommendation": {
     "message": "Osprey заблокував доступ до цього сайту. Продовжувати небезпечно."
   },
-  "details": {
-    "message": "Якщо ви є власником цього сайту, зверніться до постачальника безпеки для вирішення проблеми."
+  "supportContactLabel": {
+    "message": "Потрібна допомога?"
+  },
+  "supportContactLink": {
+    "message": "Звернутися до підтримки"
   },
   "urlLabel": {
     "message": "URL: "
   },
   "reportedByLabel": {
-    "message": "Повідомлено: "
+    "message": "Повідомив: "
   },
   "reportedByOthers": {
     "message": "(і ще ___)"
   },
   "reportedByAlso": {
-    "message": "Також повідомлено: "
+    "message": "Також повідомив: "
   },
   "reasonLabel": {
     "message": "Причина: "
   },
   "reportWebsite": {
-    "message": "Повідомити про цей сайт як безпечний"
+    "message": "Повідомити, що цей сайт безпечний"
   },
   "allowWebsite": {
-    "message": "Завжди ігнорувати цей сайт"
+    "message": "Додати сайт до винятків"
   },
   "backButton": {
-    "message": "Повернутися до безпеки"
+    "message": "Повернутися в безпеку"
   },
   "continueButton": {
-    "message": "Продовжити однаково"
-  },
-  "version": {
-    "message": "Версія: "
+    "message": "Усе одно продовжити"
   },
   "websiteLink": {
     "message": "Сайт"
   },
-  "privacyPolicy": {
-    "message": "Політика конфіденційності"
+  "openProviderWebsite": {
+    "message": "Натисніть, щоб відкрити сайт цього постачальника"
   },
-  "termsLink": {
-    "message": "Умови"
+  "commercialDisabledTooltip": {
+    "message": "Цей постачальник захисту вимкнено для комерційних користувачів."
   },
   "knownSafe": {
     "message": "Відомий як безпечний"
   },
   "failed": {
-    "message": "Помилка"
+    "message": "Не вдалося"
   },
   "waiting": {
     "message": "Очікування"
   },
   "allowed": {
     "message": "Дозволено"
+  },
+  "phishing": {
+    "message": "Фішинг"
   },
   "malicious": {
     "message": "Шкідливий"
@@ -84,16 +87,13 @@
     "message": "Нещодавно зареєстрований домен"
   },
   "dynamicDns": {
-    "message": "Домен із динамічним DNS"
-  },
-  "phishing": {
-    "message": "Фішинг"
+    "message": "Домен динамічного DNS"
   },
   "clearAllowedWebsites": {
-    "message": "Очистити список дозволених сайтів"
+    "message": "Очистити всі виключені сайти"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Усі дозволені сайти було очищено."
+    "message": "Усі виключені сайти очищено."
   },
   "settingsTitle": {
     "message": "Налаштування"
@@ -101,11 +101,8 @@
   "providersSection": {
     "message": "Постачальники захисту"
   },
-  "thirdPartySection": {
-    "message": "Інтеграції сторонніх сервісів"
-  },
   "resetDefaultProviders": {
-    "message": "Відновити постачальників за замовчуванням"
+    "message": "Скинути постачальників захисту"
   },
   "resetAll": {
     "message": "Скинути все"
@@ -117,25 +114,25 @@
     "message": "Ігнорувати поріг блокування"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Коли ввімкнено, будь-який домен, позначений цим постачальником, буде негайно заблоковано в обхід порогу з двома постачальниками. Це може збільшити кількість хибних спрацювань."
+    "message": "Якщо ввімкнено, будь-який домен, позначений цим постачальником, буде негайно заблоковано в обхід порогу з двох постачальників. Це може збільшити кількість хибних спрацювань."
   },
   "blockNewlyRegistered": {
     "message": "Блокувати нещодавно зареєстровані домени"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Коли ввімкнено, цей постачальник блокує домени, зареєстровані протягом останніх 90 днів. Це може збільшити кількість хибних спрацювань."
+    "message": "Якщо ввімкнено, цей постачальник блокує домени, зареєстровані за останні 90 днів. Це може збільшити кількість хибних спрацювань."
   },
   "blockSuspicious": {
     "message": "Блокувати підозрілі домени"
   },
   "blockSuspiciousTooltip": {
-    "message": "Коли ввімкнено, цей постачальник блокує домени, які він позначив як підозрілі, навіть якщо не підтверджено, що вони розміщують шкідливий вміст. Це може збільшити кількість хибних спрацювань."
+    "message": "Якщо ввімкнено, цей постачальник блокує домени, які він позначив як підозрілі, навіть якщо не підтверджено, що вони містять шкідливий вміст. Це може збільшити кількість хибних спрацювань."
   },
   "blockDynamicDns": {
-    "message": "Блокувати домени з динамічним DNS"
+    "message": "Блокувати домени динамічного DNS"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Коли ввімкнено, цей постачальник блокує домени, що використовують служби динамічного DNS, якими іноді зловживають зловмисники. Це може збільшити кількість хибних спрацювань."
+    "message": "Якщо ввімкнено, цей постачальник блокує домени, що використовують служби динамічного DNS, якими іноді зловживають зловмисники. Це може збільшити кількість хибних спрацювань."
   },
   "applyButton": {
     "message": "Застосувати"
@@ -144,7 +141,7 @@
     "message": "Офіційний партнер"
   },
   "indicatorIpProtected": {
-    "message": "IP-адреса захищена"
+    "message": "IP-адресу захищено"
   },
   "showApiKey": {
     "message": "Показати ключ API"
@@ -162,13 +159,13 @@
     "message": "Не вдалося зберегти."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Постачальники за замовчуванням відновлені."
+    "message": "Постачальників захисту відновлено."
   },
   "toastAllSettingsRestored": {
-    "message": "Усі налаштування відновлені."
+    "message": "Усі налаштування відновлено."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Збережіть дійсний ключ API перед увімкненням цієї інтеграції."
+    "message": "Збережіть дійсний ключ API, перш ніж вмикати цю інтеграцію."
   },
   "toastFailedToUpdateState": {
     "message": "Не вдалося оновити стан постачальника."
@@ -177,16 +174,19 @@
     "message": "Ви захищені"
   },
   "statusHeadingNoProviders": {
-    "message": "Немає активних постачальників"
+    "message": "Немає ввімкнених постачальників"
   },
   "statusIconAltProtected": {
     "message": "Захищено"
   },
   "providersEnabledCount": {
-    "message": "___ з ___ постачальників активні"
+    "message": "Увімкнено постачальників: ___ з ___"
   },
   "openSettings": {
     "message": "Відкрити налаштування"
+  },
+  "themeToggleLabel": {
+    "message": "Перемкнути світлу/темну тему"
   },
   "unknownOrigin": {
     "message": "Невідомо"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "Недоступно"
   },
-  "contextVerifyFailed": {
-    "message": "Ця сторінка попередження не змогла перевірити контекст безпечної дії. Продовжити і дозволити вимкнено."
-  },
   "providerLogoAlt": {
     "message": "Логотип $1"
   },
   "providerNameFallback": {
     "message": "Постачальник"
+  },
+  "navProviders": {
+    "message": "Постачальники"
+  },
+  "navExclusions": {
+    "message": "Винятки"
+  },
+  "trustedSitesLabel": {
+    "message": "Виключені сайти"
+  },
+  "bypassesLabel": {
+    "message": "Проігноровані попередження"
+  },
+  "addSiteButton": {
+    "message": "Додати"
+  },
+  "addSiteAriaLabel": {
+    "message": "Сайт для додавання до виключених сайтів"
+  },
+  "removeExclusionLabel": {
+    "message": "Видалити"
+  },
+  "removeAllForSite": {
+    "message": "Видалити все"
+  },
+  "temporaryBadge": {
+    "message": "Тимчасовий"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Цей виняток спливає автоматично."
+  },
+  "noTrustedSites": {
+    "message": "Виключених сайтів поки немає."
+  },
+  "noBypasses": {
+    "message": "Тут поки нічого немає. Попередження, які ви ігноруєте, з'являються в цьому списку."
+  },
+  "exclusionsLockedNote": {
+    "message": "Керування виключеними сайтами вимкнено вашим адміністратором."
+  },
+  "exclusionsLoadError": {
+    "message": "Не вдалося завантажити ваші виключені сайти. Спробуйте повторно відкрити цю сторінку."
+  },
+  "toastExclusionAdded": {
+    "message": "Сайт $host$ додано до виключених сайтів.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ уже виключено.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Введіть дійсну адресу сайту."
+  },
+  "toastExclusionRemoved": {
+    "message": "Виняток видалено."
+  },
+  "toastSettingsImported": {
+    "message": "Налаштування імпортовано."
+  },
+  "toastSettingsExported": {
+    "message": "Налаштування експортовано."
+  },
+  "toastImportInvalid": {
+    "message": "Цей файл не є дійсним експортом налаштувань Osprey."
+  },
+  "navAbout": {
+    "message": "Про програму"
+  },
+  "aboutLabel": {
+    "message": "Про програму"
+  },
+  "aboutVersion": {
+    "message": "Версія $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey — це безкоштовне програмне забезпечення з відкритим кодом, ліцензоване згідно з GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Усі права захищено."
+  },
+  "aboutChangelog": {
+    "message": "Журнал змін"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Сайт"
+  },
+  "aboutPrivacy": {
+    "message": "Політика конфіденційності"
+  },
+  "aboutTerms": {
+    "message": "Умови використання"
+  },
+  "importSettings": {
+    "message": "Імпортувати налаштування"
+  },
+  "exportSettings": {
+    "message": "Експортувати налаштування"
+  },
+  "masterDisableAll": {
+    "message": "Вимкнути всіх постачальників захисту"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Усіх постачальників захисту вимкнено."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Усіх постачальників захисту ввімкнено."
+  },
+  "welcomeTitle": {
+    "message": "Ласкаво просимо до Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Захист Osprey увімкнено. Більше нічого робити не потрібно."
+  },
+  "welcomeWhyHeading": {
+    "message": "Навіщо мені це?"
+  },
+  "welcomeWhyBody": {
+    "message": "Деякі сайти підроблені. Вони видають себе за ваш банк, службу доставки або онлайн-платформу на кшталт Instagram, щоб викрасти ваші паролі, банківські дані чи особисту інформацію. Такі підроблені сайти можуть виглядати дуже правдоподібно. Osprey блокує до 99% із них ще до того, як вони відкриються, щоб ви безпечно користувалися інтернетом."
+  },
+  "welcomeHowHeading": {
+    "message": "Як це працює?"
+  },
+  "welcomeHowStep1": {
+    "message": "Користуйтеся інтернетом так само, як завжди."
+  },
+  "welcomeHowStep2": {
+    "message": "Якщо ви спробуєте відкрити небезпечний сайт, Osprey заблокує його і натомість покаже сторінку з попередженням."
+  },
+  "welcomeHowStep3": {
+    "message": "Натисніть кнопку «Повернутися в безпечне місце», щоб закрити небезпечний сайт."
+  },
+  "welcomeSafeHeading": {
+    "message": "Безпечні сайти не зачіпаються"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey втручається лише тоді, коли сайт відомий як небезпечний. Усе інше працює як звичайно."
+  },
+  "welcomeIconHeading": {
+    "message": "Де знаходиться Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey тихо працює у фоновому режимі. Значок розташований у верхньому куті браузера (якщо ви його не бачите, натисніть на значок шматочка пазла). Натисніть на нього, щоб побачити, що ви захищені."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Приклад сторінки з попередженням"
+  },
+  "welcomeDoneButton": {
+    "message": "Зрозуміло"
+  },
+  "welcomeLearnMore": {
+    "message": "Дізнайтеся більше на нашому сайті"
   }
 }

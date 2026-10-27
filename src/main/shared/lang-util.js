@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -47,6 +47,8 @@
         CLEAR_ALLOWED_WEBSITES: 'clearAllowedWebsites',
         REPORT_WEBSITE_AS_MALICIOUS: 'reportWebsiteAsMalicious',
         WEBSITE_LINK: 'websiteLink',
+        OPEN_PROVIDER_WEBSITE: 'openProviderWebsite',
+        COMMERCIAL_DISABLED_TOOLTIP: 'commercialDisabledTooltip',
         VERSION: 'version',
         PRIVACY_POLICY: 'privacyPolicy',
         STATUS_HEADING_SECURE: 'statusHeadingSecure',
@@ -54,10 +56,12 @@
         STATUS_ICON_ALT_PROTECTED: 'statusIconAltProtected',
         PROVIDERS_ENABLED_COUNT: 'providersEnabledCount',
         OPEN_SETTINGS: 'openSettings',
+        THEME_TOGGLE_LABEL: 'themeToggleLabel',
         TERMS_LINK: 'termsLink',
         WARNING_TITLE: 'warningTitle',
         RECOMMENDATION: 'recommendation',
-        DETAILS: 'details',
+        SUPPORT_CONTACT_LABEL: 'supportContactLabel',
+        SUPPORT_CONTACT_LINK: 'supportContactLink',
         REPORT_WEBSITE: 'reportWebsite',
         ALLOW_WEBSITE: 'allowWebsite',
         BACK_BUTTON: 'backButton',
@@ -66,7 +70,6 @@
         REPORTED_BY_ALSO: 'reportedByAlso',
         UNKNOWN_ORIGIN: 'unknownOrigin',
         URL_UNAVAILABLE: 'urlUnavailable',
-        CONTEXT_VERIFY_FAILED: 'contextVerifyFailed',
         KNOWN_SAFE: 'knownSafe',
         FAILED: 'failed',
         WAITING: 'waiting',
@@ -76,9 +79,13 @@
         SUSPICIOUS: 'suspicious',
         NEWLY_REGISTERED: 'newlyRegistered',
         DYNAMIC_DNS: 'dynamicDns',
+        LOOKALIKE: 'lookalike',
+        POLICY_WARNING_TITLE: 'policyWarningTitle',
         SETTINGS_TITLE: 'settingsTitle',
         PROVIDERS_SECTION: 'providersSection',
-        THIRD_PARTY_SECTION: 'thirdPartySection',
+        MASTER_DISABLE_ALL: 'masterDisableAll',
+        TOAST_ALL_PROVIDERS_DISABLED: 'toastAllProvidersDisabled',
+        TOAST_ALL_PROVIDERS_ENABLED: 'toastAllProvidersEnabled',
         RESET_DEFAULT_PROVIDERS: 'resetDefaultProviders',
         RESET_ALL: 'resetAll',
         FIELD_LABEL_API_KEY: 'fieldLabelApiKey',
@@ -96,8 +103,38 @@
         TOAST_ALL_SETTINGS_RESTORED: 'toastAllSettingsRestored',
         TOAST_SAVE_API_KEY_FIRST: 'toastSaveApiKeyFirst',
         TOAST_FAILED_TO_UPDATE_STATE: 'toastFailedToUpdateState',
-        WARNING_PAGE_TITLE: 'warningPageTitle',
+        WARNING_PROSE: 'warningProse',
         PROVIDER_NAME_FALLBACK: 'providerNameFallback',
+        NAV_PROVIDERS: 'navProviders',
+        NAV_EXCLUSIONS: 'navExclusions',
+        NAV_ABOUT: 'navAbout',
+        IMPORT_SETTINGS: 'importSettings',
+        EXPORT_SETTINGS: 'exportSettings',
+        TOAST_SETTINGS_IMPORTED: 'toastSettingsImported',
+        TOAST_SETTINGS_EXPORTED: 'toastSettingsExported',
+        TOAST_IMPORT_INVALID: 'toastImportInvalid',
+        ABOUT_LABEL: 'aboutLabel',
+        ABOUT_LICENSE_NOTICE: 'aboutLicenseNotice',
+        ABOUT_COPYRIGHT_NOTICE: 'aboutCopyrightNotice',
+        ABOUT_CHANGELOG: 'aboutChangelog',
+        ABOUT_GITHUB: 'aboutGithub',
+        ABOUT_WEBSITE: 'aboutWebsite',
+        ABOUT_PRIVACY: 'aboutPrivacy',
+        ABOUT_TERMS: 'aboutTerms',
+        TRUSTED_SITES_LABEL: 'trustedSitesLabel',
+        BYPASSES_LABEL: 'bypassesLabel',
+        ADD_SITE_BUTTON: 'addSiteButton',
+        ADD_SITE_ARIA_LABEL: 'addSiteAriaLabel',
+        REMOVE_EXCLUSION_LABEL: 'removeExclusionLabel',
+        REMOVE_ALL_FOR_SITE: 'removeAllForSite',
+        TEMPORARY_BADGE: 'temporaryBadge',
+        TEMPORARY_BADGE_TOOLTIP: 'temporaryBadgeTooltip',
+        NO_TRUSTED_SITES: 'noTrustedSites',
+        NO_BYPASSES: 'noBypasses',
+        EXCLUSIONS_LOCKED_NOTE: 'exclusionsLockedNote',
+        EXCLUSIONS_LOAD_ERROR: 'exclusionsLoadError',
+        TOAST_EXCLUSION_REMOVED: 'toastExclusionRemoved',
+        TOAST_EXCLUSION_INVALID: 'toastExclusionInvalid',
     };
 
     const resolvedKeys = {};
@@ -108,6 +145,8 @@
         resolvedKeys[prop] = msg(staticKeys[prop]);
     }
 
+    let warningMessageOverride = '';
+
     const langUtil = Object.freeze({
         translate: msg,
         format: msg,
@@ -116,6 +155,10 @@
                 element.alt = langUtil.LOGO_ALT;
             }
         },
+        setWarningMessageOverride: value => {
+            warningMessageOverride = typeof value === 'string' ? value.trim() : '';
+        },
+        getWarningMessage: () => warningMessageOverride || resolvedKeys.RECOMMENDATION,
         ...resolvedKeys,
     });
 

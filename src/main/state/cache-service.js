@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,6 +21,7 @@ globalThis.OspreyCacheService = (() => {
     const browserAPI = globalThis.OspreyBrowserAPI;
     const urlService = globalThis.OspreyUrlService;
     const protectionResult = globalThis.OspreyProtectionResult;
+    const policyService = globalThis.OspreyPolicyService;
 
     const cacheKey = 'osprey_cache';
     const metaKey = cacheKey;
@@ -28,6 +29,8 @@ globalThis.OspreyCacheService = (() => {
     const shardKey = providerId => `${shardPrefix}${providerId}`;
 
     const flushDelay = 500;
+    const maxFlushRetryDelay = 5 * 60 * 1000;
+    let flushFailures = 0;
 
     const maxEntriesPerMap = 500;
     const pruneThreshold = Math.floor(maxEntriesPerMap * 0.9);
@@ -129,6 +132,7 @@ globalThis.OspreyCacheService = (() => {
     let flushTimer = null;
     let flushPromise = null;
     let flushResolver = null;
+    let activeFlush = null;
 
     const dirtyProviders = new Set();
     let metaDirty = false;
@@ -137,7 +141,7 @@ globalThis.OspreyCacheService = (() => {
     const processingTabs = new Map();
     let parsedAllowPatternsCache = null;
 
-    const defaultSnapshot = () => ({version: 2, globalAllowPatterns: [], providers: new Map()});
+    const defaultSnapshot = () => ({version: 3, globalAllowPatterns: [], providers: new Map()});
 
     const markProviderDirty = providerId => {
         if (providerId) {
@@ -158,19 +162,33 @@ globalThis.OspreyCacheService = (() => {
 
         for (const [key, entry] of Object.entries(value)) {
             if (entry && typeof entry === 'object') {
-                map.set(key, {
+                const normalized = {
                     exp: Number(entry.exp) || 0,
                     result: entry.result,
-                });
+                };
+
+                if (entry.userAllowed) {
+                    normalized.userAllowed = true;
+                }
+
+                map.set(key, normalized);
             }
         }
         return map;
     };
 
-    const normalizeProvider = record => ({
-        allowed: normalizeEntryMap(record?.allowed),
-        blocked: normalizeEntryMap(record?.blocked),
-    });
+    const normalizeProvider = (record, discardLegacyAllowed = false) => {
+        const allowed = normalizeEntryMap(record?.allowed);
+
+        if (discardLegacyAllowed) {
+            for (const [key, entry] of allowed) {
+                if (!entry.userAllowed) {
+                    allowed.delete(key);
+                }
+            }
+        }
+        return {allowed, blocked: normalizeEntryMap(record?.blocked)};
+    };
 
     const normalizePatterns = value => {
         if (!Array.isArray(value)) {
@@ -185,12 +203,12 @@ globalThis.OspreyCacheService = (() => {
 
         if (value.providers && typeof value.providers === 'object' && !Array.isArray(value.providers)) {
             for (const [providerId, providerData] of Object.entries(value.providers)) {
-                providers.set(providerId, normalizeProvider(providerData));
+                providers.set(providerId, normalizeProvider(providerData, value.version !== 3));
             }
         }
 
         return {
-            version: 2,
+            version: 3,
             globalAllowPatterns: normalizePatterns(value.globalAllowPatterns),
             providers,
         };
@@ -208,8 +226,9 @@ globalThis.OspreyCacheService = (() => {
     };
 
     const getRecord = (snapshot, providerId, type, lookupKey) => {
-        const provider = snapshot.providers.get(providerId);
-        return provider ? provider[type].get(lookupKey) || null : null;
+        const record = snapshot.providers.get(providerId)?.[type].get(lookupKey);
+        // Expired records stay in the map until the next prune, but must not keep their verdict.
+        return record && record.exp >= Date.now() ? record : null;
     };
 
     const setRecord = async (providerId, type, lookupKey, record) => {
@@ -262,12 +281,17 @@ globalThis.OspreyCacheService = (() => {
         if (overflow > 0) {
             let deleted = 0;
 
-            for (const key of entriesMap.keys()) {
-                entriesMap.delete(key);
-                deleted++;
+            // Evict cached verdicts before the user's own exclusions, oldest first in each pass.
+            for (const evictUserAllowed of [false, true]) {
+                for (const [key, entry] of entriesMap) {
+                    if (deleted >= overflow) {
+                        break;
+                    }
 
-                if (deleted >= overflow) {
-                    break;
+                    if (Boolean(entry?.userAllowed) === evictUserAllowed) {
+                        entriesMap.delete(key);
+                        deleted++;
+                    }
                 }
             }
 
@@ -295,7 +319,7 @@ globalThis.OspreyCacheService = (() => {
         providerIds: Array.from(cacheSnapshot.providers.keys()),
     });
 
-    const flush = async () => {
+    const persistFlush = async () => {
         if (flushTimer) {
             clearTimeout(flushTimer);
             flushTimer = null;
@@ -339,7 +363,10 @@ globalThis.OspreyCacheService = (() => {
             if (removeKeys.length > 0) {
                 await idb.removeMany(removeKeys);
             }
+
+            flushFailures = 0;
         } catch (error) {
+            flushFailures++;
             ok = false;
             console.error('OspreyCacheService failed to persist cache snapshot', error);
 
@@ -361,9 +388,31 @@ globalThis.OspreyCacheService = (() => {
                 resolve(ok);
             }
         }
+        return ok;
     };
 
-    const scheduleFlush = (delayMs = flushDelay) => {
+    const flush = async () => {
+        while (activeFlush) {
+            await activeFlush;
+        }
+
+        const write = persistFlush();
+        const settled = write.then(() => {
+        }, () => {
+        });
+        activeFlush = settled;
+
+        try {
+            return await write;
+        } finally {
+            if (activeFlush === settled) {
+                activeFlush = null;
+            }
+        }
+    };
+
+    // After failed writes, back off exponentially so a broken database is not retried in a tight loop.
+    const scheduleFlush = (delayMs = Math.min(flushDelay * 2 ** flushFailures, maxFlushRetryDelay)) => {
         if (flushTimer) {
             clearTimeout(flushTimer);
         }
@@ -436,7 +485,7 @@ globalThis.OspreyCacheService = (() => {
     const loadSnapshot = async () => {
         await migrateLegacyLocalCache();
 
-        const metaStored = await idb.getMany([metaKey]).catch(() => ({}));
+        const metaStored = await idb.getMany([metaKey]);
         const meta = metaStored?.[metaKey];
 
         if (meta && typeof meta === 'object' && meta.providers && typeof meta.providers === 'object') {
@@ -455,15 +504,24 @@ globalThis.OspreyCacheService = (() => {
             meta.providerIds.filter(id => typeof id === 'string' && id.length > 0) : [];
 
         const keys = providerIds.map(shardKey);
-        const shardStored = keys.length > 0 ? await idb.getMany(keys).catch(() => ({})) : {};
+        const shardStored = keys.length > 0 ? await idb.getMany(keys) : {};
         const providers = new Map();
 
         for (const providerId of providerIds) {
-            providers.set(providerId, normalizeProvider(shardStored?.[shardKey(providerId)]));
+            providers.set(providerId, normalizeProvider(shardStored?.[shardKey(providerId)], meta?.version !== 3));
+        }
+
+        if (meta?.version !== 3 && meta) {
+            markMetaDirty();
+
+            for (const providerId of providers.keys()) {
+                markProviderDirty(providerId);
+            }
+            scheduleFlush();
         }
 
         return {
-            version: 2,
+            version: 3,
             globalAllowPatterns: normalizePatterns(meta?.globalAllowPatterns),
             providers,
         };
@@ -472,12 +530,11 @@ globalThis.OspreyCacheService = (() => {
     const resolveLoadingSnapshot = () => {
         const currentPromise = loadSnapshot()
             .then(snapshot => {
-                cacheSnapshot = snapshot;
-
                 if (loadingPromise === currentPromise) {
+                    cacheSnapshot = snapshot;
                     loadingPromise = null;
                 }
-                return snapshot;
+                return cacheSnapshot || snapshot;
             }).catch(error => {
                 if (loadingPromise === currentPromise) {
                     loadingPromise = null;
@@ -556,10 +613,157 @@ globalThis.OspreyCacheService = (() => {
         return patternsSet;
     };
 
+    const parseManagedPattern = raw => {
+        if (typeof raw !== 'string') {
+            return null;
+        }
+
+        let value = raw.trim().toLowerCase();
+
+        if (!value) {
+            return null;
+        }
+
+        const schemeIndex = value.indexOf('://');
+
+        if (schemeIndex !== -1) {
+            value = value.slice(schemeIndex + 3);
+        }
+
+        const includeSubdomains = value.startsWith('*.');
+
+        if (includeSubdomains) {
+            value = value.slice(2);
+        }
+
+        // Matching uses only the path, so a query or fragment would make the entry never match.
+        const suffixIndex = value.search(/[?#]/);
+        const hadQueryOrFragment = suffixIndex !== -1;
+
+        if (hadQueryOrFragment) {
+            value = value.slice(0, suffixIndex);
+        }
+
+        let host = value;
+        let pathPrefix = '';
+        const slashIndex = value.indexOf('/');
+
+        if (slashIndex !== -1) {
+            host = value.slice(0, slashIndex);
+            pathPrefix = value.slice(slashIndex);
+        }
+
+        const colonIndex = host.indexOf(':');
+
+        if (colonIndex !== -1) {
+            host = host.slice(0, colonIndex);
+        }
+
+        host = urlService.canonicalizeHostname(host);
+
+        if (!host || !urlService.isAcceptableHost(host)) {
+            return null;
+        }
+
+        if (pathPrefix === '/') {
+            pathPrefix = '';
+        }
+
+        if (pathPrefix.length > 1 && pathPrefix.endsWith('/')) {
+            pathPrefix = pathPrefix.replace(/\/+$/, '');
+        }
+
+        return {host, pathPrefix, includeSubdomains, hadQueryOrFragment};
+    };
+
+    const hostMatchesPattern = (urlHost, pattern) =>
+        urlHost === pattern.host || (pattern.includeSubdomains && urlHost.endsWith(`.${pattern.host}`));
+
+    const matchesManagedPattern = (parsedUrl, pattern) => {
+        const urlHost = urlService.canonicalizeHostname(parsedUrl.hostname);
+
+        if (!hostMatchesPattern(urlHost, pattern)) {
+            return false;
+        }
+
+        if (pattern.pathPrefix) {
+            const path = (parsedUrl.pathname || '/').toLowerCase();
+
+            if (path !== pattern.pathPrefix && !path.startsWith(`${pattern.pathPrefix}/`)) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    let parsedManagedCache = null;
+
+    const getParsedManaged = async () => {
+        const config = policyService ? await policyService.getManagedListConfig() : null;
+
+        if (!config) {
+            return {allow: [], block: [], disableUserAllowlist: false};
+        }
+
+        if (parsedManagedCache !== null && parsedManagedCache.source === config) {
+            return parsedManagedCache;
+        }
+
+        const parsed = {
+            source: config,
+            // Dropping the query would widen an allow entry, so such entries are ignored instead.
+            allow: config.allowlist.map(parseManagedPattern).filter(pattern => {
+                if (pattern?.hadQueryOrFragment) {
+                    console.warn('OspreyCacheService ignoring managed allowlist entry with a query or fragment');
+                    return false;
+                }
+                return Boolean(pattern);
+            }),
+            // Blocklist entries always cover subdomains: matching more is the safe direction for a
+            // block, and it keeps deployments written before exact-host matching fully covered.
+            block: config.blocklist.map(parseManagedPattern).filter(Boolean)
+                .map(pattern => ({...pattern, includeSubdomains: true})),
+            disableUserAllowlist: config.disableUserAllowlist === true,
+        };
+
+        parsedManagedCache = parsed;
+        return parsed;
+    };
+
+    const matchesPatternList = (parsedUrl, patterns) => {
+        for (const pattern of patterns) {
+            if (matchesManagedPattern(parsedUrl, pattern)) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    const getManagedListDecision = async url => {
+        const parsed = urlService.parseHttpUrl(url);
+
+        if (!parsed) {
+            return {blocked: false, allowed: false};
+        }
+
+        const managed = await getParsedManaged();
+
+        return {
+            blocked: matchesPatternList(parsed, managed.block),
+            allowed: matchesPatternList(parsed, managed.allow),
+        };
+    };
+
     const matchesGlobalPattern = async url => {
         const parsed = urlService.parseHttpUrl(url);
 
         if (!parsed) {
+            return false;
+        }
+
+        const managed = await getParsedManaged();
+
+        if (managed.disableUserAllowlist) {
             return false;
         }
 
@@ -582,9 +786,37 @@ globalThis.OspreyCacheService = (() => {
         return false;
     };
 
-    const getAllowedEntry = createEntryGetter('allowed');
+    const getCachedAllowedEntry = createEntryGetter('allowed');
+
+    const getAllowedEntry = async (providerId, lookupKey) => {
+        const entry = await getCachedAllowedEntry(providerId, lookupKey);
+
+        if (entry?.userAllowed && (await getParsedManaged()).disableUserAllowlist) {
+            return null;
+        }
+        return entry;
+    };
     const getBlockedEntry = createEntryGetter('blocked');
-    const markAllowed = createEntryMarker('allowed', expirationSeconds => ({exp: Date.now() + expirationSeconds * 1000}));
+
+    const baseMarkAllowed = createEntryMarker('allowed', (expirationSeconds, userAllowed = false) => {
+        const record = {exp: Date.now() + expirationSeconds * 1000};
+
+        if (userAllowed) {
+            record.userAllowed = true;
+        }
+        return record;
+    });
+
+    const markAllowed = async (providerId, lookupKey, expirationSeconds, userAllowed = false) => {
+        if (userAllowed) {
+            const restrictions = await policyService.getActionRestrictions();
+
+            if (restrictions.disableUserAllowlist || restrictions.lockUserAllowlist) {
+                return {ok: false, reason: 'managed'};
+            }
+        }
+        return baseMarkAllowed(providerId, lookupKey, expirationSeconds, userAllowed);
+    };
 
     const markBlocked = createEntryMarker('blocked', (result, expirationSeconds) => ({
         exp: Date.now() + expirationSeconds * 1000,
@@ -592,6 +824,12 @@ globalThis.OspreyCacheService = (() => {
     }));
 
     const allowPattern = async pattern => {
+        const restrictions = await policyService.getActionRestrictions();
+
+        if (restrictions.disableUserAllowlist || restrictions.lockUserAllowlist) {
+            return {ok: false, reason: 'managed'};
+        }
+
         const snapshot = await getSnapshot();
 
         if (!snapshot.globalAllowPatterns.includes(pattern)) {
@@ -601,15 +839,192 @@ globalThis.OspreyCacheService = (() => {
         }
     };
 
+    const listExclusions = async () => {
+        const snapshot = await getSnapshot();
+        const now = Date.now();
+        const providers = {};
+
+        for (const [providerId, provider] of snapshot.providers.entries()) {
+            const entries = [];
+
+            for (const [lookupKey, entry] of provider.allowed.entries()) {
+                if (entry?.userAllowed && entry.exp >= now) {
+                    entries.push({lookupKey, exp: entry.exp});
+                }
+            }
+
+            if (entries.length > 0) {
+                providers[providerId] = entries;
+            }
+        }
+
+        return {
+            globalAllowPatterns: snapshot.globalAllowPatterns.slice(),
+            providers,
+        };
+    };
+
+    const isRegistrableDomain = host => {
+        if (typeof host !== 'string' || host.length === 0) {
+            return false;
+        }
+
+        const labels = host.split('.');
+
+        if (labels.length < 2) {
+            return false;
+        }
+
+        for (let i = 0, len = labels.length; i < len; i++) {
+            if (labels[i].length === 0) {
+                return false;
+            }
+        }
+
+        const tld = labels.at(-1);
+        return /^[a-z]{2,}$/.test(tld) || /^xn--[a-z0-9-]+$/.test(tld);
+    };
+
+    const resolveHostFromInput = rawHost => {
+        const value = String(rawHost || '').trim();
+
+        if (!value) {
+            return '';
+        }
+
+        let host = '';
+
+        if (value.includes('://')) {
+            const parsed = urlService.parseHttpUrl(value);
+            host = parsed ? urlService.canonicalizeHostname(parsed.hostname) : '';
+        } else {
+            const candidate = urlService.canonicalizeHostname(value);
+
+            if (urlService.isAcceptableHost(candidate)) {
+                host = candidate;
+            } else {
+                const parsed = urlService.parseHttpUrl(`https://${value}`);
+                host = parsed ? urlService.canonicalizeHostname(parsed.hostname) : '';
+            }
+        }
+        return isRegistrableDomain(host) ? host : '';
+    };
+
+    const addGlobalHost = async rawHost => {
+        const restrictions = await policyService.getActionRestrictions();
+
+        if (restrictions.disableUserAllowlist || restrictions.lockUserAllowlist) {
+            return {
+                ok: false,
+                reason: 'managed'
+            };
+        }
+
+        const host = resolveHostFromInput(rawHost);
+
+        if (!host) {
+            return {
+                ok: false,
+                reason: 'invalid'
+            };
+        }
+
+        const pattern = `*.${host}`;
+        const snapshot = await getSnapshot();
+
+        if (snapshot.globalAllowPatterns.includes(pattern)) {
+            return {
+                ok: true,
+                added: false,
+                host,
+                pattern
+            };
+        }
+
+        snapshot.globalAllowPatterns.push(pattern);
+        parsedAllowPatternsCache = null;
+        markMetaDirty();
+        scheduleFlush();
+
+        globalThis.OspreyNotificationService?.resetForHost?.(host).catch(() => {
+            // ignored
+        });
+
+        return {
+            ok: true,
+            added: true,
+            host,
+            pattern
+        };
+    };
+
+    const removeGlobalPattern = async pattern => {
+        if ((await policyService.getActionRestrictions()).lockUserAllowlist) {
+            return {ok: false, reason: 'managed'};
+        }
+
+        const snapshot = await getSnapshot();
+        const index = snapshot.globalAllowPatterns.indexOf(pattern);
+
+        if (index === -1) {
+            return {
+                ok: true,
+                removed: false
+            };
+        }
+
+        snapshot.globalAllowPatterns.splice(index, 1);
+        parsedAllowPatternsCache = null;
+        markMetaDirty();
+        scheduleFlush();
+
+        return {
+            ok: true,
+            removed: true
+        };
+    };
+
+    const removeProviderAllowed = async (providerId, lookupKey) => {
+        if ((await policyService.getActionRestrictions()).lockUserAllowlist) {
+            return {ok: false, reason: 'managed'};
+        }
+
+        await deleteRecord(providerId, 'allowed', lookupKey);
+
+        return {
+            ok: true
+        };
+    };
+
+    /**
+     * Drops every cached entry for one provider, so a block-category change takes effect
+     * immediately instead of waiting out the TTL on verdicts cached under the old policy.
+     */
+    const clearProviderCache = async providerId => {
+        const snapshot = await getSnapshot();
+
+        if (snapshot.providers.has(providerId)) {
+            snapshot.providers.delete(providerId);
+            markMetaDirty();
+            markProviderDirty(providerId);
+            scheduleFlush(0);
+        }
+        return {ok: true};
+    };
+
     const clearAll = async () => {
-        const alreadyClear = Boolean(cacheSnapshot) &&
-            cacheSnapshot.version === 2 &&
-            cacheSnapshot.globalAllowPatterns.length === 0 &&
-            cacheSnapshot.providers.size === 0 &&
+        if ((await policyService.getActionRestrictions()).lockUserAllowlist) {
+            return {ok: false, reason: 'managed'};
+        }
+
+        const snapshot = await (loadingPromise || getSnapshot());
+        const alreadyClear = snapshot.version === 3 &&
+            snapshot.globalAllowPatterns.length === 0 &&
+            snapshot.providers.size === 0 &&
             processing.size === 0;
 
         if (!alreadyClear) {
-            const previousProviderIds = cacheSnapshot ? Array.from(cacheSnapshot.providers.keys()) : [];
+            const previousProviderIds = Array.from(snapshot.providers.keys());
 
             cacheSnapshot = defaultSnapshot();
             processing.clear();
@@ -622,8 +1037,11 @@ globalThis.OspreyCacheService = (() => {
                 markProviderDirty(element);
             }
 
-            scheduleFlush(0);
+            if (!(await flush())) {
+                return {ok: false, reason: 'storage'};
+            }
         }
+        return {ok: true};
     };
 
     const clearBlockedForLookup = async lookupKey => {
@@ -738,6 +1156,10 @@ globalThis.OspreyCacheService = (() => {
                 continue;
             }
 
+            if (entry?.outcome === protectionResult.resultTypes.FAILED) {
+                continue;
+            }
+
             const providerRecord = ensureProvider(snapshot, providerId);
 
             providerRecord.allowed.delete(lookupKey);
@@ -765,11 +1187,17 @@ globalThis.OspreyCacheService = (() => {
 
     return Object.freeze({
         matchesGlobalPattern,
+        getManagedListDecision,
         getAllowedEntry,
         getBlockedEntry,
         markAllowed,
         markBlocked,
         allowPattern,
+        listExclusions,
+        addGlobalHost,
+        removeGlobalPattern,
+        removeProviderAllowed,
+        clearProviderCache,
         clearAll,
         clearBlockedForLookup,
         clearBlockedForProviderLookup,

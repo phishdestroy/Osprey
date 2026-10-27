@@ -1,27 +1,30 @@
 {
   "extensionName": {
-    "message": "Osprey: Bảo vệ Trình duyệt"
+    "message": "Osprey: Bảo vệ trình duyệt"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Tự động chặn lừa đảo, phần mềm độc hại, gian lận và trang web nguy hiểm khi bạn duyệt web. Bảo vệ miễn phí để duyệt web an toàn hơn."
+    "message": "Chặn lừa đảo, phần mềm độc hại, gian lận và trang web nguy hiểm. Bảo vệ miễn phí để duyệt web an toàn hơn."
   },
   "logoAlt": {
-    "message": "Logo Osprey"
+    "message": "Biểu trưng Osprey"
   },
-  "warningPageTitle": {
-    "message": "Trang web không an toàn đã bị chặn"
+  "warningProse": {
+    "message": "Đã chặn trang web độc hại"
   },
   "warningTitle": {
-    "message": "Cảnh báo: Trang web này không an toàn"
+    "message": "Đã chặn trang web độc hại"
   },
   "recommendation": {
     "message": "Osprey đã chặn quyền truy cập vào trang web này. Tiếp tục là không an toàn."
   },
-  "details": {
-    "message": "Nếu bạn là chủ sở hữu trang web này, hãy liên hệ với nhà cung cấp bảo mật để giải quyết vấn đề."
+  "supportContactLabel": {
+    "message": "Cần trợ giúp?"
+  },
+  "supportContactLink": {
+    "message": "Liên hệ bộ phận hỗ trợ"
   },
   "urlLabel": {
     "message": "URL: "
@@ -42,28 +45,25 @@
     "message": "Báo cáo trang web này là an toàn"
   },
   "allowWebsite": {
-    "message": "Luôn bỏ qua trang web này"
+    "message": "Thêm trang web vào danh sách loại trừ"
   },
   "backButton": {
     "message": "Quay lại nơi an toàn"
   },
   "continueButton": {
-    "message": "Tiếp tục dù sao"
-  },
-  "version": {
-    "message": "Phiên bản: "
+    "message": "Vẫn tiếp tục"
   },
   "websiteLink": {
     "message": "Trang web"
   },
-  "privacyPolicy": {
-    "message": "Chính sách Quyền riêng tư"
+  "openProviderWebsite": {
+    "message": "Nhấp để mở trang web của nhà cung cấp này"
   },
-  "termsLink": {
-    "message": "Điều khoản"
+  "commercialDisabledTooltip": {
+    "message": "Nhà cung cấp bảo vệ này bị tắt đối với người dùng thương mại."
   },
   "knownSafe": {
-    "message": "Đã biết An toàn"
+    "message": "Được biết là an toàn"
   },
   "failed": {
     "message": "Thất bại"
@@ -73,6 +73,9 @@
   },
   "allowed": {
     "message": "Được phép"
+  },
+  "phishing": {
+    "message": "Lừa đảo"
   },
   "malicious": {
     "message": "Độc hại"
@@ -86,14 +89,11 @@
   "dynamicDns": {
     "message": "Tên miền DNS động"
   },
-  "phishing": {
-    "message": "Lừa đảo"
-  },
   "clearAllowedWebsites": {
-    "message": "Xóa danh sách trang web được phép"
+    "message": "Xóa tất cả trang web bị loại trừ"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Tất cả các trang web được phép đã được xóa."
+    "message": "Đã xóa tất cả trang web bị loại trừ."
   },
   "settingsTitle": {
     "message": "Cài đặt"
@@ -101,11 +101,8 @@
   "providersSection": {
     "message": "Nhà cung cấp bảo vệ"
   },
-  "thirdPartySection": {
-    "message": "Tích hợp bên thứ ba"
-  },
   "resetDefaultProviders": {
-    "message": "Đặt lại nhà cung cấp mặc định"
+    "message": "Đặt lại nhà cung cấp bảo vệ"
   },
   "resetAll": {
     "message": "Đặt lại tất cả"
@@ -117,25 +114,25 @@
     "message": "Bỏ qua ngưỡng chặn"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Khi được bật, bất kỳ tên miền nào bị nhà cung cấp này gắn cờ sẽ bị chặn ngay lập tức, bỏ qua ngưỡng hai nhà cung cấp. Điều này có thể làm tăng số lượng cảnh báo sai."
+    "message": "Khi được bật, bất kỳ tên miền nào bị nhà cung cấp này gắn cờ sẽ bị chặn ngay lập tức, bỏ qua ngưỡng hai nhà cung cấp. Điều này có thể làm tăng số kết quả dương tính giả."
   },
   "blockNewlyRegistered": {
-    "message": "Chặn các tên miền mới đăng ký"
+    "message": "Chặn tên miền mới đăng ký"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Khi được bật, nhà cung cấp này sẽ chặn các tên miền đã được đăng ký trong vòng 90 ngày qua. Điều này có thể làm tăng số lượng cảnh báo sai."
+    "message": "Khi được bật, nhà cung cấp này chặn các tên miền đã đăng ký trong vòng 90 ngày qua. Điều này có thể làm tăng số kết quả dương tính giả."
   },
   "blockSuspicious": {
-    "message": "Chặn các tên miền đáng ngờ"
+    "message": "Chặn tên miền đáng ngờ"
   },
   "blockSuspiciousTooltip": {
-    "message": "Khi được bật, nhà cung cấp này sẽ chặn các tên miền mà họ đã gắn cờ là đáng ngờ, ngay cả khi chưa được xác nhận là lưu trữ nội dung độc hại. Điều này có thể làm tăng số lượng cảnh báo sai."
+    "message": "Khi được bật, nhà cung cấp này chặn các tên miền mà họ đã gắn cờ là đáng ngờ, ngay cả khi chưa xác nhận rằng chúng lưu trữ nội dung độc hại. Điều này có thể làm tăng số kết quả dương tính giả."
   },
   "blockDynamicDns": {
-    "message": "Chặn các tên miền DNS động"
+    "message": "Chặn tên miền DNS động"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Khi được bật, nhà cung cấp này sẽ chặn các tên miền sử dụng dịch vụ DNS động, đôi khi bị các tác nhân đe dọa lạm dụng. Điều này có thể làm tăng số lượng cảnh báo sai."
+    "message": "Khi được bật, nhà cung cấp này chặn các tên miền sử dụng dịch vụ DNS động, đôi khi bị các tác nhân đe dọa lạm dụng. Điều này có thể làm tăng số kết quả dương tính giả."
   },
   "applyButton": {
     "message": "Áp dụng"
@@ -147,34 +144,34 @@
     "message": "Địa chỉ IP được bảo vệ"
   },
   "showApiKey": {
-    "message": "Hiện khóa API"
+    "message": "Hiển thị khóa API"
   },
   "hideApiKey": {
     "message": "Ẩn khóa API"
   },
   "getApiKey": {
-    "message": "Nhận khóa API"
+    "message": "Lấy khóa API"
   },
   "toastSaved": {
     "message": "Đã lưu."
   },
   "toastFailedToSave": {
-    "message": "Lưu thất bại."
+    "message": "Không lưu được."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Đã khôi phục nhà cung cấp mặc định."
+    "message": "Đã khôi phục nhà cung cấp bảo vệ."
   },
   "toastAllSettingsRestored": {
     "message": "Đã khôi phục tất cả cài đặt."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Lưu khóa API hợp lệ trước khi bật tích hợp này."
+    "message": "Hãy lưu một khóa API hợp lệ trước khi bật tích hợp này."
   },
   "toastFailedToUpdateState": {
-    "message": "Cập nhật trạng thái nhà cung cấp thất bại."
+    "message": "Không cập nhật được trạng thái nhà cung cấp."
   },
   "statusHeadingSecure": {
-    "message": "Bạn đang an toàn"
+    "message": "Bạn được bảo vệ"
   },
   "statusHeadingNoProviders": {
     "message": "Không có nhà cung cấp nào được bật"
@@ -183,24 +180,192 @@
     "message": "Được bảo vệ"
   },
   "providersEnabledCount": {
-    "message": "___ trong ___ nhà cung cấp được bật"
+    "message": "Đã bật ___ trong ___ nhà cung cấp"
   },
   "openSettings": {
     "message": "Mở cài đặt"
   },
+  "themeToggleLabel": {
+    "message": "Chuyển chế độ sáng/tối"
+  },
   "unknownOrigin": {
-    "message": "Không rõ"
+    "message": "Không xác định"
   },
   "urlUnavailable": {
     "message": "Không có sẵn"
   },
-  "contextVerifyFailed": {
-    "message": "Trang cảnh báo này không thể xác minh ngữ cảnh hành động an toàn. Tiếp tục và cho phép đã bị vô hiệu hóa."
-  },
   "providerLogoAlt": {
-    "message": "Logo $1"
+    "message": "Biểu trưng $1"
   },
   "providerNameFallback": {
     "message": "Nhà cung cấp"
+  },
+  "navProviders": {
+    "message": "Nhà cung cấp"
+  },
+  "navExclusions": {
+    "message": "Danh sách loại trừ"
+  },
+  "trustedSitesLabel": {
+    "message": "Trang web bị loại trừ"
+  },
+  "bypassesLabel": {
+    "message": "Cảnh báo đã bỏ qua"
+  },
+  "addSiteButton": {
+    "message": "Thêm"
+  },
+  "addSiteAriaLabel": {
+    "message": "Trang web cần thêm vào danh sách loại trừ"
+  },
+  "removeExclusionLabel": {
+    "message": "Xóa"
+  },
+  "removeAllForSite": {
+    "message": "Xóa tất cả"
+  },
+  "temporaryBadge": {
+    "message": "Tạm thời"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Mục loại trừ này sẽ tự hết hạn."
+  },
+  "noTrustedSites": {
+    "message": "Chưa có trang web nào bị loại trừ."
+  },
+  "noBypasses": {
+    "message": "Chưa có gì ở đây. Các cảnh báo bạn bỏ qua sẽ xuất hiện trong danh sách này."
+  },
+  "exclusionsLockedNote": {
+    "message": "Việc quản lý các trang web bị loại trừ đã bị quản trị viên của bạn tắt."
+  },
+  "exclusionsLoadError": {
+    "message": "Không thể tải các trang web bị loại trừ của bạn. Hãy thử mở lại trang này."
+  },
+  "toastExclusionAdded": {
+    "message": "Đã thêm $host$ vào danh sách loại trừ.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ đã bị loại trừ.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Nhập một địa chỉ trang web hợp lệ."
+  },
+  "toastExclusionRemoved": {
+    "message": "Đã xóa mục loại trừ."
+  },
+  "toastSettingsImported": {
+    "message": "Đã nhập cài đặt."
+  },
+  "toastSettingsExported": {
+    "message": "Đã xuất cài đặt."
+  },
+  "toastImportInvalid": {
+    "message": "Tệp đó không phải là tệp xuất cài đặt Osprey hợp lệ."
+  },
+  "navAbout": {
+    "message": "Giới thiệu"
+  },
+  "aboutLabel": {
+    "message": "Giới thiệu"
+  },
+  "aboutVersion": {
+    "message": "Phiên bản $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey là phần mềm miễn phí và mã nguồn mở, được cấp phép theo GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Bảo lưu mọi quyền."
+  },
+  "aboutChangelog": {
+    "message": "Nhật ký thay đổi"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Trang web"
+  },
+  "aboutPrivacy": {
+    "message": "Chính sách quyền riêng tư"
+  },
+  "aboutTerms": {
+    "message": "Điều khoản dịch vụ"
+  },
+  "importSettings": {
+    "message": "Nhập cài đặt"
+  },
+  "exportSettings": {
+    "message": "Xuất cài đặt"
+  },
+  "masterDisableAll": {
+    "message": "Tắt tất cả nhà cung cấp bảo vệ"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Đã tắt tất cả nhà cung cấp bảo vệ."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Đã bật tất cả nhà cung cấp bảo vệ."
+  },
+  "welcomeTitle": {
+    "message": "Chào mừng đến với Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Tính năng bảo vệ của Osprey đã được bật. Bạn không cần làm gì thêm."
+  },
+  "welcomeWhyHeading": {
+    "message": "Tại sao tôi cần nó?"
+  },
+  "welcomeWhyBody": {
+    "message": "Một số trang web là giả mạo. Chúng giả làm ngân hàng của bạn, công ty giao hàng hoặc một nền tảng trực tuyến như Instagram để đánh cắp mật khẩu, thông tin ngân hàng hoặc thông tin cá nhân của bạn. Những trang giả này có thể trông cực kỳ giống thật. Osprey chặn tới 99% số đó trước khi chúng mở ra để bạn duyệt web an toàn."
+  },
+  "welcomeHowHeading": {
+    "message": "Nó hoạt động như thế nào?"
+  },
+  "welcomeHowStep1": {
+    "message": "Sử dụng Internet đúng như bạn vẫn thường làm."
+  },
+  "welcomeHowStep2": {
+    "message": "Nếu bạn cố mở một trang web nguy hiểm, Osprey sẽ chặn nó và hiển thị một trang cảnh báo thay thế."
+  },
+  "welcomeHowStep3": {
+    "message": "Nhấn nút 'Quay lại nơi an toàn' để đóng trang web nguy hiểm."
+  },
+  "welcomeSafeHeading": {
+    "message": "Các trang web an toàn không bị ảnh hưởng"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey chỉ can thiệp khi một trang web được biết là nguy hiểm. Mọi thứ khác hoạt động bình thường."
+  },
+  "welcomeIconHeading": {
+    "message": "Osprey ở đâu?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey hoạt động âm thầm trong nền. Biểu tượng nằm ở góc trên của trình duyệt (nhấp vào biểu tượng mảnh ghép nếu bạn không thấy). Bạn có thể nhấp vào đó để thấy mình đang được bảo vệ."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Ví dụ về trang cảnh báo"
+  },
+  "welcomeDoneButton": {
+    "message": "Đã hiểu"
+  },
+  "welcomeLearnMore": {
+    "message": "Tìm hiểu thêm trên trang web của chúng tôi"
   }
 }

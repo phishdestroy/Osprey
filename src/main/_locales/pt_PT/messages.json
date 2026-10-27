@@ -1,78 +1,81 @@
 {
   "extensionName": {
-    "message": "Osprey: Proteção do Navegador"
+    "message": "Osprey: Proteção do navegador"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Bloqueia automaticamente phishing, malware, burlas e sites perigosos. Proteção grátis para navegar com mais segurança."
+    "message": "Bloqueia phishing, malware, burlas e sites perigosos enquanto navega. Proteção gratuita para navegar mais seguro."
   },
   "logoAlt": {
     "message": "Logótipo do Osprey"
   },
-  "warningPageTitle": {
-    "message": "Site inseguro bloqueado"
+  "warningProse": {
+    "message": "Site prejudicial bloqueado"
   },
   "warningTitle": {
-    "message": "Aviso: Este site é inseguro"
+    "message": "Site prejudicial bloqueado"
   },
   "recommendation": {
     "message": "O Osprey bloqueou o acesso a este site. Não é seguro continuar."
   },
-  "details": {
-    "message": "Se for o proprietário deste site, contacte o fornecedor de segurança para resolver o problema."
+  "supportContactLabel": {
+    "message": "Precisa de ajuda?"
+  },
+  "supportContactLink": {
+    "message": "Contactar o suporte"
   },
   "urlLabel": {
     "message": "URL: "
   },
   "reportedByLabel": {
-    "message": "Reportado por: "
+    "message": "Comunicado por: "
   },
   "reportedByOthers": {
-    "message": "(e ___ outros)"
+    "message": "(e mais ___)"
   },
   "reportedByAlso": {
-    "message": "Também reportado por: "
+    "message": "Também comunicado por: "
   },
   "reasonLabel": {
     "message": "Motivo: "
   },
   "reportWebsite": {
-    "message": "Reportar este site como seguro"
+    "message": "Comunicar este site como seguro"
   },
   "allowWebsite": {
-    "message": "Ignorar sempre este site"
+    "message": "Adicionar site às exclusões"
   },
   "backButton": {
     "message": "Voltar à segurança"
   },
   "continueButton": {
-    "message": "Continuar na mesma"
-  },
-  "version": {
-    "message": "Versão: "
+    "message": "Continuar mesmo assim"
   },
   "websiteLink": {
     "message": "Site"
   },
-  "privacyPolicy": {
-    "message": "Política de Privacidade"
+  "openProviderWebsite": {
+    "message": "Clique para abrir o site deste fornecedor"
   },
-  "termsLink": {
-    "message": "Termos"
+  "commercialDisabledTooltip": {
+    "message": "Este fornecedor de proteção está desativado para utilizadores comerciais."
   },
   "knownSafe": {
-    "message": "Seguro conhecido"
+    "message": "Conhecido como seguro"
   },
   "failed": {
-    "message": "Falhado"
+    "message": "Falhou"
   },
   "waiting": {
     "message": "A aguardar"
   },
   "allowed": {
     "message": "Permitido"
+  },
+  "phishing": {
+    "message": "Phishing"
   },
   "malicious": {
     "message": "Malicioso"
@@ -84,16 +87,13 @@
     "message": "Domínio registado recentemente"
   },
   "dynamicDns": {
-    "message": "Domínio com DNS dinâmico"
-  },
-  "phishing": {
-    "message": "Phishing"
+    "message": "Domínio de DNS dinâmico"
   },
   "clearAllowedWebsites": {
-    "message": "Limpar lista de sites permitidos"
+    "message": "Limpar todos os sites excluídos"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Todos os sites permitidos foram limpos."
+    "message": "Todos os sites excluídos foram limpos."
   },
   "settingsTitle": {
     "message": "Definições"
@@ -101,11 +101,8 @@
   "providersSection": {
     "message": "Fornecedores de proteção"
   },
-  "thirdPartySection": {
-    "message": "Integrações de terceiros"
-  },
   "resetDefaultProviders": {
-    "message": "Repor fornecedores predefinidos"
+    "message": "Repor fornecedores de proteção"
   },
   "resetAll": {
     "message": "Repor tudo"
@@ -117,13 +114,13 @@
     "message": "Ignorar limite de bloqueio"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Quando ativado, qualquer domínio sinalizado por este fornecedor será bloqueado imediatamente, ignorando o limite de dois fornecedores. Isto pode aumentar os falsos positivos."
+    "message": "Quando ativado, qualquer domínio sinalizado por este fornecedor será bloqueado de imediato, ignorando o limite de dois fornecedores. Isto pode aumentar os falsos positivos."
   },
   "blockNewlyRegistered": {
     "message": "Bloquear domínios registados recentemente"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Quando ativado, este fornecedor bloqueia domínios que foram registados nos últimos 90 dias. Isto pode aumentar os falsos positivos."
+    "message": "Quando ativado, este fornecedor bloqueia domínios registados nos últimos 90 dias. Isto pode aumentar os falsos positivos."
   },
   "blockSuspicious": {
     "message": "Bloquear domínios suspeitos"
@@ -132,10 +129,10 @@
     "message": "Quando ativado, este fornecedor bloqueia domínios que sinalizou como suspeitos, mesmo que não tenha sido confirmado que alojam conteúdo malicioso. Isto pode aumentar os falsos positivos."
   },
   "blockDynamicDns": {
-    "message": "Bloquear domínios com DNS dinâmico"
+    "message": "Bloquear domínios de DNS dinâmico"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Quando ativado, este fornecedor bloqueia domínios que utilizam serviços de DNS dinâmico, que por vezes são utilizados de forma abusiva por agentes de ameaça. Isto pode aumentar os falsos positivos."
+    "message": "Quando ativado, este fornecedor bloqueia domínios que utilizam serviços de DNS dinâmico, por vezes abusados por agentes de ameaças. Isto pode aumentar os falsos positivos."
   },
   "applyButton": {
     "message": "Aplicar"
@@ -162,7 +159,7 @@
     "message": "Falha ao guardar."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Fornecedores predefinidos restaurados."
+    "message": "Fornecedores de proteção restaurados."
   },
   "toastAllSettingsRestored": {
     "message": "Todas as definições restauradas."
@@ -174,19 +171,22 @@
     "message": "Falha ao atualizar o estado do fornecedor."
   },
   "statusHeadingSecure": {
-    "message": "Está seguro"
+    "message": "Está protegido"
   },
   "statusHeadingNoProviders": {
-    "message": "Nenhum fornecedor ativo"
+    "message": "Nenhum fornecedor ativado"
   },
   "statusIconAltProtected": {
     "message": "Protegido"
   },
   "providersEnabledCount": {
-    "message": "___ de ___ fornecedores ativos"
+    "message": "___ de ___ fornecedores ativados"
   },
   "openSettings": {
     "message": "Abrir definições"
+  },
+  "themeToggleLabel": {
+    "message": "Alternar modo claro/escuro"
   },
   "unknownOrigin": {
     "message": "Desconhecido"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "Indisponível"
   },
-  "contextVerifyFailed": {
-    "message": "Esta página de aviso não conseguiu verificar um contexto de ação segura. Continuar e permitir estão desativados."
-  },
   "providerLogoAlt": {
-    "message": "Logótipo de $1"
+    "message": "Logótipo do $1"
   },
   "providerNameFallback": {
     "message": "Fornecedor"
+  },
+  "navProviders": {
+    "message": "Fornecedores"
+  },
+  "navExclusions": {
+    "message": "Exclusões"
+  },
+  "trustedSitesLabel": {
+    "message": "Sites excluídos"
+  },
+  "bypassesLabel": {
+    "message": "Avisos ignorados"
+  },
+  "addSiteButton": {
+    "message": "Adicionar"
+  },
+  "addSiteAriaLabel": {
+    "message": "Site a adicionar aos sites excluídos"
+  },
+  "removeExclusionLabel": {
+    "message": "Remover"
+  },
+  "removeAllForSite": {
+    "message": "Remover tudo"
+  },
+  "temporaryBadge": {
+    "message": "Temporário"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Esta exclusão expira por si própria."
+  },
+  "noTrustedSites": {
+    "message": "Ainda não há sites excluídos."
+  },
+  "noBypasses": {
+    "message": "Ainda não há nada aqui. Os avisos que ignorar aparecem nesta lista."
+  },
+  "exclusionsLockedNote": {
+    "message": "A gestão de sites excluídos foi desativada pelo seu administrador."
+  },
+  "exclusionsLoadError": {
+    "message": "Não foi possível carregar os seus sites excluídos. Tente reabrir esta página."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$ foi adicionado aos sites excluídos.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ já está excluído.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Introduza um endereço de site válido."
+  },
+  "toastExclusionRemoved": {
+    "message": "Exclusão removida."
+  },
+  "toastSettingsImported": {
+    "message": "Definições importadas."
+  },
+  "toastSettingsExported": {
+    "message": "Definições exportadas."
+  },
+  "toastImportInvalid": {
+    "message": "Esse ficheiro não é uma exportação de definições do Osprey válida."
+  },
+  "navAbout": {
+    "message": "Acerca de"
+  },
+  "aboutLabel": {
+    "message": "Acerca de"
+  },
+  "aboutVersion": {
+    "message": "Versão $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "O Osprey é software livre e de código aberto, licenciado sob a GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Todos os direitos reservados."
+  },
+  "aboutChangelog": {
+    "message": "Registo de alterações"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Site"
+  },
+  "aboutPrivacy": {
+    "message": "Política de Privacidade"
+  },
+  "aboutTerms": {
+    "message": "Termos de Serviço"
+  },
+  "importSettings": {
+    "message": "Importar definições"
+  },
+  "exportSettings": {
+    "message": "Exportar definições"
+  },
+  "masterDisableAll": {
+    "message": "Desativar todos os fornecedores de proteção"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Todos os fornecedores de proteção desativados."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Todos os fornecedores de proteção ativados."
+  },
+  "welcomeTitle": {
+    "message": "Bem-vindo ao Osprey"
+  },
+  "welcomeIntro": {
+    "message": "A proteção do Osprey está ativada. Não precisa de fazer mais nada."
+  },
+  "welcomeWhyHeading": {
+    "message": "Porque é que preciso disto?"
+  },
+  "welcomeWhyBody": {
+    "message": "Alguns sites são falsos. Fingem ser o seu banco, uma empresa de entregas ou uma plataforma online como o Instagram para roubar as suas palavras-passe, os seus dados bancários ou os seus dados pessoais. Estes sites falsos podem parecer extremamente reais. O Osprey bloqueia até 99% deles antes de abrirem, para manter a sua navegação segura."
+  },
+  "welcomeHowHeading": {
+    "message": "Como funciona?"
+  },
+  "welcomeHowStep1": {
+    "message": "Use a Internet exatamente como sempre."
+  },
+  "welcomeHowStep2": {
+    "message": "Se tentar abrir um site perigoso, o Osprey bloqueia-o e mostra em vez disso uma página de aviso."
+  },
+  "welcomeHowStep3": {
+    "message": "Prima o botão 'Voltar à segurança' para fechar o site perigoso."
+  },
+  "welcomeSafeHeading": {
+    "message": "Os sites seguros não são afetados"
+  },
+  "welcomeSafeBody": {
+    "message": "O Osprey só intervém quando um site é conhecido por ser perigoso. Tudo o resto funciona normalmente."
+  },
+  "welcomeIconHeading": {
+    "message": "Onde está o Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "O Osprey trabalha silenciosamente em segundo plano. O ícone está no canto superior do navegador (clique no ícone da peça de puzzle se não o vir). Pode clicar nele para ver que está protegido."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Exemplo da página de aviso"
+  },
+  "welcomeDoneButton": {
+    "message": "Entendido"
+  },
+  "welcomeLearnMore": {
+    "message": "Saiba mais no nosso site"
   }
 }

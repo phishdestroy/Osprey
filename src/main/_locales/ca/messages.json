@@ -1,48 +1,51 @@
 {
   "extensionName": {
-    "message": "Osprey: Protecció del navegador"
+    "message": "Osprey: protecció del navegador"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Bloqueja automàticament phishing, malware, estafes i llocs perillosos mentre navegues. Protecció gratuïta per navegar més segur."
+    "message": "Bloqueja phishing, programari maliciós, estafes i llocs web perillosos mentre navegues. Protecció gratuïta i navegació segura."
   },
   "logoAlt": {
     "message": "Logotip d'Osprey"
   },
-  "warningPageTitle": {
-    "message": "Lloc web no segur bloquejat"
+  "warningProse": {
+    "message": "S'ha bloquejat un lloc web perjudicial"
   },
   "warningTitle": {
-    "message": "Avís: aquest lloc web no és segur"
+    "message": "S'ha bloquejat un lloc web perjudicial"
   },
   "recommendation": {
     "message": "Osprey ha bloquejat l'accés a aquest lloc web. No és segur continuar."
   },
-  "details": {
-    "message": "Si sou el propietari d'aquest lloc web, poseu-vos en contacte amb el proveïdor de seguretat per resoldre el problema."
+  "supportContactLabel": {
+    "message": "Necessites ajuda?"
+  },
+  "supportContactLink": {
+    "message": "Contacta amb el suport"
   },
   "urlLabel": {
     "message": "URL: "
   },
   "reportedByLabel": {
-    "message": "Notificat per: "
+    "message": "Reportat per: "
   },
   "reportedByOthers": {
     "message": "(i ___ més)"
   },
   "reportedByAlso": {
-    "message": "També notificat per: "
+    "message": "També reportat per: "
   },
   "reasonLabel": {
     "message": "Motiu: "
   },
   "reportWebsite": {
-    "message": "Notifica aquest lloc web com a segur"
+    "message": "Reporta aquest lloc web com a segur"
   },
   "allowWebsite": {
-    "message": "Ignora sempre aquest lloc web"
+    "message": "Afegeix el lloc web a les exclusions"
   },
   "backButton": {
     "message": "Torna a la seguretat"
@@ -50,29 +53,29 @@
   "continueButton": {
     "message": "Continua igualment"
   },
-  "version": {
-    "message": "Versió: "
-  },
   "websiteLink": {
     "message": "Lloc web"
   },
-  "privacyPolicy": {
-    "message": "Política de privadesa"
+  "openProviderWebsite": {
+    "message": "Fes clic per obrir el lloc web d'aquest proveïdor"
   },
-  "termsLink": {
-    "message": "Condicions"
+  "commercialDisabledTooltip": {
+    "message": "Aquest proveïdor de protecció està desactivat per als usuaris comercials."
   },
   "knownSafe": {
-    "message": "Segur conegut"
+    "message": "Conegut com a segur"
   },
   "failed": {
     "message": "Ha fallat"
   },
   "waiting": {
-    "message": "Esperant"
+    "message": "En espera"
   },
   "allowed": {
     "message": "Permès"
+  },
+  "phishing": {
+    "message": "Pesc (phishing)"
   },
   "malicious": {
     "message": "Maliciós"
@@ -84,40 +87,13 @@
     "message": "Domini registrat recentment"
   },
   "dynamicDns": {
-    "message": "Domini amb DNS dinàmic"
+    "message": "Domini de DNS dinàmic"
   },
   "clearAllowedWebsites": {
-    "message": "Esborra la llista de llocs web permesos"
+    "message": "Esborra tots els llocs web exclosos"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "S'han esborrat tots els llocs web permesos."
-  },
-  "phishing": {
-    "message": "Pesca d'identitat"
-  },
-  "bypassBlockingThreshold": {
-    "message": "Ignora el llindar de bloqueig"
-  },
-  "bypassBlockingThresholdTooltip": {
-    "message": "Quan està activat, qualsevol domini marcat per aquest proveïdor es bloquejarà immediatament, ometent el llindar de dos proveïdors. Això pot augmentar els falsos positius."
-  },
-  "blockNewlyRegistered": {
-    "message": "Bloqueja els dominis registrats recentment"
-  },
-  "blockNewlyRegisteredTooltip": {
-    "message": "Quan està activat, aquest proveïdor bloqueja els dominis que s'han registrat durant els últims 90 dies. Això pot augmentar els falsos positius."
-  },
-  "blockSuspicious": {
-    "message": "Bloqueja els dominis sospitosos"
-  },
-  "blockSuspiciousTooltip": {
-    "message": "Quan està activat, aquest proveïdor bloqueja els dominis que ha marcat com a sospitosos, encara que no s'hagi confirmat que allotgin contingut maliciós. Això pot augmentar els falsos positius."
-  },
-  "blockDynamicDns": {
-    "message": "Bloqueja els dominis amb DNS dinàmic"
-  },
-  "blockDynamicDnsTooltip": {
-    "message": "Quan està activat, aquest proveïdor bloqueja els dominis que utilitzen serveis de DNS dinàmic, que de vegades són abusats per actors maliciosos. Això pot augmentar els falsos positius."
+    "message": "S'han esborrat tots els llocs web exclosos."
   },
   "settingsTitle": {
     "message": "Configuració"
@@ -125,17 +101,38 @@
   "providersSection": {
     "message": "Proveïdors de protecció"
   },
-  "thirdPartySection": {
-    "message": "Integracions de tercers"
-  },
   "resetDefaultProviders": {
-    "message": "Restableix els proveïdors predeterminats"
+    "message": "Restableix els proveïdors de protecció"
   },
   "resetAll": {
     "message": "Restableix-ho tot"
   },
   "fieldLabelApiKey": {
-    "message": "Clau de l'API"
+    "message": "Clau API"
+  },
+  "bypassBlockingThreshold": {
+    "message": "Ignora el llindar de bloqueig"
+  },
+  "bypassBlockingThresholdTooltip": {
+    "message": "Quan s'activa, qualsevol domini marcat per aquest proveïdor es bloquejarà immediatament, ometent el llindar de dos proveïdors. Això pot augmentar els falsos positius."
+  },
+  "blockNewlyRegistered": {
+    "message": "Bloqueja els dominis registrats recentment"
+  },
+  "blockNewlyRegisteredTooltip": {
+    "message": "Quan s'activa, aquest proveïdor bloqueja els dominis registrats durant els últims 90 dies. Això pot augmentar els falsos positius."
+  },
+  "blockSuspicious": {
+    "message": "Bloqueja els dominis sospitosos"
+  },
+  "blockSuspiciousTooltip": {
+    "message": "Quan s'activa, aquest proveïdor bloqueja els dominis que ha marcat com a sospitosos, encara que no s'hagi confirmat que allotgin contingut maliciós. Això pot augmentar els falsos positius."
+  },
+  "blockDynamicDns": {
+    "message": "Bloqueja els dominis de DNS dinàmic"
+  },
+  "blockDynamicDnsTooltip": {
+    "message": "Quan s'activa, aquest proveïdor bloqueja els dominis que utilitzen serveis de DNS dinàmic, que de vegades són abusats pels actors d'amenaces. Això pot augmentar els falsos positius."
   },
   "applyButton": {
     "message": "Aplica"
@@ -147,13 +144,13 @@
     "message": "Adreça IP protegida"
   },
   "showApiKey": {
-    "message": "Mostra la clau de l'API"
+    "message": "Mostra la clau API"
   },
   "hideApiKey": {
-    "message": "Amaga la clau de l'API"
+    "message": "Amaga la clau API"
   },
   "getApiKey": {
-    "message": "Obtenir la clau API"
+    "message": "Obtén una clau API"
   },
   "toastSaved": {
     "message": "Desat."
@@ -162,19 +159,19 @@
     "message": "No s'ha pogut desar."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Proveïdors predeterminats restaurats."
+    "message": "S'han restaurat els proveïdors de protecció."
   },
   "toastAllSettingsRestored": {
-    "message": "Tota la configuració restaurada."
+    "message": "S'ha restaurat tota la configuració."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Desa una clau d'API vàlida abans d'activar aquesta integració."
+    "message": "Desa una clau API vàlida abans d'activar aquesta integració."
   },
   "toastFailedToUpdateState": {
     "message": "No s'ha pogut actualitzar l'estat del proveïdor."
   },
   "statusHeadingSecure": {
-    "message": "Esteu segur"
+    "message": "Estàs protegit"
   },
   "statusHeadingNoProviders": {
     "message": "Cap proveïdor activat"
@@ -188,19 +185,187 @@
   "openSettings": {
     "message": "Obre la configuració"
   },
+  "themeToggleLabel": {
+    "message": "Canvia el mode clar/fosc"
+  },
   "unknownOrigin": {
     "message": "Desconegut"
   },
   "urlUnavailable": {
     "message": "No disponible"
   },
-  "contextVerifyFailed": {
-    "message": "Aquesta pàgina d'advertència no ha pogut verificar un context d'acció segura. Les accions de continuar i permetre estan desactivades."
-  },
   "providerLogoAlt": {
     "message": "Logotip de $1"
   },
   "providerNameFallback": {
     "message": "Proveïdor"
+  },
+  "navProviders": {
+    "message": "Proveïdors"
+  },
+  "navExclusions": {
+    "message": "Exclusions"
+  },
+  "trustedSitesLabel": {
+    "message": "Llocs web exclosos"
+  },
+  "bypassesLabel": {
+    "message": "Advertiments ignorats"
+  },
+  "addSiteButton": {
+    "message": "Afegeix"
+  },
+  "addSiteAriaLabel": {
+    "message": "Lloc web per afegir als llocs web exclosos"
+  },
+  "removeExclusionLabel": {
+    "message": "Elimina"
+  },
+  "removeAllForSite": {
+    "message": "Elimina-ho tot"
+  },
+  "temporaryBadge": {
+    "message": "Temporal"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Aquesta exclusió caduca automàticament."
+  },
+  "noTrustedSites": {
+    "message": "Encara no hi ha cap lloc web exclòs."
+  },
+  "noBypasses": {
+    "message": "Encara no hi ha res. Els advertiments que ignoris apareixeran en aquesta llista."
+  },
+  "exclusionsLockedNote": {
+    "message": "La gestió dels llocs web exclosos està desactivada per l'administrador."
+  },
+  "exclusionsLoadError": {
+    "message": "No s'han pogut carregar els llocs web exclosos. Prova de tornar a obrir aquesta pàgina."
+  },
+  "toastExclusionAdded": {
+    "message": "S'ha afegit $host$ als llocs web exclosos.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ ja està exclòs.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Introdueix una adreça de lloc web vàlida."
+  },
+  "toastExclusionRemoved": {
+    "message": "S'ha eliminat l'exclusió."
+  },
+  "toastSettingsImported": {
+    "message": "Configuració importada."
+  },
+  "toastSettingsExported": {
+    "message": "Configuració exportada."
+  },
+  "toastImportInvalid": {
+    "message": "Aquest fitxer no és una exportació de configuració d'Osprey vàlida."
+  },
+  "navAbout": {
+    "message": "Quant a"
+  },
+  "aboutLabel": {
+    "message": "Quant a"
+  },
+  "aboutVersion": {
+    "message": "Versió $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey és programari lliure i de codi obert, amb llicència GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Tots els drets reservats."
+  },
+  "aboutChangelog": {
+    "message": "Registre de canvis"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Lloc web"
+  },
+  "aboutPrivacy": {
+    "message": "Política de privadesa"
+  },
+  "aboutTerms": {
+    "message": "Termes del servei"
+  },
+  "importSettings": {
+    "message": "Importa la configuració"
+  },
+  "exportSettings": {
+    "message": "Exporta la configuració"
+  },
+  "masterDisableAll": {
+    "message": "Desactiva tots els proveïdors de protecció"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Tots els proveïdors de protecció desactivats."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Tots els proveïdors de protecció activats."
+  },
+  "welcomeTitle": {
+    "message": "Benvingut a Osprey"
+  },
+  "welcomeIntro": {
+    "message": "La protecció d'Osprey està activada. No cal que feu res més."
+  },
+  "welcomeWhyHeading": {
+    "message": "Per què ho necessito?"
+  },
+  "welcomeWhyBody": {
+    "message": "Alguns llocs web són falsos. Es fan passar pel vostre banc, una empresa de repartiment o una plataforma en línia com Instagram per robar-vos les contrasenyes, les dades bancàries o la informació personal. Aquests llocs falsos poden semblar molt reals. Osprey en bloqueja fins a un 99% abans que s'obrin per mantenir la vostra navegació segura."
+  },
+  "welcomeHowHeading": {
+    "message": "Com funciona?"
+  },
+  "welcomeHowStep1": {
+    "message": "Utilitzeu Internet exactament com sempre."
+  },
+  "welcomeHowStep2": {
+    "message": "Si intenteu obrir un lloc web perillós, Osprey el bloqueja i mostra una pàgina d'avís en el seu lloc."
+  },
+  "welcomeHowStep3": {
+    "message": "Premeu el botó 'Tornar a un lloc segur' per tancar el lloc web perillós."
+  },
+  "welcomeSafeHeading": {
+    "message": "Els llocs web segurs no es veuen afectats"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey només intervé quan se sap que un lloc web és perillós. Tota la resta funciona amb normalitat."
+  },
+  "welcomeIconHeading": {
+    "message": "On és Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey treballa en silenci en segon pla. La icona és a la cantonada superior del navegador (feu clic a la icona de la peça de trencaclosques si no la veieu). Podeu fer-hi clic per veure que esteu protegit."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Exemple de la pàgina d'avís"
+  },
+  "welcomeDoneButton": {
+    "message": "Entesos"
+  },
+  "welcomeLearnMore": {
+    "message": "Més informació al nostre lloc web"
   }
 }

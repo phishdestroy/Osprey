@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,7 +29,6 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
     const safeTitleRegex = /[^\p{L}\p{N}\p{Z}\p{P}]/gu;
 
-    let reportedByText = LangUtil.UNKNOWN_ORIGIN;
     let currentOrigin = protectionResult.Origin.UNKNOWN;
     let currentContext = null;
     let currentState = null;
@@ -37,6 +36,9 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
     let pageshowListenerRegistered = false;
     let counterPort = null;
+
+    let totalBlocks = 0;
+    let contextKnown = true;
     let actionInFlight = false;
     let isInitialized = false;
     let revealed = false;
@@ -53,8 +55,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     const domElementIDs = [
         'reason', 'url', 'reportedBy', 'reportWebsite', 'allowWebsite',
         'backButton', 'continueButton', 'warningTitle', 'recommendation',
-        'details', 'urlLabel', 'reportedByLabel', 'reasonLabel', 'logo', 'reportBreakpoint',
-        'reportedByLogo', 'reportedByLink', 'reportedBySuffix',
+        'urlLabel', 'reportedByLabel', 'reasonLabel', 'logo', 'reportBreakpoint',
+        'reportedByLogo', 'reportedByLink', 'reportedBySuffix', 'supportContact',
     ];
 
     const warningContextFallback = {
@@ -65,8 +67,6 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
     const pageTextByID = {
         warningTitle: LangUtil.WARNING_TITLE,
-        recommendation: LangUtil.RECOMMENDATION,
-        details: LangUtil.DETAILS,
         urlLabel: LangUtil.URL_LABEL,
         reportedByLabel: LangUtil.REPORTED_BY_LABEL,
         reasonLabel: LangUtil.REASON_LABEL,
@@ -78,15 +78,10 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
     const fallbackState = {
         app: {
-            hideContinueButtons: true,
-            hideReportButton: true,
+            hideWarningProceedButton: true,
+            hideWarningReportButton: true,
         },
         providers: {},
-    };
-
-    const withCurrentTabId = message => {
-        message.tabId = typeof currentContext?.tabId === 'number' ? currentContext.tabId : message.tabId;
-        return message;
     };
 
     const isExpectedPortClosureError = error => {
@@ -129,10 +124,10 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     const clearReportedBySuffix = () => {
         setTextContent(domElements.reportedBySuffix, '');
 
-        const container = domElements.reportedBy;
+        const suffix = domElements.reportedBySuffix;
 
-        if (container && container.title !== '') {
-            container.title = '';
+        if (suffix && suffix.title !== '') {
+            suffix.title = '';
         }
     };
 
@@ -178,8 +173,16 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
     }
 
+    // Trims trailing slashes from the path only. The query is part of the blocked URL, and a
+    // query ending in "/" (for example ?next=/) must survive intact or the URL stops matching the
+    // blocked context the background recorded.
     function stripTrailingSlash(parsed) {
-        return parsed.toString().replace(/\/+$/, '');
+        const copy = new URL(parsed.href);
+
+        if (copy.pathname.length > 1) {
+            copy.pathname = copy.pathname.replace(/\/+$/, '') || '/';
+        }
+        return copy.toString();
     }
 
     function buildContext(fields) {
@@ -211,7 +214,6 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
             resultTextEN,
             blockedUrl,
             origin,
-            tabId: typeof fields.tabId === 'number' && Number.isFinite(fields.tabId) ? fields.tabId : null,
             actionable,
             reportable,
             cachedReportUrl,
@@ -240,10 +242,15 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
                 link.setAttribute('href', href);
             }
 
+            link.setAttribute('title', LangUtil.OPEN_PROVIDER_WEBSITE);
             link.classList.remove('is-plain');
         } else {
             if (link.hasAttribute('href')) {
                 link.removeAttribute('href');
+            }
+
+            if (link.hasAttribute('title')) {
+                link.removeAttribute('title');
             }
 
             link.classList.add('is-plain');
@@ -293,10 +300,64 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         clearReportedBySuffix();
     }
 
-    function updateBlockedCounter(response) {
-        const el = domElements.reportedBy;
+    function updateContinueLabel(remainingBlocks, reportedTotal) {
+        const button = domElements.continueButton;
 
-        if (!el) {
+        if (!button) {
+            return;
+        }
+
+        const remaining = Math.max(1, Number(remainingBlocks) || 1);
+        const total = Number(reportedTotal);
+
+        if (Number.isFinite(total) && total > totalBlocks) {
+            totalBlocks = total;
+        }
+
+        if (remaining > totalBlocks) {
+            totalBlocks = remaining;
+        }
+
+        const baseLabel = LangUtil.CONTINUE_BUTTON;
+
+        if (totalBlocks <= 1) {
+            setTextContent(button, baseLabel);
+            return;
+        }
+
+        const current = totalBlocks - remaining + 1;
+        setTextContent(button, `${baseLabel} (${current}/${totalBlocks})`);
+    }
+
+    function updateBlockedCounter(response) {
+        const reportedBy = domElements.reportedBy;
+
+        if (response?.known === false) {
+            contextKnown = false;
+            syncActionVisibility();
+            return;
+        }
+
+        contextKnown = true;
+        syncActionVisibility();
+
+        if (typeof response?.blockedUrl === 'string' && response.blockedUrl.length > 0 && currentContext) {
+            const parsedAuthoritative = parseSafeHttpUrl(response.blockedUrl);
+            const authoritative = parsedAuthoritative ? stripTrailingSlash(parsedAuthoritative) : null;
+
+            if (authoritative && authoritative !== currentContext.blockedUrl) {
+                currentContext = buildContext({...currentContext, blockedUrl: authoritative, actionable: true});
+                currentOrigin = currentContext.origin;
+                showContext(currentContext);
+            }
+        }
+
+        const blockingCount = typeof response?.count === 'number' ? Math.max(0, response.count) : 0;
+        const remaining = typeof response?.remaining === 'number' ? response.remaining : blockingCount + 1;
+
+        updateContinueLabel(remaining, response?.total);
+
+        if (!reportedBy) {
             return;
         }
 
@@ -332,21 +393,16 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
         setTextContent(domElements.reportedBySuffix, ` ${othersText}`);
 
+        const suffix = domElements.reportedBySuffix;
         const newTitle = `${LangUtil.REPORTED_BY_ALSO}${systemsStr}`.replace(safeTitleRegex, '');
 
-        if (el.title !== newTitle) {
-            el.title = newTitle;
+        if (suffix && suffix.title !== newTitle) {
+            suffix.title = newTitle;
         }
     }
 
     function handleCounterMessage(message) {
         if (message?.messageType !== messages.BLOCKED_COUNTER_PONG) {
-            return;
-        }
-
-        if (typeof currentContext?.tabId === 'number' &&
-            typeof message?.tabId === 'number' &&
-            message.tabId !== currentContext.tabId) {
             return;
         }
 
@@ -382,7 +438,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
 
         try {
-            port.postMessage(withCurrentTabId({messageType: messages.BLOCKED_COUNTER_PING}));
+            port.postMessage({messageType: messages.BLOCKED_COUNTER_PING});
         } catch (error) {
             counterPort = null;
             console.warn('WarningPage failed to refresh blocked-counter state', error);
@@ -411,12 +467,11 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     }
 
     function localizePage() {
-        if (document.title !== LangUtil.WARNING_PAGE_TITLE) {
-            document.title = LangUtil.WARNING_PAGE_TITLE;
+        if (document.title !== LangUtil.WARNING_PROSE) {
+            document.title = LangUtil.WARNING_PROSE;
         }
 
         setTextContent(document.querySelector('.bannerText'), LangUtil.TITLE);
-        setTextContent(document.querySelector('.warning-page-title'), LangUtil.WARNING_PAGE_TITLE);
 
         for (let i = 0, len = domElementIDs.length; i < len; i++) {
             const id = domElementIDs[i];
@@ -426,6 +481,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
                 setTextContent(domElements[id], value);
             }
         }
+
+        setTextContent(domElements.recommendation, LangUtil.getWarningMessage());
 
         LangUtil.applyLogoAlt(domElements.logo);
     }
@@ -440,7 +497,6 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
             origin: warningContext.origin,
             result,
             actionable: blockedUrlParsed !== null,
-            tabId: warningContext.tabId,
         });
     }
 
@@ -454,14 +510,10 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
                 params = new URL(pageUrl).searchParams;
             }
 
-            const rawTabId = params.get('tid');
-            const parsedTabId = rawTabId ? Number.parseInt(rawTabId, 10) : Number.NaN;
-
             return {
                 blockedUrl: params.get('url') || '',
                 origin: params.get('or') || 'unknown',
                 result: params.get('rs') || 'failed',
-                tabId: Number.isFinite(parsedTabId) ? parsedTabId : null,
             };
         } catch {
             return warningContextFallback;
@@ -543,10 +595,6 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     function showContext(context) {
         setTextContent(domElements.reason, context.resultText);
         setTextContent(domElements.url, context.blockedUrl || LangUtil.URL_UNAVAILABLE);
-
-        if (domElements.details) {
-            setTextContent(domElements.details, context.actionable ? LangUtil.DETAILS : LangUtil.CONTEXT_VERIFY_FAILED);
-        }
     }
 
     function syncActionVisibility() {
@@ -555,16 +603,18 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
 
         const appState = currentState.app;
-        const canContinue = currentContext.actionable === true && !appState?.hideContinueButtons;
+        const canAct = currentContext.actionable === true && !appState?.hideWarningProceedButton;
+        const canContinue = canAct && contextKnown === true;
 
-        const canReport = canContinue === true && currentContext.reportable === true &&
-            !appState?.hideReportButton && currentContext.cachedReportUrl !== null;
+        const canReport = canAct === true && currentContext.reportable === true &&
+            !appState?.hideWarningReportButton && currentContext.cachedReportUrl !== null;
 
         setButtonState(domElements.reportWebsite, canReport, canReport);
-        setButtonState(domElements.allowWebsite, canContinue, canContinue);
+        const canAllow = canAct && !appState?.disableUserAllowlist && !appState?.lockUserAllowlist;
+        setButtonState(domElements.allowWebsite, canAllow, canAllow);
         setButtonState(domElements.continueButton, canContinue, canContinue);
         setButtonState(domElements.backButton, true, true);
-        setElementVisibility(domElements.reportBreakpoint, canReport && canContinue);
+        setElementVisibility(domElements.reportBreakpoint, canReport && canAct);
     }
 
     function applyNextBlockedContext(nextContext) {
@@ -584,23 +634,167 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
 
         updateBlockedCounter({
+            known: true,
             count: Math.max(0, origins.length - 1),
             systems,
             primaryOrigin: nextContext.primaryOrigin,
             primaryResult: nextContext.primaryResult,
+            remaining: typeof nextContext.remaining === 'number' ? nextContext.remaining : origins.length,
+            total: nextContext.total,
         });
     }
 
     function buildActionMessage(messageType) {
-        return withCurrentTabId({
+        return {
             messageType,
             blockedUrl: currentContext.blockedUrl,
             origin: currentContext.origin,
-        });
+        };
+    }
+
+    function isValidLogoSrc(value) {
+        if (typeof value !== 'string' || value.length === 0) {
+            return false;
+        }
+
+        if (value.startsWith('data:image/')) {
+            return true;
+        }
+
+        return parseSafeHttpUrl(value) !== null;
+    }
+
+    function buildSupportLink(text, href) {
+        const link = document.createElement('a');
+        link.className = 'inline-action';
+        link.textContent = text;
+        link.setAttribute('href', href);
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
+        link.setAttribute('referrerpolicy', 'no-referrer');
+        return link;
+    }
+
+    let approvalWatchTimer = null;
+    let approvalWatchAttempts = 0;
+
+    const approvalWatchIntervalMS = 60000;
+    const approvalWatchMaxAttempts = 60;
+
+    function stopApprovalWatch() {
+        if (approvalWatchTimer !== null) {
+            clearInterval(approvalWatchTimer);
+            approvalWatchTimer = null;
+        }
+    }
+
+    function startApprovalWatch() {
+        const blockedUrl = typeof currentContext?.blockedUrl === 'string' ? currentContext.blockedUrl : '';
+
+        if (approvalWatchTimer !== null || !blockedUrl) {
+            return;
+        }
+
+        approvalWatchAttempts = 0;
+
+        approvalWatchTimer = setInterval(async () => {
+            approvalWatchAttempts++;
+
+            if (approvalWatchAttempts > approvalWatchMaxAttempts) {
+                stopApprovalWatch();
+                return;
+            }
+
+            try {
+                const response = await browserAPI.runtimeSendMessage({
+                    messageType: messages.RECHECK_BLOCKED_URL,
+                    blockedUrl,
+                });
+
+                if (response?.ok === true && response.allowed === true) {
+                    const navigation = await sendNavigationMessage(buildActionMessage(messages.CONTINUE_TO_WEBSITE));
+
+                    if (navigation?.ok === true && navigation.navigated === true) {
+                        stopApprovalWatch();
+                    } else {
+                        console.warn('WarningPage approval watch could not resume the blocked URL', navigation);
+                    }
+                }
+            } catch (error) {
+                console.warn('WarningPage approval watch check failed', error);
+            }
+        }, approvalWatchIntervalMS);
+    }
+
+    function applySupportContact(app) {
+        const container = domElements.supportContact;
+
+        if (!container) {
+            return;
+        }
+
+        container.textContent = '';
+
+        const supportUrlParsed = parseSafeHttpUrl(app?.supportUrl);
+        const supportEmail = typeof app?.supportEmail === 'string' ? app.supportEmail.trim() : '';
+        const hasEmail = supportEmail.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail);
+
+        if (!supportUrlParsed && !hasEmail) {
+            setElementVisibility(container, false);
+            return;
+        }
+
+        const label = document.createElement('span');
+        label.textContent = LangUtil.SUPPORT_CONTACT_LABEL;
+        container.appendChild(label);
+        container.appendChild(document.createTextNode(' '));
+
+        if (supportUrlParsed) {
+            const supportLink = buildSupportLink(LangUtil.SUPPORT_CONTACT_LINK, supportUrlParsed.toString());
+            supportLink.addEventListener('click', startApprovalWatch);
+            container.appendChild(supportLink);
+        }
+
+        if (hasEmail) {
+            if (supportUrlParsed) {
+                container.appendChild(document.createTextNode(' \u00b7 '));
+            }
+
+            container.appendChild(buildSupportLink(supportEmail, `mailto:${supportEmail}`));
+        }
+
+        setElementVisibility(container, true);
+    }
+
+    function applyBranding(app) {
+        if (!app) {
+            return;
+        }
+
+        const productName = typeof app.brandName === 'string' ? app.brandName.trim() : '';
+
+        if (productName) {
+            setTextContent(document.querySelector('.bannerText'), productName);
+
+            if (domElements.logo) {
+                domElements.logo.alt = productName;
+            }
+        }
+
+        if (isValidLogoSrc(app.brandLogoUrl) && domElements.logo) {
+            domElements.logo.src = app.brandLogoUrl;
+        }
+
+        const customWarningMessage = typeof app.customWarningMessage === 'string' ? app.customWarningMessage.trim() : '';
+        LangUtil.setWarningMessageOverride(customWarningMessage);
+        setTextContent(domElements.recommendation, LangUtil.getWarningMessage());
+
+        applySupportContact(app);
     }
 
     function wireActions(state) {
         currentState = state;
+        applyBranding(state.app);
 
         applyOriginVisuals(currentOrigin);
         syncCounterForVisibility();
@@ -621,6 +815,12 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
             [domElements.continueButton, async () => {
                 const response = await sendNavigationMessage(buildActionMessage(messages.CONTINUE_TO_WEBSITE));
+
+                if (response?.known === false) {
+                    contextKnown = false;
+                    syncActionVisibility();
+                    return;
+                }
 
                 if (response?.context) {
                     applyNextBlockedContext(response.context);
@@ -647,6 +847,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
         isInitialized = true;
 
+        setTimeout(revealPage, 1000);
+
         for (let i = 0, len = domElementIDs.length; i < len; i++) {
             const id = domElementIDs[i];
             domElements[id] = document.getElementById(id);
@@ -658,23 +860,28 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
             });
         }
 
-        currentContext = parsePageContext(document.URL);
-        currentOrigin = currentContext.origin;
-
         localizePage();
-        showContext(currentContext);
-        registerVisibilityListeners();
-        syncCounterForVisibility();
 
-        providerStateStore.getState()
+        policyService.ensureCustomProviders()
+            .then(() => {
+                currentContext = parsePageContext(document.URL);
+                currentOrigin = currentContext.origin;
+                showContext(currentContext);
+                registerVisibilityListeners();
+                syncCounterForVisibility();
+                return providerStateStore.getState();
+            })
             .then(state => policyService.applyToAppState(state))
             .then(result => wireActions({app: result.effectiveApp}))
             .catch(error => {
                 console.warn('WarningPage failed to resolve effective settings; applying fallback restrictions', error);
+                currentContext = parsePageContext(document.URL);
+                currentOrigin = currentContext.origin;
+                showContext(currentContext);
+                registerVisibilityListeners();
+                syncCounterForVisibility();
                 wireActions(fallbackState);
             }).finally(revealPage);
-
-        setTimeout(revealPage, 1000);
     }
 
     return {

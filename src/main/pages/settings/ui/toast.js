@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -37,7 +37,10 @@ globalThis.OspreyToast = (() => {
 
         container = formHelpers.createElement('div', {
             className: 'toast-container',
+            role: 'status',
         });
+
+        container.setAttribute('aria-live', 'polite');
 
         container.addEventListener('click', e => {
             const card = e.target.closest('.toast-notification');
@@ -134,6 +137,9 @@ globalThis.OspreyToast = (() => {
 
         timers[targetIndex] = globalThis.setTimeout(() => dismiss(targetIndex), durationMs);
     }
+
+    // Screen readers ignore live regions inserted together with their content, so create it up front.
+    getContainer();
 
     return Object.freeze({
         show,

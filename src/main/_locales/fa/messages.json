@@ -1,30 +1,33 @@
 {
   "extensionName": {
-    "message": "Osprey: حفاظت از مرورگر"
+    "message": "Osprey: محافظت مرورگر"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "هنگام مرور، فیشینگ، بدافزار، کلاهبرداری و سایتهای خطرناک را بهطور خودکار مسدود میکند. حفاظت رایگان برای مروری امنتر."
+    "message": "هنگام مرور، به‌طور خودکار فیشینگ، بدافزار، کلاهبرداری و وب‌سایت‌های خطرناک را مسدود می‌کند. محافظت رایگان برای مرور امن‌تر."
   },
   "logoAlt": {
     "message": "لوگوی Osprey"
   },
-  "warningPageTitle": {
-    "message": "وب‌سایت ناامن مسدود شد"
+  "warningProse": {
+    "message": "وب‌سایت مخرب مسدود شد"
   },
   "warningTitle": {
-    "message": "هشدار: این وب‌سایت ناامن است"
+    "message": "وب‌سایت مخرب مسدود شد"
   },
   "recommendation": {
     "message": "Osprey دسترسی به این وب‌سایت را مسدود کرده است. ادامه دادن ایمن نیست."
   },
-  "details": {
-    "message": "اگر مالک این وب‌سایت هستید، برای رفع مشکل با ارائه‌دهنده امنیتی تماس بگیرید."
+  "supportContactLabel": {
+    "message": "به کمک نیاز دارید؟"
+  },
+  "supportContactLink": {
+    "message": "تماس با پشتیبانی"
   },
   "urlLabel": {
-    "message": "آدرس: "
+    "message": "نشانی: "
   },
   "reportedByLabel": {
     "message": "گزارش‌شده توسط: "
@@ -42,28 +45,25 @@
     "message": "گزارش این وب‌سایت به‌عنوان ایمن"
   },
   "allowWebsite": {
-    "message": "همیشه این وب‌سایت را نادیده بگیر"
+    "message": "افزودن وب‌سایت به استثناها"
   },
   "backButton": {
-    "message": "بازگشت به امنیت"
+    "message": "بازگشت به ایمنی"
   },
   "continueButton": {
-    "message": "ادامه به هر حال"
-  },
-  "version": {
-    "message": "نسخه: "
+    "message": "در هر صورت ادامه بده"
   },
   "websiteLink": {
     "message": "وب‌سایت"
   },
-  "privacyPolicy": {
-    "message": "سیاست حفظ حریم خصوصی"
+  "openProviderWebsite": {
+    "message": "برای باز کردن وب‌سایت این ارائه‌دهنده کلیک کنید"
   },
-  "termsLink": {
-    "message": "شرایط"
+  "commercialDisabledTooltip": {
+    "message": "این ارائه‌دهنده محافظت برای کاربران تجاری غیرفعال است."
   },
   "knownSafe": {
-    "message": "ایمن شناخته‌شده"
+    "message": "شناخته‌شده به‌عنوان ایمن"
   },
   "failed": {
     "message": "ناموفق"
@@ -73,6 +73,9 @@
   },
   "allowed": {
     "message": "مجاز"
+  },
+  "phishing": {
+    "message": "فیشینگ"
   },
   "malicious": {
     "message": "مخرب"
@@ -86,26 +89,20 @@
   "dynamicDns": {
     "message": "دامنه DNS پویا"
   },
-  "phishing": {
-    "message": "فیشینگ"
-  },
   "clearAllowedWebsites": {
-    "message": "پاک کردن لیست وب‌سایت‌های مجاز"
+    "message": "پاک کردن همه وب‌سایت‌های مستثنا"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "همه وب‌سایت‌های مجاز پاک شدند."
+    "message": "همه وب‌سایت‌های مستثنا پاک شدند."
   },
   "settingsTitle": {
     "message": "تنظیمات"
   },
   "providersSection": {
-    "message": "ارائهدهندگان محافظت"
-  },
-  "thirdPartySection": {
-    "message": "یکپارچه‌سازی‌های شخص ثالث"
+    "message": "ارائه‌دهندگان محافظت"
   },
   "resetDefaultProviders": {
-    "message": "بازنشانی ارائه‌دهندگان پیش‌فرض"
+    "message": "بازنشانی ارائه‌دهندگان محافظت"
   },
   "resetAll": {
     "message": "بازنشانی همه"
@@ -114,28 +111,28 @@
     "message": "کلید API"
   },
   "bypassBlockingThreshold": {
-    "message": "نادیده گرفتن آستانهٔ مسدودسازی"
+    "message": "نادیده گرفتن آستانه مسدودسازی"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "وقتی فعال باشد، هر دامنه‌ای که این ارائه‌دهنده علامت‌گذاری کند بلافاصله مسدود می‌شود و آستانهٔ دو ارائه‌دهنده‌ای نادیده گرفته می‌شود. این کار ممکن است هشدارهای نادرست را افزایش دهد."
+    "message": "وقتی فعال باشد، هر دامنه‌ای که این ارائه‌دهنده علامت‌گذاری کند بلافاصله مسدود می‌شود و آستانه دو ارائه‌دهنده نادیده گرفته می‌شود. این ممکن است مثبت‌های کاذب را افزایش دهد."
   },
   "blockNewlyRegistered": {
     "message": "مسدود کردن دامنه‌های تازه ثبت‌شده"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "وقتی فعال باشد، این ارائه‌دهنده دامنه‌هایی را که طی ۹۰ روز گذشته ثبت شده‌اند مسدود می‌کند. این کار ممکن است هشدارهای نادرست را افزایش دهد."
+    "message": "وقتی فعال باشد، این ارائه‌دهنده دامنه‌هایی را که در ۹۰ روز گذشته ثبت شده‌اند مسدود می‌کند. این ممکن است مثبت‌های کاذب را افزایش دهد."
   },
   "blockSuspicious": {
     "message": "مسدود کردن دامنه‌های مشکوک"
   },
   "blockSuspiciousTooltip": {
-    "message": "وقتی فعال باشد، این ارائه‌دهنده دامنه‌هایی را که به‌عنوان مشکوک علامت‌گذاری کرده مسدود می‌کند، حتی اگر تأیید نشده باشد که میزبان محتوای مخرب هستند. این کار ممکن است هشدارهای نادرست را افزایش دهد."
+    "message": "وقتی فعال باشد، این ارائه‌دهنده دامنه‌هایی را که به‌عنوان مشکوک علامت‌گذاری کرده مسدود می‌کند، حتی اگر تأیید نشده باشد که محتوای مخرب میزبانی می‌کنند. این ممکن است مثبت‌های کاذب را افزایش دهد."
   },
   "blockDynamicDns": {
     "message": "مسدود کردن دامنه‌های DNS پویا"
   },
   "blockDynamicDnsTooltip": {
-    "message": "وقتی فعال باشد، این ارائه‌دهنده دامنه‌هایی را که از خدمات DNS پویا استفاده می‌کنند مسدود می‌کند؛ خدماتی که گاهی توسط عوامل تهدید مورد سوءاستفاده قرار می‌گیرند. این کار ممکن است هشدارهای نادرست را افزایش دهد."
+    "message": "وقتی فعال باشد، این ارائه‌دهنده دامنه‌هایی را که از سرویس‌های DNS پویا استفاده می‌کنند مسدود می‌کند؛ سرویس‌هایی که گاهی توسط عوامل تهدید سوءاستفاده می‌شوند. این ممکن است مثبت‌های کاذب را افزایش دهد."
   },
   "applyButton": {
     "message": "اعمال"
@@ -144,7 +141,7 @@
     "message": "شریک رسمی"
   },
   "indicatorIpProtected": {
-    "message": "آدرس IP محافظت‌شده"
+    "message": "نشانی IP محافظت‌شده"
   },
   "showApiKey": {
     "message": "نمایش کلید API"
@@ -159,16 +156,16 @@
     "message": "ذخیره شد."
   },
   "toastFailedToSave": {
-    "message": "ذخیره‌سازی ناموفق بود."
+    "message": "ذخیره ناموفق بود."
   },
   "toastDefaultProvidersRestored": {
-    "message": "ارائه‌دهندگان پیش‌فرض بازیابی شدند."
+    "message": "ارائه‌دهندگان محافظت بازیابی شدند."
   },
   "toastAllSettingsRestored": {
     "message": "همه تنظیمات بازیابی شدند."
   },
   "toastSaveApiKeyFirst": {
-    "message": "قبل از فعال کردن این یکپارچه‌سازی، یک کلید API معتبر ذخیره کنید."
+    "message": "پیش از فعال کردن این یکپارچه‌سازی، یک کلید API معتبر ذخیره کنید."
   },
   "toastFailedToUpdateState": {
     "message": "به‌روزرسانی وضعیت ارائه‌دهنده ناموفق بود."
@@ -188,19 +185,187 @@
   "openSettings": {
     "message": "باز کردن تنظیمات"
   },
+  "themeToggleLabel": {
+    "message": "تغییر حالت روشن/تاریک"
+  },
   "unknownOrigin": {
-    "message": "ناشناخته"
+    "message": "نامشخص"
   },
   "urlUnavailable": {
     "message": "در دسترس نیست"
-  },
-  "contextVerifyFailed": {
-    "message": "این صفحه هشدار نتوانست زمینه اقدام ایمن را تأیید کند. ادامه دادن و مجاز کردن غیرفعال هستند."
   },
   "providerLogoAlt": {
     "message": "لوگوی $1"
   },
   "providerNameFallback": {
     "message": "ارائه‌دهنده"
+  },
+  "navProviders": {
+    "message": "ارائه‌دهندگان"
+  },
+  "navExclusions": {
+    "message": "استثناها"
+  },
+  "trustedSitesLabel": {
+    "message": "وب‌سایت‌های مستثنا"
+  },
+  "bypassesLabel": {
+    "message": "هشدارهای نادیده‌گرفته‌شده"
+  },
+  "addSiteButton": {
+    "message": "افزودن"
+  },
+  "addSiteAriaLabel": {
+    "message": "وب‌سایتی برای افزودن به وب‌سایت‌های مستثنا"
+  },
+  "removeExclusionLabel": {
+    "message": "حذف"
+  },
+  "removeAllForSite": {
+    "message": "حذف همه"
+  },
+  "temporaryBadge": {
+    "message": "موقت"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "این استثنا خودبه‌خود منقضی می‌شود."
+  },
+  "noTrustedSites": {
+    "message": "هنوز هیچ وب‌سایت مستثنایی وجود ندارد."
+  },
+  "noBypasses": {
+    "message": "هنوز چیزی اینجا نیست. هشدارهایی که نادیده می‌گیرید در این فهرست نمایش داده می‌شوند."
+  },
+  "exclusionsLockedNote": {
+    "message": "مدیریت وب‌سایت‌های مستثنا توسط مدیر شما غیرفعال شده است."
+  },
+  "exclusionsLoadError": {
+    "message": "بارگیری وب‌سایت‌های مستثنای شما ممکن نشد. این صفحه را دوباره باز کنید."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$ به وب‌سایت‌های مستثنا افزوده شد.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ از قبل مستثنا شده است.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "یک نشانی وب‌سایت معتبر وارد کنید."
+  },
+  "toastExclusionRemoved": {
+    "message": "استثنا حذف شد."
+  },
+  "toastSettingsImported": {
+    "message": "تنظیمات وارد شد."
+  },
+  "toastSettingsExported": {
+    "message": "تنظیمات صادر شد."
+  },
+  "toastImportInvalid": {
+    "message": "این فایل یک خروجی تنظیمات معتبر Osprey نیست."
+  },
+  "navAbout": {
+    "message": "درباره"
+  },
+  "aboutLabel": {
+    "message": "درباره"
+  },
+  "aboutVersion": {
+    "message": "نسخهٔ $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey نرم‌افزار آزاد و متن‌باز است و تحت مجوز GNU General Public License v3 منتشر شده است."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. همه حقوق محفوظ است."
+  },
+  "aboutChangelog": {
+    "message": "فهرست تغییرات"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "وب‌سایت"
+  },
+  "aboutPrivacy": {
+    "message": "سیاست حریم خصوصی"
+  },
+  "aboutTerms": {
+    "message": "شرایط خدمات"
+  },
+  "importSettings": {
+    "message": "وارد کردن تنظیمات"
+  },
+  "exportSettings": {
+    "message": "صادر کردن تنظیمات"
+  },
+  "masterDisableAll": {
+    "message": "غیرفعال کردن همه ارائه‌دهندگان محافظت"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "همه ارائه‌دهندگان محافظت غیرفعال شدند."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "همه ارائه‌دهندگان محافظت فعال شدند."
+  },
+  "welcomeTitle": {
+    "message": "به Osprey خوش آمدید"
+  },
+  "welcomeIntro": {
+    "message": "محافظت Osprey فعال شده است. لازم نیست کار دیگری انجام دهید."
+  },
+  "welcomeWhyHeading": {
+    "message": "چرا به این نیاز دارم؟"
+  },
+  "welcomeWhyBody": {
+    "message": "برخی وب‌سایت‌ها جعلی هستند. آن‌ها وانمود می‌کنند که بانک شما، یک شرکت پستی یا یک پلتفرم آنلاین مانند Instagram هستند تا رمزهای عبور، اطلاعات بانکی یا اطلاعات شخصی شما را بدزدند. این وب‌سایت‌های جعلی می‌توانند بسیار واقعی به نظر برسند. Osprey تا 99٪ آن‌ها را پیش از باز شدن مسدود می‌کند تا مرور شما امن بماند."
+  },
+  "welcomeHowHeading": {
+    "message": "چگونه کار می‌کند؟"
+  },
+  "welcomeHowStep1": {
+    "message": "از اینترنت دقیقاً مانند همیشه استفاده کنید."
+  },
+  "welcomeHowStep2": {
+    "message": "اگر بخواهید یک وب‌سایت خطرناک را باز کنید، Osprey آن را مسدود می‌کند و به جای آن یک صفحه هشدار نشان می‌دهد."
+  },
+  "welcomeHowStep3": {
+    "message": "دکمه «بازگشت به امنیت» را فشار دهید تا وب‌سایت خطرناک بسته شود."
+  },
+  "welcomeSafeHeading": {
+    "message": "وب‌سایت‌های امن تحت تأثیر قرار نمی‌گیرند"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey فقط زمانی دخالت می‌کند که یک وب‌سایت خطرناک شناخته شده باشد. بقیه موارد مثل همیشه کار می‌کنند."
+  },
+  "welcomeIconHeading": {
+    "message": "Osprey کجاست؟"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey بی‌سروصدا در پس‌زمینه کار می‌کند. نماد آن در گوشه بالای مرورگر شماست (اگر آن را نمی‌بینید، روی نماد قطعه پازل کلیک کنید). می‌توانید روی آن کلیک کنید تا ببینید که محافظت می‌شوید."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "نمونه صفحه هشدار"
+  },
+  "welcomeDoneButton": {
+    "message": "متوجه شدم"
+  },
+  "welcomeLearnMore": {
+    "message": "اطلاعات بیشتر در وب‌سایت ما"
   }
 }

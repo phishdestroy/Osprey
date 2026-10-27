@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -28,6 +28,7 @@ globalThis.OspreyProtectionResult = (() => {
         SUSPICIOUS: 'suspicious',
         NEWLY_REGISTERED: 'newly_registered',
         DYNAMIC_DNS: 'dynamic_dns',
+        LOOKALIKE: 'lookalike',
     }));
 
     const messageKeys = Object.freeze(Object.assign(Object.create(null), {
@@ -40,6 +41,7 @@ globalThis.OspreyProtectionResult = (() => {
         suspicious: 'suspicious',
         newly_registered: 'newly_registered',
         dynamic_dns: 'dynamic_dns',
+        lookalike: 'lookalike',
     }));
 
     const isBlockingMap = Object.assign(Object.create(null), {
@@ -48,11 +50,13 @@ globalThis.OspreyProtectionResult = (() => {
         suspicious: true,
         newly_registered: true,
         dynamic_dns: true,
+        lookalike: true,
     });
 
     const blockingResults = Object.freeze(new Set([
         'phishing',
         'malicious',
+        'lookalike',
         'suspicious',
         'newly_registered',
         'dynamic_dns',
@@ -104,6 +108,7 @@ globalThis.OspreyProtectionResult = (() => {
         '6': 'suspicious',
         '7': 'newly_registered',
         '8': 'dynamic_dns',
+        '9': 'lookalike',
     });
 
     const resultAliases = Object.assign(Object.create(null), {
@@ -115,6 +120,7 @@ globalThis.OspreyProtectionResult = (() => {
         suspicious: 'suspicious',
         newly_registered: 'newly_registered',
         dynamic_dns: 'dynamic_dns',
+        lookalike: 'lookalike',
     });
 
     const normalize = value => {

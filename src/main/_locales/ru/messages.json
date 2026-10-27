@@ -6,73 +6,76 @@
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Автоматически блокирует фишинг, вредоносные программы, мошенничество и опасные сайты. Бесплатная защита для безопасного сёрфинга."
+    "message": "Блокирует фишинг, вредоносные программы, мошенничество и опасные сайты. Бесплатная защита для безопасного просмотра."
   },
   "logoAlt": {
     "message": "Логотип Osprey"
   },
-  "warningPageTitle": {
-    "message": "Небезопасный сайт заблокирован"
+  "warningProse": {
+    "message": "Вредоносный сайт заблокирован"
   },
   "warningTitle": {
-    "message": "Предупреждение: этот сайт небезопасен"
+    "message": "Вредоносный сайт заблокирован"
   },
   "recommendation": {
     "message": "Osprey заблокировал доступ к этому сайту. Продолжать небезопасно."
   },
-  "details": {
-    "message": "Если вы являетесь владельцем этого сайта, обратитесь к провайдеру безопасности для решения проблемы."
+  "supportContactLabel": {
+    "message": "Нужна помощь?"
+  },
+  "supportContactLink": {
+    "message": "Связаться с поддержкой"
   },
   "urlLabel": {
     "message": "URL: "
   },
   "reportedByLabel": {
-    "message": "Сообщено: "
+    "message": "Сообщил: "
   },
   "reportedByOthers": {
     "message": "(и ещё ___)"
   },
   "reportedByAlso": {
-    "message": "Также сообщено: "
+    "message": "Также сообщил: "
   },
   "reasonLabel": {
     "message": "Причина: "
   },
   "reportWebsite": {
-    "message": "Сообщить об этом сайте как безопасном"
+    "message": "Сообщить, что этот сайт безопасен"
   },
   "allowWebsite": {
-    "message": "Всегда игнорировать этот сайт"
+    "message": "Добавить сайт в исключения"
   },
   "backButton": {
-    "message": "Вернуться в безопасное место"
+    "message": "Вернуться в безопасность"
   },
   "continueButton": {
-    "message": "Продолжить всё равно"
-  },
-  "version": {
-    "message": "Версия: "
+    "message": "Всё равно продолжить"
   },
   "websiteLink": {
     "message": "Сайт"
   },
-  "privacyPolicy": {
-    "message": "Политика конфиденциальности"
+  "openProviderWebsite": {
+    "message": "Нажмите, чтобы открыть сайт этого поставщика"
   },
-  "termsLink": {
-    "message": "Условия"
+  "commercialDisabledTooltip": {
+    "message": "Этот поставщик защиты отключён для коммерческих пользователей."
   },
   "knownSafe": {
     "message": "Известен как безопасный"
   },
   "failed": {
-    "message": "Ошибка"
+    "message": "Не удалось"
   },
   "waiting": {
     "message": "Ожидание"
   },
   "allowed": {
     "message": "Разрешено"
+  },
+  "phishing": {
+    "message": "Фишинг"
   },
   "malicious": {
     "message": "Вредоносный"
@@ -84,28 +87,22 @@
     "message": "Недавно зарегистрированный домен"
   },
   "dynamicDns": {
-    "message": "Домен с динамическим DNS"
-  },
-  "phishing": {
-    "message": "Фишинг"
+    "message": "Домен динамического DNS"
   },
   "clearAllowedWebsites": {
-    "message": "Очистить список разрешённых сайтов"
+    "message": "Очистить все исключённые сайты"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Все разрешённые сайты были очищены."
+    "message": "Все исключённые сайты очищены."
   },
   "settingsTitle": {
     "message": "Настройки"
   },
   "providersSection": {
-    "message": "Провайдеры защиты"
-  },
-  "thirdPartySection": {
-    "message": "Интеграции сторонних сервисов"
+    "message": "Поставщики защиты"
   },
   "resetDefaultProviders": {
-    "message": "Восстановить провайдеров по умолчанию"
+    "message": "Сбросить поставщиков защиты"
   },
   "resetAll": {
     "message": "Сбросить всё"
@@ -117,25 +114,25 @@
     "message": "Игнорировать порог блокировки"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Когда включено, любой домен, отмеченный этим поставщиком, будет немедленно заблокирован в обход порога с двумя поставщиками. Это может увеличить количество ложных срабатываний."
+    "message": "Если этот параметр включён, любой домен, отмеченный этим поставщиком, будет немедленно заблокирован в обход порога из двух поставщиков. Это может увеличить число ложных срабатываний."
   },
   "blockNewlyRegistered": {
     "message": "Блокировать недавно зарегистрированные домены"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Когда включено, этот поставщик блокирует домены, зарегистрированные в течение последних 90 дней. Это может увеличить количество ложных срабатываний."
+    "message": "Если этот параметр включён, этот поставщик блокирует домены, зарегистрированные за последние 90 дней. Это может увеличить число ложных срабатываний."
   },
   "blockSuspicious": {
     "message": "Блокировать подозрительные домены"
   },
   "blockSuspiciousTooltip": {
-    "message": "Когда включено, этот поставщик блокирует домены, которые он отметил как подозрительные, даже если не подтверждено, что они размещают вредоносный контент. Это может увеличить количество ложных срабатываний."
+    "message": "Если этот параметр включён, этот поставщик блокирует домены, отмеченные им как подозрительные, даже если не подтверждено, что на них размещён вредоносный контент. Это может увеличить число ложных срабатываний."
   },
   "blockDynamicDns": {
-    "message": "Блокировать домены с динамическим DNS"
+    "message": "Блокировать домены динамического DNS"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Когда включено, этот поставщик блокирует домены, использующие службы динамического DNS, которыми иногда злоупотребляют злоумышленники. Это может увеличить количество ложных срабатываний."
+    "message": "Если этот параметр включён, этот поставщик блокирует домены, использующие службы динамического DNS, которыми иногда злоупотребляют злоумышленники. Это может увеличить число ложных срабатываний."
   },
   "applyButton": {
     "message": "Применить"
@@ -162,7 +159,7 @@
     "message": "Не удалось сохранить."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Провайдеры по умолчанию восстановлены."
+    "message": "Поставщики защиты восстановлены."
   },
   "toastAllSettingsRestored": {
     "message": "Все настройки восстановлены."
@@ -171,22 +168,25 @@
     "message": "Сохраните действительный ключ API перед включением этой интеграции."
   },
   "toastFailedToUpdateState": {
-    "message": "Не удалось обновить статус провайдера."
+    "message": "Не удалось обновить состояние поставщика."
   },
   "statusHeadingSecure": {
     "message": "Вы защищены"
   },
   "statusHeadingNoProviders": {
-    "message": "Нет активных провайдеров"
+    "message": "Нет включённых поставщиков"
   },
   "statusIconAltProtected": {
     "message": "Защищено"
   },
   "providersEnabledCount": {
-    "message": "___ из ___ провайдеров активны"
+    "message": "Включено поставщиков: ___ из ___"
   },
   "openSettings": {
     "message": "Открыть настройки"
+  },
+  "themeToggleLabel": {
+    "message": "Переключить светлую/тёмную тему"
   },
   "unknownOrigin": {
     "message": "Неизвестно"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "Недоступно"
   },
-  "contextVerifyFailed": {
-    "message": "Эта страница предупреждения не смогла проверить контекст безопасного действия. Продолжить и разрешить отключены."
-  },
   "providerLogoAlt": {
     "message": "Логотип $1"
   },
   "providerNameFallback": {
-    "message": "Провайдер"
+    "message": "Поставщик"
+  },
+  "navProviders": {
+    "message": "Поставщики"
+  },
+  "navExclusions": {
+    "message": "Исключения"
+  },
+  "trustedSitesLabel": {
+    "message": "Исключённые сайты"
+  },
+  "bypassesLabel": {
+    "message": "Проигнорированные предупреждения"
+  },
+  "addSiteButton": {
+    "message": "Добавить"
+  },
+  "addSiteAriaLabel": {
+    "message": "Сайт для добавления в исключённые сайты"
+  },
+  "removeExclusionLabel": {
+    "message": "Удалить"
+  },
+  "removeAllForSite": {
+    "message": "Удалить все"
+  },
+  "temporaryBadge": {
+    "message": "Временное"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Это исключение истекает само по себе."
+  },
+  "noTrustedSites": {
+    "message": "Исключённых сайтов пока нет."
+  },
+  "noBypasses": {
+    "message": "Здесь пока ничего нет. Предупреждения, которые вы игнорируете, отображаются в этом списке."
+  },
+  "exclusionsLockedNote": {
+    "message": "Управление исключёнными сайтами отключено вашим администратором."
+  },
+  "exclusionsLoadError": {
+    "message": "Не удалось загрузить ваши исключённые сайты. Попробуйте снова открыть эту страницу."
+  },
+  "toastExclusionAdded": {
+    "message": "Сайт $host$ добавлен в исключённые сайты.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ уже исключён.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Введите действительный адрес сайта."
+  },
+  "toastExclusionRemoved": {
+    "message": "Исключение удалено."
+  },
+  "toastSettingsImported": {
+    "message": "Настройки импортированы."
+  },
+  "toastSettingsExported": {
+    "message": "Настройки экспортированы."
+  },
+  "toastImportInvalid": {
+    "message": "Этот файл не является допустимым экспортом настроек Osprey."
+  },
+  "navAbout": {
+    "message": "О программе"
+  },
+  "aboutLabel": {
+    "message": "О программе"
+  },
+  "aboutVersion": {
+    "message": "Версия $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey — это бесплатное программное обеспечение с открытым исходным кодом, распространяемое по лицензии GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Все права защищены."
+  },
+  "aboutChangelog": {
+    "message": "Список изменений"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Сайт"
+  },
+  "aboutPrivacy": {
+    "message": "Политика конфиденциальности"
+  },
+  "aboutTerms": {
+    "message": "Условия использования"
+  },
+  "importSettings": {
+    "message": "Импортировать настройки"
+  },
+  "exportSettings": {
+    "message": "Экспортировать настройки"
+  },
+  "masterDisableAll": {
+    "message": "Отключить всех поставщиков защиты"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Все поставщики защиты отключены."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Все поставщики защиты включены."
+  },
+  "welcomeTitle": {
+    "message": "Добро пожаловать в Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Защита Osprey включена. Больше ничего делать не нужно."
+  },
+  "welcomeWhyHeading": {
+    "message": "Зачем мне это нужно?"
+  },
+  "welcomeWhyBody": {
+    "message": "Некоторые сайты поддельные. Они выдают себя за ваш банк, службу доставки или онлайн-платформу вроде Instagram, чтобы украсть ваши пароли, банковские данные или личную информацию. Такие поддельные сайты могут выглядеть очень правдоподобно. Osprey блокирует до 99% из них до того, как они откроются, чтобы вы могли безопасно пользоваться интернетом."
+  },
+  "welcomeHowHeading": {
+    "message": "Как это работает?"
+  },
+  "welcomeHowStep1": {
+    "message": "Пользуйтесь интернетом так же, как всегда."
+  },
+  "welcomeHowStep2": {
+    "message": "Если вы попытаетесь открыть опасный сайт, Osprey заблокирует его и вместо него покажет страницу с предупреждением."
+  },
+  "welcomeHowStep3": {
+    "message": "Нажмите кнопку «Вернуться в безопасное место», чтобы закрыть опасный сайт."
+  },
+  "welcomeSafeHeading": {
+    "message": "Безопасные сайты не затрагиваются"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey вмешивается только тогда, когда сайт известен как опасный. Всё остальное работает как обычно."
+  },
+  "welcomeIconHeading": {
+    "message": "Где находится Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey тихо работает в фоновом режиме. Значок находится в верхнем углу браузера (если вы его не видите, нажмите на значок в виде кусочка пазла). Нажмите на него, чтобы увидеть, что вы защищены."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Пример страницы с предупреждением"
+  },
+  "welcomeDoneButton": {
+    "message": "Понятно"
+  },
+  "welcomeLearnMore": {
+    "message": "Подробнее на нашем сайте"
   }
 }

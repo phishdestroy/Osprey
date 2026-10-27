@@ -1,6 +1,6 @@
 <!--
-  Osprey - a browser extension that protects you from malicious websites.
-  Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+  Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+  SPDX-License-Identifier: GPL-3.0-or-later
 
   This program is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -23,12 +23,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
     <title></title>
+    <link rel="stylesheet" href="../theme.css">
     <link rel="stylesheet" href="warning-page.css">
+    <script src="../../shared/theme-controller.js"></script>
     <script defer src="../../shared/browser-api.js"></script>
     <script defer src="../../shared/lang-util.js"></script>
     <script defer src="../../providers/provider-groups.js"></script>
     <script defer src="../../providers/proxy-builtins.js"></script>
-    <script defer src="../../providers/direct-integrations.js"></script>
     <script defer src="../../catalog/catalog-validator.js"></script>
     <script defer src="../../providers/provider-catalog.js"></script>
     <script defer src="../../state/provider-state-store.js"></script>
@@ -40,18 +41,14 @@
 </head>
 
 <body id="background" class="gray">
-<div id="banner" class="banner">
+<header id="banner" class="banner">
     <img id="logo" class="logo" src="../../assets/osprey/icon128.png" alt="">
     <div class="banner-text-group">
         <span class="bannerText">
             <!-- Automatically translated -->
         </span>
     </div>
-</div>
-
-<div class="warning-page-title">
-    <!-- Automatically translated -->
-</div>
+</header>
 
 <main class="warning-main">
     <section class="warning-card">
@@ -66,10 +63,6 @@
                 </h1>
 
                 <p id="recommendation" class="warning-lead">
-                    <!-- Automatically translated -->
-                </p>
-
-                <p id="details" class="warning-text">
                     <!-- Automatically translated -->
                 </p>
             </div>
@@ -107,6 +100,8 @@
                 <div class="detail-value" id="reason"></div>
             </div>
         </div>
+
+        <p id="supportContact" class="warning-support hidden" hidden></p>
 
         <div class="warning-links">
             <button id="reportWebsite" class="inline-action-btn hidden" type="button" hidden disabled>

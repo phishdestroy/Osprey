@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,21 +19,22 @@
 
 globalThis.OspreyProviderCatalog = (() => {
     const catalogValidator = globalThis.OspreyCatalogValidator;
-    const directIntegrations = globalThis.OspreyDirectIntegrations || [];
     const protectionResult = globalThis.OspreyProtectionResult;
     const proxyBuiltins = globalThis.OspreyProxyBuiltins || [];
 
     const apiKeyPattern = /\{api_?key}/;
 
     const builtinsLen = proxyBuiltins.length;
-    const directLen = directIntegrations.length;
-
-    const emptyArray = Object.freeze([]);
-    const allDefinitions = Array.from({length: builtinsLen + directLen});
+    const allDefinitions = Array.from({length: builtinsLen});
 
     const byId = new Map();
     const staticAliasMap = new Map();
-    const sharedApiKeyGroupMembers = new Map();
+
+    // Runtime custom providers supplied by a remote configuration document
+    // (see policy-service). Kept separate from the static catalog above so the
+    // built-in set is never mutated, and rebuilt wholesale by setCustomDefinitions.
+    const customById = new Map();
+    const customAliasMap = new Map();
 
     let defIdx = 0;
 
@@ -65,29 +66,6 @@ globalThis.OspreyProviderCatalog = (() => {
         processDefinition(proxyBuiltins[i]);
     }
 
-    for (let i = 0; i < directLen; i++) {
-        const definition = directIntegrations[i];
-        processDefinition(definition);
-
-        if (!definition) {
-            continue;
-        }
-
-        const groupId = definition.sharedApiKeyGroup;
-
-        if (groupId) {
-            const strGroupId = String(groupId);
-            let members = sharedApiKeyGroupMembers.get(strGroupId);
-
-            if (!members) {
-                members = [];
-                sharedApiKeyGroupMembers.set(strGroupId, members);
-            }
-
-            members.push(definition.id);
-        }
-    }
-
     allDefinitions.length = defIdx;
     Object.freeze(allDefinitions);
 
@@ -95,7 +73,67 @@ globalThis.OspreyProviderCatalog = (() => {
         catalogValidator.validate(allDefinitions);
     }
 
-    const getAllDefinitions = () => allDefinitions;
+    let combinedDefinitions = allDefinitions;
+
+    const customChangeListeners = [];
+
+    const onCustomDefinitionsChanged = listener => {
+        if (typeof listener === 'function') {
+            customChangeListeners.push(listener);
+        }
+    };
+
+    const setCustomDefinitions = definitions => {
+        customById.clear();
+        customAliasMap.clear();
+
+        const accepted = [];
+        const candidates = Array.isArray(definitions) ? definitions : [];
+
+        for (const definition of candidates) {
+            if (!definition || typeof definition !== 'object' || !definition.id) {
+                continue;
+            }
+
+            if (byId.has(definition.id) || staticAliasMap.has(definition.id) || customById.has(definition.id)) {
+                console.warn(`OspreyProviderCatalog ignoring custom provider with conflicting id '${definition.id}'`);
+                continue;
+            }
+
+            customById.set(definition.id, definition);
+            customAliasMap.set(definition.id, definition.id);
+
+            if (Array.isArray(definition.aliases)) {
+                for (const alias of definition.aliases) {
+                    if (alias && !staticAliasMap.has(alias) && !customAliasMap.has(alias)) {
+                        customAliasMap.set(alias, definition.id);
+                    }
+                }
+            }
+
+            accepted.push(definition);
+        }
+
+        combinedDefinitions = accepted.length > 0 ? Object.freeze(allDefinitions.concat(accepted)) : allDefinitions;
+
+        for (const listener of customChangeListeners) {
+            try {
+                listener();
+            } catch (error) {
+                console.error('OspreyProviderCatalog custom definitions listener failed', error);
+            }
+        }
+        return accepted.length;
+    };
+
+    const isCustomProvider = idOrAlias => {
+        if (!idOrAlias) {
+            return false;
+        }
+        return customById.has(idOrAlias) || customAliasMap.has(idOrAlias);
+    };
+
+    const getAllDefinitions = () => combinedDefinitions;
 
     const getDefinition = idOrAlias => {
         if (!idOrAlias) {
@@ -106,6 +144,16 @@ globalThis.OspreyProviderCatalog = (() => {
 
         if (resolvedId !== undefined) {
             const definition = byId.get(resolvedId);
+
+            if (definition !== undefined) {
+                return definition;
+            }
+        }
+
+        const customResolvedId = customAliasMap.get(idOrAlias);
+
+        if (customResolvedId !== undefined) {
+            const definition = customById.get(customResolvedId);
 
             if (definition !== undefined) {
                 return definition;
@@ -162,25 +210,6 @@ globalThis.OspreyProviderCatalog = (() => {
         return false;
     };
 
-    const proxyEndpointUrl = definition => {
-        if (definition?.kind !== 'proxy_builtin') {
-            return '';
-        }
-
-        let base = definition.proxyBaseUrl || 'https://api.osprey.ac';
-
-        if (base.endsWith('/')) {
-            base = base.replace(/\/+$/, '');
-        }
-
-        let endpoint = definition.endpoint || definition.id || '';
-
-        if (endpoint.startsWith('/')) {
-            endpoint = endpoint.replace(/^\/+/, '');
-        }
-        return `${base}/${endpoint}`;
-    };
-
     const supportsBlockingResult = (definition, result) => {
         if (!result) {
             return false;
@@ -219,25 +248,14 @@ globalThis.OspreyProviderCatalog = (() => {
     };
 
     const getBuiltins = () => proxyBuiltins.slice();
-    const getDirectIntegrations = () => directIntegrations.slice();
-
-    const getSharedGroupMembersById = providerId => {
-        const definition = getDefinition(providerId);
-
-        if (!definition?.sharedApiKeyGroup) {
-            return emptyArray;
-        }
-        return sharedApiKeyGroupMembers.get(String(definition.sharedApiKeyGroup)) || emptyArray;
-    };
-
     return Object.freeze({
         getBuiltins,
-        getDirectIntegrations,
-        getSharedGroupMembersById,
         getAllDefinitions,
+        setCustomDefinitions,
+        onCustomDefinitionsChanged,
+        isCustomProvider,
         getDefinition,
         requiresApiKey,
-        proxyEndpointUrl,
         supportsBlockingResult,
         resolveIconUrl,
     });

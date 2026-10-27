@@ -1,27 +1,30 @@
 {
   "extensionName": {
-    "message": "Osprey: Naršyklės apsauga"
+    "message": "Osprey: naršyklės apsauga"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Automatiškai blokuoja sukčiavimą, kenkėjiškas programas, apgaules ir pavojingas svetaines. Nemokama apsauga saugesniam naršymui."
+    "message": "Blokuoja sukčiavimą, kenkėjiškas programas, apgaules ir pavojingas svetaines. Nemokama apsauga saugesniam naršymui."
   },
   "logoAlt": {
     "message": "Osprey logotipas"
   },
-  "warningPageTitle": {
-    "message": "Nesaugi svetainė užblokuota"
+  "warningProse": {
+    "message": "Kenksminga svetainė užblokuota"
   },
   "warningTitle": {
-    "message": "Įspėjimas: ši svetainė yra nesaugi"
+    "message": "Kenksminga svetainė užblokuota"
   },
   "recommendation": {
-    "message": "Osprey užblokavo prieigą prie šios svetainės. Tęsti nėra saugu."
+    "message": "Osprey užblokavo prieigą prie šios svetainės. Tęsti nesaugu."
   },
-  "details": {
-    "message": "Jei esate šios svetainės savininkas, kreipkitės į saugos teikėją, kad išspręstumėte problemą."
+  "supportContactLabel": {
+    "message": "Reikia pagalbos?"
+  },
+  "supportContactLink": {
+    "message": "Susisiekti su palaikymu"
   },
   "urlLabel": {
     "message": "URL: "
@@ -30,7 +33,7 @@
     "message": "Pranešė: "
   },
   "reportedByOthers": {
-    "message": "(ir ___ kitų)"
+    "message": "(ir dar ___)"
   },
   "reportedByAlso": {
     "message": "Taip pat pranešė: "
@@ -39,31 +42,28 @@
     "message": "Priežastis: "
   },
   "reportWebsite": {
-    "message": "Pranešti apie šią svetainę kaip saugią"
+    "message": "Pranešti, kad ši svetainė saugi"
   },
   "allowWebsite": {
-    "message": "Visada ignoruoti šią svetainę"
+    "message": "Pridėti svetainę prie išimčių"
   },
   "backButton": {
-    "message": "Grįžti į saugią vietą"
+    "message": "Grįžti į saugumą"
   },
   "continueButton": {
-    "message": "Tęsti bet kuriuo atveju"
-  },
-  "version": {
-    "message": "Versija: "
+    "message": "Vis tiek tęsti"
   },
   "websiteLink": {
     "message": "Svetainė"
   },
-  "privacyPolicy": {
-    "message": "Privatumo politika"
+  "openProviderWebsite": {
+    "message": "Spustelėkite, kad atidarytumėte šio tiekėjo svetainę"
   },
-  "termsLink": {
-    "message": "Sąlygos"
+  "commercialDisabledTooltip": {
+    "message": "Šis apsaugos teikėjas komerciniams naudotojams išjungtas."
   },
   "knownSafe": {
-    "message": "Žinoma saugi"
+    "message": "Žinoma kaip saugi"
   },
   "failed": {
     "message": "Nepavyko"
@@ -73,6 +73,9 @@
   },
   "allowed": {
     "message": "Leidžiama"
+  },
+  "phishing": {
+    "message": "Sukčiavimas"
   },
   "malicious": {
     "message": "Kenkėjiška"
@@ -86,26 +89,20 @@
   "dynamicDns": {
     "message": "Dinaminio DNS domenas"
   },
-  "phishing": {
-    "message": "Sukčiavimas apsimetant"
-  },
   "clearAllowedWebsites": {
-    "message": "Išvalyti leidžiamų svetainių sąrašą"
+    "message": "Išvalyti visas išskirtas svetaines"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Visos leidžiamos svetainės buvo išvalytos."
+    "message": "Visos išskirtos svetainės išvalytos."
   },
   "settingsTitle": {
     "message": "Nustatymai"
   },
   "providersSection": {
-    "message": "Apsaugos teikėjai"
-  },
-  "thirdPartySection": {
-    "message": "Trečiųjų šalių integracijos"
+    "message": "Apsaugos tiekėjai"
   },
   "resetDefaultProviders": {
-    "message": "Atkurti numatytuosius teikėjus"
+    "message": "Atkurti apsaugos tiekėjus"
   },
   "resetAll": {
     "message": "Atkurti viską"
@@ -117,25 +114,25 @@
     "message": "Nepaisyti blokavimo slenksčio"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Kai įjungta, bet kuris šio tiekėjo pažymėtas domenas bus nedelsiant užblokuotas, apeinant dviejų tiekėjų slenkstį. Tai gali padidinti klaidingai teigiamų rezultatų skaičių."
+    "message": "Kai įjungta, bet kuris šio tiekėjo pažymėtas domenas bus nedelsiant užblokuotas, apeinant dviejų tiekėjų slenkstį. Tai gali padidinti klaidingų teigiamų rezultatų skaičių."
   },
   "blockNewlyRegistered": {
     "message": "Blokuoti neseniai registruotus domenus"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Kai įjungta, šis tiekėjas blokuoja domenus, kurie buvo užregistruoti per pastarąsias 90 dienų. Tai gali padidinti klaidingai teigiamų rezultatų skaičių."
+    "message": "Kai įjungta, šis tiekėjas blokuoja domenus, registruotus per pastarąsias 90 dienų. Tai gali padidinti klaidingų teigiamų rezultatų skaičių."
   },
   "blockSuspicious": {
     "message": "Blokuoti įtartinus domenus"
   },
   "blockSuspiciousTooltip": {
-    "message": "Kai įjungta, šis tiekėjas blokuoja domenus, kuriuos jis pažymėjo kaip įtartinus, net jei nepatvirtinta, kad juose talpinamas kenkėjiškas turinys. Tai gali padidinti klaidingai teigiamų rezultatų skaičių."
+    "message": "Kai įjungta, šis tiekėjas blokuoja domenus, kuriuos pažymėjo kaip įtartinus, net jei nepatvirtinta, kad juose talpinamas kenkėjiškas turinys. Tai gali padidinti klaidingų teigiamų rezultatų skaičių."
   },
   "blockDynamicDns": {
     "message": "Blokuoti dinaminio DNS domenus"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Kai įjungta, šis tiekėjas blokuoja domenus, kurie naudoja dinaminio DNS paslaugas, kuriomis kartais piktnaudžiauja grėsmių vykdytojai. Tai gali padidinti klaidingai teigiamų rezultatų skaičių."
+    "message": "Kai įjungta, šis tiekėjas blokuoja domenus, naudojančius dinaminio DNS paslaugas, kuriomis kartais piktnaudžiauja grėsmių vykdytojai. Tai gali padidinti klaidingų teigiamų rezultatų skaičių."
   },
   "applyButton": {
     "message": "Taikyti"
@@ -156,37 +153,40 @@
     "message": "Gauti API raktą"
   },
   "toastSaved": {
-    "message": "Išsaugota."
+    "message": "Įrašyta."
   },
   "toastFailedToSave": {
-    "message": "Nepavyko išsaugoti."
+    "message": "Nepavyko įrašyti."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Numatytieji teikėjai atkurti."
+    "message": "Apsaugos tiekėjai atkurti."
   },
   "toastAllSettingsRestored": {
     "message": "Visi nustatymai atkurti."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Prieš įgalindami šią integraciją išsaugokite galiojantį API raktą."
+    "message": "Prieš įjungdami šią integraciją įrašykite galiojantį API raktą."
   },
   "toastFailedToUpdateState": {
-    "message": "Nepavyko atnaujinti teikėjo būsenos."
+    "message": "Nepavyko atnaujinti tiekėjo būsenos."
   },
   "statusHeadingSecure": {
     "message": "Esate saugūs"
   },
   "statusHeadingNoProviders": {
-    "message": "Nėra įgalintų teikėjų"
+    "message": "Nėra įjungtų tiekėjų"
   },
   "statusIconAltProtected": {
     "message": "Apsaugota"
   },
   "providersEnabledCount": {
-    "message": "___ iš ___ teikėjų įgalinta"
+    "message": "Įjungta ___ iš ___ tiekėjų"
   },
   "openSettings": {
     "message": "Atidaryti nustatymus"
+  },
+  "themeToggleLabel": {
+    "message": "Perjungti šviesų/tamsų režimą"
   },
   "unknownOrigin": {
     "message": "Nežinoma"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "Nepasiekiama"
   },
-  "contextVerifyFailed": {
-    "message": "Šis įspėjimo puslapis negalėjo patvirtinti saugaus veiksmo konteksto. Tęsti ir leisti yra išjungti."
-  },
   "providerLogoAlt": {
     "message": "$1 logotipas"
   },
   "providerNameFallback": {
-    "message": "Teikėjas"
+    "message": "Tiekėjas"
+  },
+  "navProviders": {
+    "message": "Teikėjai"
+  },
+  "navExclusions": {
+    "message": "Išimtys"
+  },
+  "trustedSitesLabel": {
+    "message": "Išskirtos svetainės"
+  },
+  "bypassesLabel": {
+    "message": "Nepaisyti įspėjimai"
+  },
+  "addSiteButton": {
+    "message": "Pridėti"
+  },
+  "addSiteAriaLabel": {
+    "message": "Svetainė, kurią reikia pridėti prie išskirtų svetainių"
+  },
+  "removeExclusionLabel": {
+    "message": "Pašalinti"
+  },
+  "removeAllForSite": {
+    "message": "Pašalinti viską"
+  },
+  "temporaryBadge": {
+    "message": "Laikina"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Ši išimtis baigia galioti savaime."
+  },
+  "noTrustedSites": {
+    "message": "Kol kas nėra išskirtų svetainių."
+  },
+  "noBypasses": {
+    "message": "Kol kas čia nieko nėra. Įspėjimai, kurių nepaisote, rodomi šiame sąraše."
+  },
+  "exclusionsLockedNote": {
+    "message": "Išskirtų svetainių valdymą išjungė jūsų administratorius."
+  },
+  "exclusionsLoadError": {
+    "message": "Nepavyko įkelti jūsų išskirtų svetainių. Pabandykite iš naujo atidaryti šį puslapį."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$ pridėta prie išskirtų svetainių.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ jau yra išskirta.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Įveskite galiojantį svetainės adresą."
+  },
+  "toastExclusionRemoved": {
+    "message": "Išimtis pašalinta."
+  },
+  "toastSettingsImported": {
+    "message": "Nustatymai importuoti."
+  },
+  "toastSettingsExported": {
+    "message": "Nustatymai eksportuoti."
+  },
+  "toastImportInvalid": {
+    "message": "Šis failas nėra tinkamas Osprey nustatymų eksportas."
+  },
+  "navAbout": {
+    "message": "Apie"
+  },
+  "aboutLabel": {
+    "message": "Apie"
+  },
+  "aboutVersion": {
+    "message": "Versija $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey yra nemokama atvirojo kodo programinė įranga, licencijuota pagal GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Visos teisės saugomos."
+  },
+  "aboutChangelog": {
+    "message": "Keitimų žurnalas"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Svetainė"
+  },
+  "aboutPrivacy": {
+    "message": "Privatumo politika"
+  },
+  "aboutTerms": {
+    "message": "Paslaugų teikimo sąlygos"
+  },
+  "importSettings": {
+    "message": "Importuoti nustatymus"
+  },
+  "exportSettings": {
+    "message": "Eksportuoti nustatymus"
+  },
+  "masterDisableAll": {
+    "message": "Išjungti visus apsaugos tiekėjus"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Visi apsaugos tiekėjai išjungti."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Visi apsaugos tiekėjai įjungti."
+  },
+  "welcomeTitle": {
+    "message": "Sveiki atvykę į Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Osprey apsauga įjungta. Daugiau nieko daryti nereikia."
+  },
+  "welcomeWhyHeading": {
+    "message": "Kam man to reikia?"
+  },
+  "welcomeWhyBody": {
+    "message": "Kai kurios svetainės yra netikros. Jos apsimeta jūsų banku, pristatymo įmone ar internetine platforma, pavyzdžiui, Instagram, kad pavogtų jūsų slaptažodžius, banko duomenis ar asmeninę informaciją. Šios netikros svetainės gali atrodyti labai tikros. Osprey blokuoja iki 99 % jų prieš atsidarant, kad naršytumėte saugiai."
+  },
+  "welcomeHowHeading": {
+    "message": "Kaip tai veikia?"
+  },
+  "welcomeHowStep1": {
+    "message": "Naudokitės internetu lygiai taip, kaip visada."
+  },
+  "welcomeHowStep2": {
+    "message": "Jei bandysite atidaryti pavojingą svetainę, Osprey ją užblokuos ir vietoj jos parodys įspėjimo puslapį."
+  },
+  "welcomeHowStep3": {
+    "message": "Paspauskite mygtuką „Grįžti į saugią vietą“, kad uždarytumėte pavojingą svetainę."
+  },
+  "welcomeSafeHeading": {
+    "message": "Saugios svetainės nepaveikiamos"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey įsikiša tik tada, kai svetainė žinoma kaip pavojinga. Visa kita veikia įprastai."
+  },
+  "welcomeIconHeading": {
+    "message": "Kur yra Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey tyliai veikia fone. Piktograma yra viršutiniame naršyklės kampe (jei jos nematote, spustelėkite dėlionės detalės piktogramą). Spustelėję ją pamatysite, kad esate apsaugoti."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Įspėjimo puslapio pavyzdys"
+  },
+  "welcomeDoneButton": {
+    "message": "Supratau"
+  },
+  "welcomeLearnMore": {
+    "message": "Sužinokite daugiau mūsų svetainėje"
   }
 }

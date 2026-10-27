@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,108 +26,44 @@ globalThis.OspreyProviderEngine = (() => {
     const urlService = globalThis.OspreyUrlService;
 
     const abortControllers = new Map();
-    const providerNamesCache = new WeakMap();
+    const pendingResults = new Map();
 
-    const normalizeLookupName = value => typeof value === 'string' ? value.trim().toLowerCase() : String(value || '').trim().toLowerCase();
+    const pendingFor = (providerId, lookupKey) => pendingResults.get(providerId)?.get(lookupKey);
+    const beginPending = (providerId, lookupKey) => {
+        let byKey = pendingResults.get(providerId);
 
-    const getCachedProviderNames = provider => {
-        let names = providerNamesCache.get(provider);
-
-        if (!names) {
-            const raw = provider?.metaDefenderProviderNames;
-
-            if (Array.isArray(raw)) {
-                names = [];
-
-                for (const element of raw) {
-                    const val = element;
-
-                    if (val) {
-                        names.push(normalizeLookupName(val));
-                    }
-                }
-            } else {
-                names = [];
-            }
-
-            providerNamesCache.set(provider, names);
+        if (!byKey) {
+            byKey = new Map();
+            pendingResults.set(providerId, byKey);
         }
-        return names;
+
+        let resolve;
+        const promise = new Promise(done => {
+            resolve = done;
+        });
+
+        byKey.set(lookupKey, {promise, resolve});
+    };
+    const finishPending = (providerId, lookupKey, outcome) => {
+        const byKey = pendingResults.get(providerId);
+        const pending = byKey?.get(lookupKey);
+
+        if (pending) {
+            byKey.delete(lookupKey);
+
+            if (byKey.size === 0) {
+                pendingResults.delete(providerId);
+            }
+            pending.resolve(outcome);
+        }
     };
 
-    const createSharedResponseIndexes = responseBody => {
-        const sources = responseBody?.data?.[0]?.lookup_results?.sources;
-
-        if (!Array.isArray(sources) || sources.length === 0) {
-            return null;
-        }
-
-        const metaDefenderMap = new Map();
-
-        for (const element of sources) {
-            const source = element;
-
-            if (source?.provider) {
-                const key = normalizeLookupName(source.provider);
-
-                if (key) {
-                    metaDefenderMap.set(key, source);
-                }
-            }
-        }
-        return metaDefenderMap;
-    };
-
-    const getMetaDefenderProviderBlock = (provider, responseBody, metaDefenderMap = null) => {
-        const providerNames = getCachedProviderNames(provider);
-        const len = providerNames.length;
-
-        if (len === 0) {
-            return null;
-        }
-
-        if (metaDefenderMap instanceof Map) {
-            for (let i = 0; i < len; i++) {
-                const match = metaDefenderMap.get(providerNames[i]);
-
-                if (match) {
-                    return match;
-                }
-            }
-            return null;
-        }
-
-        const sources = responseBody?.data?.[0]?.lookup_results?.sources;
-
-        if (!Array.isArray(sources)) {
-            return null;
-        }
-
-        for (const element of sources) {
-            const source = element;
-
-            if (source?.provider && providerNames.includes(normalizeLookupName(source.provider))) {
-                return source;
-            }
-        }
-        return null;
-    };
-
-    const getRuleEvaluationBody = (provider, responseBody, metaDefenderMap = null) => {
-        if (provider?.responseRuleScope === 'metadefender_provider_block') {
-            return getMetaDefenderProviderBlock(provider, responseBody, metaDefenderMap);
-        }
-        return responseBody;
-    };
-
-    const evaluateDirectResponse = (provider, responseBody, metaDefenderMap = null) => {
-        const evaluationBody = getRuleEvaluationBody(provider, responseBody, metaDefenderMap);
-
-        if (evaluationBody == null) {
+    const evaluateDirectResponse = (provider, responseBody) => {
+        if (responseBody == null) {
             return protectionResult.resultTypes.ALLOWED;
         }
 
-        const matched = responseRuleEngine.evaluateRules(evaluationBody, provider.responseRules || []);
+        const matched = responseRuleEngine.evaluateRules(responseBody, provider.responseRules || []);
 
         if (!matched || matched === 'KNOWN_SAFE') {
             return protectionResult.resultTypes.KNOWN_SAFE;
@@ -158,23 +94,15 @@ globalThis.OspreyProviderEngine = (() => {
 
     const resolveProxyBuiltinOutcome = (provider, data) => {
         const categories = provider.blockCategoryState;
-
-        let hasCategories = false;
-
-        if (categories) {
-            for (const _key in categories) {
-                hasCategories = true;
-                break;
-            }
-        }
+        const hasCategories = Boolean(categories) && Object.keys(categories).length > 0;
 
         if (!hasCategories) {
             return protectionResult.fromProviderString(data?.result);
         }
 
-        const list = Array.isArray(data?.results) && data.results.length > 0 ?
-            data.results :
-            typeof data?.result === 'string' && data.result ? [data.result] : null;
+        const list = Array.isArray(data?.results) && data.results.length > 0
+            ? data.results
+            : typeof data?.result === 'string' && data.result ? [data.result] : null;
 
         if (!list) {
             return failedResult;
@@ -208,7 +136,8 @@ globalThis.OspreyProviderEngine = (() => {
 
             if (value === allowedResult || value === knownSafeResult || value === 'safe') {
                 sawAllowSignal = true;
-            } else if (value === failedResult) {
+            } else {
+                // An unrecognized verdict is not evidence of safety, matching fromProviderString.
                 sawFailed = true;
             }
         }
@@ -246,7 +175,7 @@ globalThis.OspreyProviderEngine = (() => {
             cacheService.markBlocked(provider.id, lookupKey, outcome, expirationSeconds).catch(() => {
                 // ignored
             });
-        } else {
+        } else if (outcome !== failedResult) {
             cacheService.markAllowed(provider.id, lookupKey, expirationSeconds).catch(() => {
                 // ignored
             });
@@ -256,12 +185,10 @@ globalThis.OspreyProviderEngine = (() => {
         emitResult(provider, targetUrl, outcome, onResult);
     };
 
-    const checkProviderCache = async (provider, lookupKey, targetUrl, expirationSeconds, onResult, globalAllowMatched) => {
+    const checkProviderCache = async (
+        provider, lookupKey, targetUrl, onResult, globalAllowMatched, parentSignal, pendingReplays, retry
+    ) => {
         if (globalAllowMatched) {
-            cacheService.markAllowed(provider.id, lookupKey, expirationSeconds).catch(() => {
-                // ignored
-            });
-
             emitResult(provider, targetUrl, protectionResult.resultTypes.ALLOWED, onResult);
             return false;
         }
@@ -282,11 +209,32 @@ globalThis.OspreyProviderEngine = (() => {
             return false;
         }
 
-        if (cacheService.isProcessing(provider.id, lookupKey)) {
+        const pending = pendingFor(provider.id, lookupKey);
+
+        if (pending) {
             console.debug(`[${provider.displayName}] URL is already processing: ${targetUrl}`);
             emitResult(provider, targetUrl, protectionResult.resultTypes.WAITING, onResult);
-            return false;
+            if (pendingReplays) {
+                pendingReplays.push(pending.promise.then(outcome => {
+                    if (parentSignal.aborted) {
+                        return;
+                    }
+                    return outcome === null ? retry() : emitResult(provider, targetUrl, outcome, onResult);
+                }));
+                return false;
+            }
+            const outcome = await pending.promise;
+
+            if (parentSignal.aborted) {
+                return false;
+            }
+
+            if (outcome !== null) {
+                emitResult(provider, targetUrl, outcome, onResult);
+                return false;
+            }
         }
+        beginPending(provider.id, lookupKey);
         return true;
     };
 
@@ -302,11 +250,12 @@ globalThis.OspreyProviderEngine = (() => {
             return;
         }
 
-        if (!await checkProviderCache(provider, lookupKey, targetUrl, expirationSeconds, onResult, globalAllowMatched)) {
+        if (!await checkProviderCache(provider, lookupKey, targetUrl, onResult, globalAllowMatched, parentSignal)) {
             return;
         }
 
         cacheService.markProcessing(provider.id, lookupKey, tabId);
+        let finalOutcome = null;
 
         try {
             const data = await fetchJsonResponse(provider, targetUrl, parentSignal);
@@ -315,6 +264,7 @@ globalThis.OspreyProviderEngine = (() => {
                 resolveProxyBuiltinOutcome(provider, data) :
                 evaluateDirectResponse(provider, data);
 
+            finalOutcome = outcome;
             await finalizeProviderResult(provider, lookupKey, targetUrl, expirationSeconds, onResult, outcome);
         } catch (error) {
             if (isNavigationReplaced(error, parentSignal)) {
@@ -323,9 +273,11 @@ globalThis.OspreyProviderEngine = (() => {
                 console.warn(`[${provider.displayName}] Failed to check URL: ${error}`);
             }
 
-            emitResult(provider, targetUrl, protectionResult.resultTypes.FAILED, onResult);
+            finalOutcome = isNavigationReplaced(error, parentSignal) ? null : failedResult;
+            emitResult(provider, targetUrl, failedResult, onResult);
         } finally {
             cacheService.clearProcessing(provider.id, lookupKey);
+            finishPending(provider.id, lookupKey, finalOutcome);
         }
     };
 
@@ -338,36 +290,53 @@ globalThis.OspreyProviderEngine = (() => {
 
         const lookupKeys = new Map();
         const activeProviders = [];
+        const finalOutcomes = new Map();
+        const pendingReplays = [];
 
-        for (let i = 0; i < providersLen; i++) {
-            const provider = providers[i];
-            const lookupKey = urlService.lookupValueForTarget(targetUrl, provider.lookupTarget || 'url');
+        try {
+            for (let i = 0; i < providersLen; i++) {
+                const provider = providers[i];
+                const lookupKey = urlService.lookupValueForTarget(targetUrl, provider.lookupTarget || 'url');
 
-            if (!lookupKey) {
-                console.warn(`OspreyProviderEngine could not derive a lookup key for provider '${provider.id}' and URL '${targetUrl}'`);
-                continue;
+                if (!lookupKey) {
+                    console.warn(`OspreyProviderEngine could not derive a lookup key for provider '${provider.id}' and URL '${targetUrl}'`);
+                    continue;
+                }
+
+                lookupKeys.set(provider.id, lookupKey);
+
+                if (!await checkProviderCache(
+                    provider, lookupKey, targetUrl, onResult, globalAllowMatched, parentSignal,
+                    pendingReplays,
+                    () => fetchSharedProviderResults(
+                        [provider], targetUrl, parentSignal, expirationSeconds, onResult, tabId, globalAllowMatched
+                    ),
+                )) {
+                    continue;
+                }
+                cacheService.markProcessing(provider.id, lookupKey, tabId);
+                activeProviders.push(provider);
             }
-
-            lookupKeys.set(provider.id, lookupKey);
-
-            if (!await checkProviderCache(provider, lookupKey, targetUrl, expirationSeconds, onResult, globalAllowMatched)) {
-                continue;
+        } catch (error) {
+            // A cache read failed part-way through. Every lookup this call already claimed must be
+            // released, or later lookups for the same key would wait on it forever.
+            for (const provider of activeProviders) {
+                const lookupKey = lookupKeys.get(provider.id);
+                cacheService.clearProcessing(provider.id, lookupKey);
+                finishPending(provider.id, lookupKey, null);
             }
-
-            cacheService.markProcessing(provider.id, lookupKey, tabId);
-            activeProviders.push(provider);
+            throw error;
         }
 
         const activeLen = activeProviders.length;
 
         if (activeLen === 0) {
+            await Promise.all(pendingReplays);
             return;
         }
 
         try {
             const data = await fetchJsonResponse(activeProviders[0], targetUrl, parentSignal);
-            const metaDefenderMap = createSharedResponseIndexes(data);
-
             const computedOutcomes = [];
             const cacheStorePayload = [];
 
@@ -376,12 +345,14 @@ globalThis.OspreyProviderEngine = (() => {
                 const lookupKey = lookupKeys.get(provider.id);
 
                 try {
-                    const outcome = evaluateDirectResponse(provider, data, metaDefenderMap);
+                    const outcome = evaluateDirectResponse(provider, data);
+                    finalOutcomes.set(provider.id, outcome);
                     computedOutcomes.push({provider, outcome});
                     cacheStorePayload.push({providerId: provider.id, lookupKey, outcome});
                 } catch (error) {
                     console.warn(`[${provider.displayName}] Failed to evaluate shared response: ${error}`);
-                    computedOutcomes.push({provider, outcome: protectionResult.resultTypes.FAILED});
+                    finalOutcomes.set(provider.id, failedResult);
+                    computedOutcomes.push({provider, outcome: failedResult});
                 }
             }
 
@@ -403,9 +374,10 @@ globalThis.OspreyProviderEngine = (() => {
                     console.info(`[${provider.displayName}] Failed to check URL: ${error}`);
                 } else {
                     console.warn(`[${provider.displayName}] Failed to check URL: ${error}`);
+                    finalOutcomes.set(provider.id, failedResult);
                 }
 
-                emitResult(provider, targetUrl, protectionResult.resultTypes.FAILED, onResult);
+                emitResult(provider, targetUrl, failedResult, onResult);
             }
         } finally {
             for (let i = 0; i < activeLen; i++) {
@@ -414,9 +386,11 @@ globalThis.OspreyProviderEngine = (() => {
 
                 if (lookupKey) {
                     cacheService.clearProcessing(id, lookupKey);
+                    finishPending(id, lookupKey, finalOutcomes.get(id) ?? null);
                 }
             }
         }
+        await Promise.all(pendingReplays);
     };
 
     const abortTab = async tabId => {
@@ -438,16 +412,22 @@ globalThis.OspreyProviderEngine = (() => {
             return;
         }
 
-        if (!urlService.isAcceptableHost(parsedUrl.hostname) || urlService.isInternalHostname(parsedUrl.hostname)) {
+        if (!urlService.isNavigableHost(parsedUrl.hostname) || urlService.isInternalHostname(parsedUrl.hostname)) {
             return;
         }
 
         const individualProviders = [];
         const sharedGroups = new Map();
         let hasEnabled = false;
+        let managedProvider = null;
 
         for (const element of providers) {
             const provider = element;
+
+            if (provider.kind === 'managed_local') {
+                managedProvider = provider;
+                continue;
+            }
 
             if (!provider.state.enabled) {
                 continue;
@@ -470,6 +450,14 @@ globalThis.OspreyProviderEngine = (() => {
             }
         }
 
+        const managedDecision = await cacheService.getManagedListDecision(parsedUrl);
+
+        if (managedDecision.blocked && managedProvider) {
+            await abortTab(tabId);
+            emitResult(managedProvider, parsedUrl.toString(), protectionResult.resultTypes.MALICIOUS, onResult);
+            return;
+        }
+
         if (!hasEnabled) {
             return;
         }
@@ -480,7 +468,7 @@ globalThis.OspreyProviderEngine = (() => {
         abortControllers.set(tabId, controller);
 
         const targetUrl = parsedUrl.toString();
-        const globalAllowMatched = await cacheService.matchesGlobalPattern(parsedUrl);
+        const globalAllowMatched = managedDecision.allowed || await cacheService.matchesGlobalPattern(parsedUrl);
         const tasks = [];
 
         for (const element of individualProviders) {

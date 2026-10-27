@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,15 +24,15 @@
 
 html, body {
     margin: 0;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: 'Segoe UI', system-ui, sans-serif;
     font-weight: 400;
-    background-color: #282828;
-    color: #ffffff;
+    background-color: var(--bg);
+    color: var(--text);
     min-height: 100%;
 }
 
 .gray {
-    background-color: #282828;
+    background-color: var(--bg);
 }
 
 @supports (zoom: 1.25) {
@@ -55,9 +55,10 @@ html, body {
 .banner {
     display: flex;
     align-items: stretch;
-    background-color: #f3ba22;
-    color: #ffffff;
+    background-color: var(--header-bg);
+    color: var(--text);
     position: relative;
+    border-bottom: 1px solid var(--border);
 }
 
 .logo {
@@ -85,7 +86,7 @@ html, body {
 .bannerText {
     font-size: 16px;
     font-weight: 700;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    text-shadow: var(--banner-text-shadow);
     padding: 8px 0;
 }
 
@@ -97,7 +98,7 @@ html, body {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #b1b5b8;
+    color: var(--text-label);
     padding: 14px 0 0 16px;
     max-width: 860px;
     margin: 0 auto;
@@ -110,11 +111,12 @@ html, body {
 }
 
 .warning-card {
-    background-color: #323232;
+    background-color: var(--surface);
     border-radius: 6px;
     overflow: hidden;
+    margin: 30px 0 0 0;
     padding: 22px 22px 20px;
-    border: 1px solid #3e3e3e;
+    border: 1px solid var(--border-subtle);
 }
 
 /* --------------------------------------------------
@@ -130,7 +132,8 @@ html, body {
     width: 84px;
     height: 84px;
     border-radius: 50%;
-    background-color: #3c3c3c;
+    background-color: var(--warning-icon-bg);
+    border: 1px solid var(--warning-icon-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -150,25 +153,18 @@ html, body {
 }
 
 .warning-title {
-    margin: 0;
+    margin: 10px 0 0;
     font-size: 28px;
     line-height: 1.15;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--text);
 }
 
 .warning-lead {
-    margin: 12px 0 0;
+    margin: 7px 0 0;
     font-size: 15px;
     line-height: 1.6;
-    color: #ffffff;
-}
-
-.warning-text {
-    margin: 10px 0 0;
-    font-size: 14px;
-    line-height: 1.6;
-    color: #b1b5b8;
+    color: var(--text-muted-soft);
 }
 
 /* --------------------------------------------------
@@ -182,8 +178,8 @@ html, body {
 }
 
 .detail-row {
-    background-color: #2d2d2d;
-    border: 1px solid #3e3e3e;
+    background-color: var(--detail-bg);
+    border: 1px solid var(--border-subtle);
     border-radius: 6px;
     padding: 10px 12px;
 }
@@ -194,14 +190,23 @@ html, body {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #8c8c8c;
+    color: var(--text-detail-label);
     margin-bottom: 5px;
 }
 
 .detail-value {
     font-size: 13px;
     line-height: 1.5;
-    color: #ebebeb;
+    color: var(--text);
+}
+
+#reportedByLink {
+    color: var(--text);
+}
+
+#reportedBySuffix {
+    color: var(--text-detail-label);
+    cursor: help;
 }
 
 .url-value,
@@ -231,19 +236,19 @@ html, body {
 }
 
 .provider-inline-name {
-    color: #ffffff;
+    color: var(--text);
     text-decoration: none;
     cursor: pointer;
 }
 
 .provider-inline-name:hover {
-    color: #ffffff;
-    border-bottom-color: #ffffff;
+    color: var(--text);
+    border-bottom-color: var(--text);
     text-decoration: underline;
 }
 
 .provider-inline-name:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid var(--text);
     outline-offset: 2px;
     border-radius: 2px;
 }
@@ -256,6 +261,20 @@ html, body {
 }
 
 /* --------------------------------------------------
+   Support contact
+-------------------------------------------------- */
+.warning-support {
+    margin: 16px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted-soft);
+}
+
+.warning-support.hidden {
+    display: none;
+}
+
+/* --------------------------------------------------
    Inline actions
 -------------------------------------------------- */
 .warning-links {
@@ -265,17 +284,17 @@ html, body {
 }
 
 .inline-action {
-    color: #f3ba22;
+    color: var(--accent-ink);
     text-decoration: none;
-    border-bottom: 1px solid rgba(243, 186, 34, 0.5);
+    border-bottom: 1px solid var(--accent-border);
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
 }
 
 .inline-action:hover {
-    color: #ffcd4a;
-    border-bottom-color: #ffcd4a;
+    color: var(--accent-ink-hover);
+    border-bottom-color: var(--accent-ink-hover);
 }
 
 /* --------------------------------------------------
@@ -289,7 +308,7 @@ html, body {
 }
 
 .action-btn {
-    font-family: 'Segoe UI', sans-serif;
+    font-family: 'Segoe UI', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 600;
     padding: 8px 18px;
@@ -300,34 +319,33 @@ html, body {
 }
 
 .primary-btn {
-    background-color: #f3ba22;
-    color: #ffffff;
-    text-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+    background-color: var(--accent);
+    color: var(--on-accent);
     cursor: pointer;
 }
 
 .primary-btn:hover {
-    background-color: #dca81c;
+    background-color: var(--accent-hover);
 }
 
 .primary-btn:active {
-    background-color: #c89814;
+    background-color: var(--accent-active);
 }
 
 .secondary-btn {
     background-color: transparent;
-    color: #f3ba22;
-    border: 1px solid rgba(243, 186, 34, 0.6);
+    color: var(--accent-ink);
+    border: 1px solid var(--accent-border-strong);
     cursor: pointer;
 }
 
 .secondary-btn:hover {
-    background-color: rgba(243, 186, 34, 0.1);
-    border-color: #f3ba22;
+    background-color: var(--accent-faint);
+    border-color: var(--accent-ink);
 }
 
 .secondary-btn:active {
-    background-color: rgba(243, 186, 34, 0.18);
+    background-color: var(--accent-faint-strong);
 }
 
 /* --------------------------------------------------
@@ -386,9 +404,7 @@ html, body {
     padding: 0;
     margin: 0;
     font: inherit;
-    color: #f3ba22;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(243, 186, 34, 0.5);
+    color: var(--text-muted);
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
@@ -400,6 +416,6 @@ html, body {
 }
 
 .inline-action-btn:hover:not(:disabled) {
-    color: #ffcd4a;
-    border-bottom-color: #ffcd4a;
+    color: var(--text-strong);
+    text-decoration: underline;
 }

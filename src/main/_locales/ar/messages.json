@@ -6,43 +6,46 @@
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "يحظر تلقائيًا التصيّد والبرمجيات الخبيثة وعمليات الاحتيال والمواقع الخطرة أثناء تصفّحك. حماية مجانية لتصفّح أكثر أمانًا."
+    "message": "يحظر تلقائيًا التصيّد الاحتيالي والبرامج الضارة وعمليات الاحتيال والمواقع الخطيرة أثناء تصفّحك. حماية مجانية لتصفّح أكثر أمانًا."
   },
   "logoAlt": {
     "message": "شعار Osprey"
   },
-  "warningPageTitle": {
-    "message": "تم حظر موقع ويب غير آمن"
+  "warningProse": {
+    "message": "تم حظر موقع ضار"
   },
   "warningTitle": {
-    "message": "تحذير: هذا الموقع غير آمن"
+    "message": "تم حظر موقع ضار"
   },
   "recommendation": {
     "message": "قام Osprey بحظر الوصول إلى هذا الموقع. من غير الآمن المتابعة."
   },
-  "details": {
-    "message": "إذا كنت مالك هذا الموقع، يرجى التواصل مع مزود الأمان لحل المشكلة."
+  "supportContactLabel": {
+    "message": "هل تحتاج مساعدة؟"
+  },
+  "supportContactLink": {
+    "message": "التواصل مع الدعم"
   },
   "urlLabel": {
     "message": "الرابط: "
   },
   "reportedByLabel": {
-    "message": "تم الإبلاغ بواسطة: "
+    "message": "تم الإبلاغ عنه بواسطة: "
   },
   "reportedByOthers": {
     "message": "(و ___ آخرين)"
   },
   "reportedByAlso": {
-    "message": "تم الإبلاغ أيضاً بواسطة: "
+    "message": "تم الإبلاغ عنه أيضًا بواسطة: "
   },
   "reasonLabel": {
     "message": "السبب: "
   },
   "reportWebsite": {
-    "message": "الإبلاغ عن هذا الموقع بأنه آمن"
+    "message": "الإبلاغ عن هذا الموقع كآمن"
   },
   "allowWebsite": {
-    "message": "تجاهل هذا الموقع دائماً"
+    "message": "إضافة الموقع إلى الاستثناءات"
   },
   "backButton": {
     "message": "العودة إلى الأمان"
@@ -50,62 +53,56 @@
   "continueButton": {
     "message": "المتابعة على أي حال"
   },
-  "version": {
-    "message": "الإصدار: "
-  },
   "websiteLink": {
-    "message": "الموقع الإلكتروني"
+    "message": "الموقع"
   },
-  "privacyPolicy": {
-    "message": "سياسة الخصوصية"
+  "openProviderWebsite": {
+    "message": "انقر لفتح موقع هذا المزوّد"
   },
-  "termsLink": {
-    "message": "الشروط"
+  "commercialDisabledTooltip": {
+    "message": "مزوّد الحماية هذا معطّل للمستخدمين التجاريين."
   },
   "knownSafe": {
-    "message": "آمن ومعروف"
+    "message": "معروف كآمن"
   },
   "failed": {
     "message": "فشل"
   },
   "waiting": {
-    "message": "انتظار"
+    "message": "قيد الانتظار"
   },
   "allowed": {
     "message": "مسموح"
   },
+  "phishing": {
+    "message": "تصيّد احتيالي"
+  },
   "malicious": {
-    "message": "خبيث"
+    "message": "ضار"
   },
   "suspicious": {
     "message": "مشبوه"
   },
   "newlyRegistered": {
-    "message": "نطاق مُسجَّل حديثًا"
+    "message": "نطاق مسجّل حديثًا"
   },
   "dynamicDns": {
     "message": "نطاق DNS ديناميكي"
   },
-  "phishing": {
-    "message": "تصيد احتيالي"
-  },
   "clearAllowedWebsites": {
-    "message": "مسح قائمة المواقع المسموح بها"
+    "message": "مسح جميع المواقع المستثناة"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "تم مسح جميع المواقع المسموح بها."
+    "message": "تم مسح جميع المواقع المستثناة."
   },
   "settingsTitle": {
     "message": "الإعدادات"
   },
   "providersSection": {
-    "message": "مزودو الحماية"
-  },
-  "thirdPartySection": {
-    "message": "تكاملات الطرف الثالث"
+    "message": "مزوّدو الحماية"
   },
   "resetDefaultProviders": {
-    "message": "إعادة تعيين المزودين الافتراضيين"
+    "message": "إعادة تعيين مزوّدي الحماية"
   },
   "resetAll": {
     "message": "إعادة تعيين الكل"
@@ -114,28 +111,28 @@
     "message": "مفتاح API"
   },
   "bypassBlockingThreshold": {
-    "message": "تجاهل عتبة الحظر"
+    "message": "تجاهل حد الحظر"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "عند التفعيل، سيتم حظر أي نطاق يُبلّغ عنه هذا المزوّد فورًا، متجاوزًا عتبة المزوّدَين. قد يؤدي ذلك إلى زيادة الإيجابيات الكاذبة."
+    "message": "عند التفعيل، سيتم حظر أي نطاق يشير إليه هذا المزوّد على الفور، متجاوزًا حد المزوّدَين. قد يؤدي ذلك إلى زيادة النتائج الإيجابية الخاطئة."
   },
   "blockNewlyRegistered": {
-    "message": "حظر النطاقات المُسجَّلة حديثًا"
+    "message": "حظر النطاقات المسجّلة حديثًا"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "عند التفعيل، يحظر هذا المزوّد النطاقات التي سُجِّلت خلال الـ 90 يومًا الماضية. قد يؤدي ذلك إلى زيادة الإيجابيات الكاذبة."
+    "message": "عند التفعيل، يحظر هذا المزوّد النطاقات التي تم تسجيلها خلال آخر 90 يومًا. قد يؤدي ذلك إلى زيادة النتائج الإيجابية الخاطئة."
   },
   "blockSuspicious": {
     "message": "حظر النطاقات المشبوهة"
   },
   "blockSuspiciousTooltip": {
-    "message": "عند التفعيل، يحظر هذا المزوّد النطاقات التي صنّفها على أنها مشبوهة، حتى وإن لم يتأكّد استضافتها لمحتوى ضار. قد يؤدي ذلك إلى زيادة الإيجابيات الكاذبة."
+    "message": "عند التفعيل، يحظر هذا المزوّد النطاقات التي وضع عليها علامة كمشبوهة، حتى لو لم يتم تأكيد استضافتها لمحتوى ضار. قد يؤدي ذلك إلى زيادة النتائج الإيجابية الخاطئة."
   },
   "blockDynamicDns": {
-    "message": "حظر نطاقات DNS الديناميكي"
+    "message": "حظر نطاقات DNS الديناميكية"
   },
   "blockDynamicDnsTooltip": {
-    "message": "عند التفعيل، يحظر هذا المزوّد النطاقات التي تستخدم خدمات DNS الديناميكي، والتي يُسيء استغلالها أحيانًا الجهات الخبيثة. قد يؤدي ذلك إلى زيادة الإيجابيات الكاذبة."
+    "message": "عند التفعيل، يحظر هذا المزوّد النطاقات التي تستخدم خدمات DNS الديناميكية، والتي يُساء استخدامها أحيانًا من قبل الجهات المهدِّدة. قد يؤدي ذلك إلى زيادة النتائج الإيجابية الخاطئة."
   },
   "applyButton": {
     "message": "تطبيق"
@@ -162,31 +159,34 @@
     "message": "فشل الحفظ."
   },
   "toastDefaultProvidersRestored": {
-    "message": "تمت استعادة المزودين الافتراضيين."
+    "message": "تمت استعادة مزوّدي الحماية."
   },
   "toastAllSettingsRestored": {
     "message": "تمت استعادة جميع الإعدادات."
   },
   "toastSaveApiKeyFirst": {
-    "message": "احفظ مفتاح API صالحاً قبل تفعيل هذا التكامل."
+    "message": "احفظ مفتاح API صالحًا قبل تفعيل هذا التكامل."
   },
   "toastFailedToUpdateState": {
-    "message": "فشل تحديث حالة المزود."
+    "message": "فشل تحديث حالة المزوّد."
   },
   "statusHeadingSecure": {
-    "message": "أنت بأمان"
+    "message": "أنت محمي"
   },
   "statusHeadingNoProviders": {
-    "message": "لا يوجد مزودون مفعّلون"
+    "message": "لا يوجد مزوّدون مفعّلون"
   },
   "statusIconAltProtected": {
     "message": "محمي"
   },
   "providersEnabledCount": {
-    "message": "___ من ___ مزود مفعّل"
+    "message": "___ من ___ مزوّدين مفعّلين"
   },
   "openSettings": {
     "message": "فتح الإعدادات"
+  },
+  "themeToggleLabel": {
+    "message": "تبديل الوضع الفاتح/الداكن"
   },
   "unknownOrigin": {
     "message": "غير معروف"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "غير متاح"
   },
-  "contextVerifyFailed": {
-    "message": "تعذّر على صفحة التحذير هذه التحقق من سياق إجراء آمن. تم تعطيل خياري المتابعة والسماح."
-  },
   "providerLogoAlt": {
     "message": "شعار $1"
   },
   "providerNameFallback": {
-    "message": "المزود"
+    "message": "مزوّد"
+  },
+  "navProviders": {
+    "message": "المزوّدون"
+  },
+  "navExclusions": {
+    "message": "الاستثناءات"
+  },
+  "trustedSitesLabel": {
+    "message": "المواقع المستثناة"
+  },
+  "bypassesLabel": {
+    "message": "التحذيرات المتجاهَلة"
+  },
+  "addSiteButton": {
+    "message": "إضافة"
+  },
+  "addSiteAriaLabel": {
+    "message": "موقع لإضافته إلى المواقع المستثناة"
+  },
+  "removeExclusionLabel": {
+    "message": "إزالة"
+  },
+  "removeAllForSite": {
+    "message": "إزالة الكل"
+  },
+  "temporaryBadge": {
+    "message": "مؤقت"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "ينتهي هذا الاستثناء تلقائيًا."
+  },
+  "noTrustedSites": {
+    "message": "لا توجد مواقع مستثناة بعد."
+  },
+  "noBypasses": {
+    "message": "لا شيء هنا بعد. تظهر التحذيرات التي تتجاهلها في هذه القائمة."
+  },
+  "exclusionsLockedNote": {
+    "message": "إدارة المواقع المستثناة معطَّلة من قِبل المسؤول."
+  },
+  "exclusionsLoadError": {
+    "message": "تعذّر تحميل المواقع المستثناة. حاول إعادة فتح هذه الصفحة."
+  },
+  "toastExclusionAdded": {
+    "message": "تمت إضافة $host$ إلى المواقع المستثناة.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ مستثنى بالفعل.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "أدخل عنوان موقع صالحًا."
+  },
+  "toastExclusionRemoved": {
+    "message": "تمت إزالة الاستثناء."
+  },
+  "toastSettingsImported": {
+    "message": "تم استيراد الإعدادات."
+  },
+  "toastSettingsExported": {
+    "message": "تم تصدير الإعدادات."
+  },
+  "toastImportInvalid": {
+    "message": "هذا الملف ليس ملف تصدير إعدادات صالحًا لـ Osprey."
+  },
+  "navAbout": {
+    "message": "حول"
+  },
+  "aboutLabel": {
+    "message": "حول"
+  },
+  "aboutVersion": {
+    "message": "الإصدار $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey برنامج حر ومفتوح المصدر، مرخّص بموجب GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. جميع الحقوق محفوظة."
+  },
+  "aboutChangelog": {
+    "message": "سجل التغييرات"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "الموقع"
+  },
+  "aboutPrivacy": {
+    "message": "سياسة الخصوصية"
+  },
+  "aboutTerms": {
+    "message": "شروط الخدمة"
+  },
+  "importSettings": {
+    "message": "استيراد الإعدادات"
+  },
+  "exportSettings": {
+    "message": "تصدير الإعدادات"
+  },
+  "masterDisableAll": {
+    "message": "تعطيل جميع مزوّدي الحماية"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "تم تعطيل جميع مزوّدي الحماية."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "تم تفعيل جميع مزوّدي الحماية."
+  },
+  "welcomeTitle": {
+    "message": "مرحبًا بك في Osprey"
+  },
+  "welcomeIntro": {
+    "message": "حماية Osprey مفعّلة الآن. لا تحتاج إلى فعل أي شيء آخر."
+  },
+  "welcomeWhyHeading": {
+    "message": "لماذا أحتاج إلى هذا؟"
+  },
+  "welcomeWhyBody": {
+    "message": "بعض المواقع مزيفة. تتظاهر بأنها بنكك أو شركة توصيل أو منصة إلكترونية مثل Instagram حتى تسرق كلمات مرورك أو بياناتك المصرفية أو معلوماتك الشخصية. قد تبدو هذه المواقع المزيفة حقيقية للغاية. يحظر Osprey ما يصل إلى 99% منها قبل أن تفتح للحفاظ على أمان تصفحك."
+  },
+  "welcomeHowHeading": {
+    "message": "كيف يعمل؟"
+  },
+  "welcomeHowStep1": {
+    "message": "استخدم الإنترنت تمامًا كما تفعل دائمًا."
+  },
+  "welcomeHowStep2": {
+    "message": "إذا حاولت فتح موقع خطير، يحظره Osprey ويعرض صفحة تحذير بدلًا منه."
+  },
+  "welcomeHowStep3": {
+    "message": "اضغط على زر 'العودة إلى الأمان' لإغلاق الموقع الخطير."
+  },
+  "welcomeSafeHeading": {
+    "message": "المواقع الآمنة لا تتأثر"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey يتدخل فقط عندما يكون الموقع معروفًا بأنه خطير. كل شيء آخر يعمل كالمعتاد."
+  },
+  "welcomeIconHeading": {
+    "message": "أين Osprey؟"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey يعمل بهدوء في الخلفية. الأيقونة في الزاوية العلوية من متصفحك (انقر على أيقونة قطعة الأحجية إذا لم ترها). يمكنك النقر عليها لترى أنك محمي."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "مثال على صفحة التحذير"
+  },
+  "welcomeDoneButton": {
+    "message": "فهمت"
+  },
+  "welcomeLearnMore": {
+    "message": "اعرف المزيد على موقعنا"
   }
 }

@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,8 +21,6 @@ globalThis.PopupSingleton = globalThis.PopupSingleton || (() => {
     const browserAPI = globalThis.OspreyBrowserAPI;
     const providerStateStore = globalThis.OspreyProviderStateStore;
 
-    const termsURL = 'https://github.com/OspreyProject/Osprey/blob/main/.github/TERMS.md';
-    const privacyURL = 'https://github.com/OspreyProject/Osprey/blob/main/.github/PRIVACY.md';
     let isInitialized = false;
 
     const setText = (element, value) => {
@@ -31,10 +29,54 @@ globalThis.PopupSingleton = globalThis.PopupSingleton || (() => {
         }
     };
 
-    const setLink = (element, text, href) => {
-        if (element !== null) {
-            element.textContent = text;
-            element.href = href;
+    const parseHttpsUrl = value => {
+        if (typeof value !== 'string' || value.length === 0) {
+            return null;
+        }
+
+        const trimmed = value.trim();
+
+        if (!trimmed.startsWith('http:') && !trimmed.startsWith('https:')) {
+            return null;
+        }
+
+        try {
+            const parsed = new URL(trimmed);
+            return parsed.hostname ? parsed.toString() : null;
+        } catch {
+            return null;
+        }
+    };
+
+    const isValidLogoSrc = value => typeof value === 'string' &&
+        (value.startsWith('data:image/') || parseHttpsUrl(value) !== null);
+
+    const applyBranding = (logo, bannerText, state) => {
+        const app = state && typeof state === 'object' ? state.app : null;
+
+        if (!app) {
+            return;
+        }
+
+        const productName = typeof app.brandName === 'string' ? app.brandName.trim() : '';
+
+        if (productName) {
+            setText(bannerText, productName);
+
+            if (logo !== null) {
+                logo.alt = productName;
+            }
+        }
+
+        if (isValidLogoSrc(app.brandLogoUrl) && logo !== null) {
+            logo.src = app.brandLogoUrl;
+        }
+
+        const bannerLink = document.getElementById('bannerLink');
+        const supportUrl = parseHttpsUrl(app.supportUrl);
+
+        if (bannerLink !== null && supportUrl !== null) {
+            bannerLink.setAttribute('href', supportUrl);
         }
     };
 
@@ -51,22 +93,12 @@ globalThis.PopupSingleton = globalThis.PopupSingleton || (() => {
         const statusHeading = document.getElementById('statusHeading');
         const providerCount = document.getElementById('providerCount');
         const settingsButton = document.getElementById('settingsButton');
-        const websiteLink = document.getElementById('websiteLink');
-        const version = document.getElementById('version');
-        const privacyPolicy = document.getElementById('privacyPolicy');
-        const termsFooterLink = document.getElementById('termsFooterLink');
 
         document.title = LangUtil.TITLE;
         setText(bannerText, LangUtil.TITLE);
-        setText(websiteLink, LangUtil.WEBSITE_LINK);
-
-        const manifestVersion = browserAPI.api?.runtime.getManifest().version || '';
-        setText(version, LangUtil.VERSION + manifestVersion);
-
-        setLink(privacyPolicy, LangUtil.PRIVACY_POLICY, privacyURL);
-        setLink(termsFooterLink, LangUtil.TERMS_LINK, termsURL);
 
         LangUtil.applyLogoAlt(logo);
+        applyBranding(logo, bannerText, state);
 
         if (settingsButton !== null) {
             settingsButton.textContent = LangUtil.OPEN_SETTINGS;
@@ -129,7 +161,7 @@ globalThis.PopupSingleton = globalThis.PopupSingleton || (() => {
     };
 
     const processStateAndBoot = state => {
-        if (state !== null && typeof state === 'object' && state.app?.hidePopupPanel) {
+        if (state !== null && typeof state === 'object' && state.app?.hideProviderControls) {
             if (typeof globalThis.close === 'function') {
                 globalThis.close();
             }

@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -45,10 +45,13 @@ globalThis.OspreyUrlService = (() => {
     const regexTrailingDots = /\.+$/;
     const regexIPvFour = /^\d+\.\d+\.\d+\.\d+$/;
     const regexIPvSix = /^\[|]$/g;
-    const regexValidHostChars = /^[a-z0-9.-]+$/;
+    const regexValidHostChars = /^[a-z0-9._-]+$/;
+    // RFC 3986 reg-name characters. Browsers navigate to hosts like `a$b.example`, so parsed URLs
+    // must accept them or those pages would skip every check. Bare host patterns keep the set above.
+    const regexNavigableHostChars = /^[a-z0-9._~!$&'()*+,;=-]+$/;
     const regexValidIPv6Literal = /^\[[0-9a-f:.]+]$/;
 
-    const isAcceptableHost = hostname => {
+    const hostMatches = (hostname, validChars) => {
         if (typeof hostname !== 'string' || hostname.length === 0) {
             return false;
         }
@@ -59,7 +62,7 @@ globalThis.OspreyUrlService = (() => {
             return regexValidIPv6Literal.test(lower);
         }
 
-        if (!regexValidHostChars.test(lower)) {
+        if (!validChars.test(lower)) {
             return false;
         }
 
@@ -74,14 +77,15 @@ globalThis.OspreyUrlService = (() => {
         for (let i = 0, len = labels.length; i < len; i++) {
             const label = labels[i];
 
-            if (label.length === 0 ||
-                label.codePointAt(0) === 45 ||
-                label.codePointAt(label.length - 1) === 45) {
+            if (label.length === 0) {
                 return false;
             }
         }
         return true;
     };
+
+    const isAcceptableHost = hostname => hostMatches(hostname, regexValidHostChars);
+    const isNavigableHost = hostname => hostMatches(hostname, regexNavigableHostChars);
 
     let cachedBlockPageUrl = null;
 
@@ -122,7 +126,7 @@ globalThis.OspreyUrlService = (() => {
     const parseHttpUrl = value => {
         if (value instanceof URL) {
             const p = value.protocol;
-            return (p === 'http:' || p === 'https:') && isAcceptableHost(value.hostname) ? value : null;
+            return (p === 'http:' || p === 'https:') && isNavigableHost(value.hostname) ? value : null;
         }
 
         const strVal = String(value);
@@ -130,7 +134,7 @@ globalThis.OspreyUrlService = (() => {
         try {
             const url = new URL(strVal);
             const p = url.protocol;
-            return (p === 'http:' || p === 'https:') && isAcceptableHost(url.hostname) ? url : null;
+            return (p === 'http:' || p === 'https:') && isNavigableHost(url.hostname) ? url : null;
         } catch (error) {
             if (strVal.trim()) {
                 console.warn('OspreyUrlService failed to parse URL', error);
@@ -185,6 +189,42 @@ globalThis.OspreyUrlService = (() => {
         return url;
     };
 
+    const queryRetentionRules = [
+        {hostname: 'drive.google.com', pathname: '/uc', keys: ['export', 'id']},
+        {hostname: 'adclick.g.doubleclick.net', pathname: '/pcs/click', keys: ['adurl']},
+        {hostname: 'drive.usercontent.google.com', pathname: '/download', keys: ['id', 'export']},
+        {hostname: 'google.com', pathname: '/share.google', keys: ['q']},
+    ];
+
+    const retainedSearch = (hostname, pathname, searchParams) => {
+        let keys = null;
+
+        for (let i = 0, len = queryRetentionRules.length; i < len; i++) {
+            const rule = queryRetentionRules[i];
+
+            if (rule.hostname === hostname && rule.pathname === pathname) {
+                keys = rule.keys;
+                break;
+            }
+        }
+
+        if (keys === null) {
+            return '';
+        }
+
+        const parts = [];
+
+        for (let i = 0, len = keys.length; i < len; i++) {
+            const key = keys[i];
+            const value = searchParams.get(key);
+
+            if (value !== null) {
+                parts.push(`${key}=${encodeURIComponent(value)}`);
+            }
+        }
+        return parts.length === 0 ? '' : `?${parts.join('&')}`;
+    };
+
     const normalizeUrl = value => {
         const cacheKey = typeof value === 'string' ? value : value.href;
         const cached = normalizeUrlCache.getFromMap(cacheKey);
@@ -200,13 +240,23 @@ globalThis.OspreyUrlService = (() => {
             return null;
         }
 
-        normalized.search = '';
         normalized.hash = '';
-        normalized.port = '';
 
         const result = normalized.href;
         normalizeUrlCache.setToMap(cacheKey, result);
         return result;
+    };
+
+    const normalizeLookupUrl = value => {
+        const normalized = normalizeUrl(value);
+
+        if (!normalized) {
+            return null;
+        }
+
+        const url = new URL(normalized);
+        url.search = retainedSearch(url.hostname, url.pathname, url.searchParams);
+        return url.href;
     };
 
     const lookupValueForTarget = (url, target) => {
@@ -222,6 +272,10 @@ globalThis.OspreyUrlService = (() => {
         return normalizeUrl(parsed);
     };
 
+    const internalSuffixes = Object.freeze(['.local', '.localhost', '.internal', '.lan', '.localdomain', '.home.arpa']);
+    const regexMappedIPvSixHex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
+    const regexMappedIPvSixDotted = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/;
+
     const isInternalHostname = hostname => {
         if (typeof hostname !== 'string' || hostname.length === 0) {
             return true;
@@ -229,7 +283,7 @@ globalThis.OspreyUrlService = (() => {
 
         const lower = canonicalizeHostname(hostname);
 
-        if (lower === 'localhost' || lower.codePointAt(lower.length - 1) === 108 && lower.endsWith('.local')) {
+        if (lower === 'localhost' || internalSuffixes.some(suffix => lower.endsWith(suffix))) {
             return true;
         }
 
@@ -239,26 +293,60 @@ globalThis.OspreyUrlService = (() => {
             const second = Number(parts[1]);
 
             return first === 10 || first === 127 || first === 0 ||
+                first === 100 && second >= 64 && second <= 127 ||
                 first === 169 && second === 254 ||
                 first === 172 && second >= 16 && second <= 31 ||
-                first === 192 && second === 168;
+                first === 192 && second === 168 ||
+                first === 198 && (second === 18 || second === 19);
         }
 
         if (lower.includes(':')) {
             const compact = lower.replace(regexIPvSix, '');
-            return compact === '::1' || compact.startsWith('fc') || compact.startsWith('fd') || compact.startsWith('fe80');
+
+            // IPv4-mapped addresses take the verdict of the embedded IPv4 address.
+            const dotted = regexMappedIPvSixDotted.exec(compact);
+
+            if (dotted) {
+                return isInternalHostname(dotted[1]);
+            }
+
+            const hex = regexMappedIPvSixHex.exec(compact);
+
+            if (hex) {
+                const high = Number.parseInt(hex[1], 16);
+                const low = Number.parseInt(hex[2], 16);
+                return isInternalHostname(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
+            }
+
+            // ::1, ::, unique-local fc00::/7, link-local fe80::/10 and deprecated site-local fec0::/10.
+            return compact === '::1' || compact === '::' || compact.startsWith('fc') || compact.startsWith('fd') ||
+                /^fe[89abcdef]/.test(compact);
         }
-        return false;
+
+        // A single-label name (such as "intranet") only resolves on a private network.
+        return !lower.includes('.');
     };
 
-    const buildWarningPageUrl = ({url, origin, result, tabId}) => {
-        let page = `${blockPageUrl()}?url=${encodeURIComponent(url)}&or=${encodeURIComponent(origin || 'unknown')}&rs=${encodeURIComponent(result)}`;
+    const maxBlockedUrlParamLength = 8192;
 
-        if (typeof tabId === 'number' && Number.isFinite(tabId)) {
-            page += '&tid=' + tabId;
+    const clampBlockedUrlForTransport = value => {
+        const str = typeof value === 'string' ? value : String(value ?? '');
+
+        if (str.length <= maxBlockedUrlParamLength) {
+            return str;
         }
-        return page;
+
+        let end = maxBlockedUrlParamLength;
+        const code = str.charCodeAt(end - 1);
+
+        if (code >= 0xD800 && code <= 0xDBFF) {
+            end -= 1;
+        }
+        return str.slice(0, end);
     };
+
+    const buildWarningPageUrl = ({url, origin, result}) =>
+        `${blockPageUrl()}?url=${encodeURIComponent(clampBlockedUrlForTransport(url))}&or=${encodeURIComponent(origin || 'unknown')}&rs=${encodeURIComponent(result)}`;
 
     const haveSameOrigin = (leftUrl, rightUrl) => {
         const left = parseHttpUrl(leftUrl);
@@ -287,10 +375,12 @@ globalThis.OspreyUrlService = (() => {
     return Object.freeze({
         parseHttpUrl,
         normalizeUrl,
+        normalizeLookupUrl,
         lookupValueForTarget,
         canonicalizeHostname,
         isInternalHostname,
         isAcceptableHost,
+        isNavigableHost,
         buildWarningPageUrl,
         haveSameOrigin,
         isWarningPageUrl,

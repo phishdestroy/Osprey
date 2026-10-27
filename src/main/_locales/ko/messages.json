@@ -6,64 +6,64 @@
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "탐색 중 피싱, 멀웨어, 사기, 위험한 사이트를 자동으로 차단. 더 안전한 탐색을 위한 무료 보호."
+    "message": "탐색 중에 피싱, 멀웨어, 사기 및 위험한 웹사이트를 자동으로 차단합니다. 더 안전한 탐색을 위한 무료 보호."
   },
   "logoAlt": {
     "message": "Osprey 로고"
   },
-  "warningPageTitle": {
-    "message": "안전하지 않은 웹사이트 차단됨"
+  "warningProse": {
+    "message": "유해한 웹사이트가 차단됨"
   },
   "warningTitle": {
-    "message": "경고: 이 웹사이트는 안전하지 않습니다"
+    "message": "유해한 웹사이트가 차단됨"
   },
   "recommendation": {
     "message": "Osprey가 이 웹사이트에 대한 접근을 차단했습니다. 계속하는 것은 안전하지 않습니다."
   },
-  "details": {
-    "message": "이 웹사이트의 소유자인 경우 보안 공급자에게 문의하여 문제를 해결하세요."
+  "supportContactLabel": {
+    "message": "도움이 필요하신가요?"
+  },
+  "supportContactLink": {
+    "message": "지원팀에 문의"
   },
   "urlLabel": {
     "message": "URL: "
   },
   "reportedByLabel": {
-    "message": "보고자: "
+    "message": "신고자: "
   },
   "reportedByOthers": {
-    "message": "(및 ___ 명)"
+    "message": "(외 ___명)"
   },
   "reportedByAlso": {
-    "message": "다음에 의해서도 보고됨: "
+    "message": "다음도 신고함: "
   },
   "reasonLabel": {
-    "message": "이유: "
+    "message": "사유: "
   },
   "reportWebsite": {
-    "message": "이 웹사이트를 안전하다고 신고"
+    "message": "이 웹사이트를 안전한 것으로 신고"
   },
   "allowWebsite": {
-    "message": "이 웹사이트 항상 무시"
+    "message": "웹사이트를 제외 목록에 추가"
   },
   "backButton": {
     "message": "안전한 곳으로 돌아가기"
   },
   "continueButton": {
-    "message": "그래도 계속"
-  },
-  "version": {
-    "message": "버전: "
+    "message": "무시하고 계속"
   },
   "websiteLink": {
     "message": "웹사이트"
   },
-  "privacyPolicy": {
-    "message": "개인정보 처리방침"
+  "openProviderWebsite": {
+    "message": "클릭하여 이 공급자의 웹사이트 열기"
   },
-  "termsLink": {
-    "message": "이용약관"
+  "commercialDisabledTooltip": {
+    "message": "이 보호 제공업체는 상업용 사용자에게는 비활성화되어 있습니다."
   },
   "knownSafe": {
-    "message": "안전 확인됨"
+    "message": "안전한 것으로 확인됨"
   },
   "failed": {
     "message": "실패"
@@ -74,6 +74,9 @@
   "allowed": {
     "message": "허용됨"
   },
+  "phishing": {
+    "message": "피싱"
+  },
   "malicious": {
     "message": "악성"
   },
@@ -81,19 +84,16 @@
     "message": "의심스러움"
   },
   "newlyRegistered": {
-    "message": "새로 등록된 도메인"
+    "message": "최근 등록된 도메인"
   },
   "dynamicDns": {
     "message": "동적 DNS 도메인"
   },
-  "phishing": {
-    "message": "피싱"
-  },
   "clearAllowedWebsites": {
-    "message": "허용된 웹사이트 목록 지우기"
+    "message": "제외된 웹사이트 모두 지우기"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "허용된 모든 웹사이트가 지워졌습니다."
+    "message": "제외된 웹사이트가 모두 지워졌습니다."
   },
   "settingsTitle": {
     "message": "설정"
@@ -101,11 +101,8 @@
   "providersSection": {
     "message": "보호 공급자"
   },
-  "thirdPartySection": {
-    "message": "서드파티 통합"
-  },
   "resetDefaultProviders": {
-    "message": "기본 공급자 재설정"
+    "message": "보호 공급자 재설정"
   },
   "resetAll": {
     "message": "모두 재설정"
@@ -117,10 +114,10 @@
     "message": "차단 임계값 무시"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "활성화하면 이 공급자가 플래그를 지정한 모든 도메인이 두 공급자 임계값을 건너뛰고 즉시 차단됩니다. 이로 인해 오탐이 늘어날 수 있습니다."
+    "message": "활성화하면 이 공급자가 표시한 모든 도메인이 두 공급자 임계값을 우회하여 즉시 차단됩니다. 이로 인해 오탐이 늘어날 수 있습니다."
   },
   "blockNewlyRegistered": {
-    "message": "새로 등록된 도메인 차단"
+    "message": "최근 등록된 도메인 차단"
   },
   "blockNewlyRegisteredTooltip": {
     "message": "활성화하면 이 공급자는 지난 90일 이내에 등록된 도메인을 차단합니다. 이로 인해 오탐이 늘어날 수 있습니다."
@@ -129,7 +126,7 @@
     "message": "의심스러운 도메인 차단"
   },
   "blockSuspiciousTooltip": {
-    "message": "활성화하면 이 공급자는 악성 콘텐츠를 호스팅한다고 확인되지 않았더라도 의심스러운 것으로 플래그를 지정한 도메인을 차단합니다. 이로 인해 오탐이 늘어날 수 있습니다."
+    "message": "활성화하면 이 공급자는 악성 콘텐츠를 호스팅하는 것으로 확인되지 않았더라도 의심스러운 것으로 표시한 도메인을 차단합니다. 이로 인해 오탐이 늘어날 수 있습니다."
   },
   "blockDynamicDns": {
     "message": "동적 DNS 도메인 차단"
@@ -153,28 +150,28 @@
     "message": "API 키 숨기기"
   },
   "getApiKey": {
-    "message": "API 키 가져오기"
+    "message": "API 키 받기"
   },
   "toastSaved": {
-    "message": "저장됨."
+    "message": "저장되었습니다."
   },
   "toastFailedToSave": {
-    "message": "저장 실패."
+    "message": "저장하지 못했습니다."
   },
   "toastDefaultProvidersRestored": {
-    "message": "기본 공급자 복원됨."
+    "message": "보호 공급자가 복원되었습니다."
   },
   "toastAllSettingsRestored": {
-    "message": "모든 설정 복원됨."
+    "message": "모든 설정이 복원되었습니다."
   },
   "toastSaveApiKeyFirst": {
     "message": "이 통합을 활성화하기 전에 유효한 API 키를 저장하세요."
   },
   "toastFailedToUpdateState": {
-    "message": "공급자 상태 업데이트 실패."
+    "message": "공급자 상태를 업데이트하지 못했습니다."
   },
   "statusHeadingSecure": {
-    "message": "안전합니다"
+    "message": "보호되고 있습니다"
   },
   "statusHeadingNoProviders": {
     "message": "활성화된 공급자 없음"
@@ -183,10 +180,13 @@
     "message": "보호됨"
   },
   "providersEnabledCount": {
-    "message": "___ / ___ 공급자 활성화됨"
+    "message": "___개 중 ___개 공급자 활성화됨"
   },
   "openSettings": {
     "message": "설정 열기"
+  },
+  "themeToggleLabel": {
+    "message": "라이트/다크 모드 전환"
   },
   "unknownOrigin": {
     "message": "알 수 없음"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "사용 불가"
   },
-  "contextVerifyFailed": {
-    "message": "이 경고 페이지는 안전한 작업 컨텍스트를 확인할 수 없었습니다. 계속 및 허용이 비활성화되었습니다."
-  },
   "providerLogoAlt": {
     "message": "$1 로고"
   },
   "providerNameFallback": {
     "message": "공급자"
+  },
+  "navProviders": {
+    "message": "제공업체"
+  },
+  "navExclusions": {
+    "message": "제외 목록"
+  },
+  "trustedSitesLabel": {
+    "message": "제외된 웹사이트"
+  },
+  "bypassesLabel": {
+    "message": "무시한 경고"
+  },
+  "addSiteButton": {
+    "message": "추가"
+  },
+  "addSiteAriaLabel": {
+    "message": "제외된 웹사이트에 추가할 웹사이트"
+  },
+  "removeExclusionLabel": {
+    "message": "제거"
+  },
+  "removeAllForSite": {
+    "message": "모두 제거"
+  },
+  "temporaryBadge": {
+    "message": "임시"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "이 제외 항목은 자동으로 만료됩니다."
+  },
+  "noTrustedSites": {
+    "message": "아직 제외된 웹사이트가 없습니다."
+  },
+  "noBypasses": {
+    "message": "아직 여기에 아무것도 없습니다. 무시한 경고가 이 목록에 표시됩니다."
+  },
+  "exclusionsLockedNote": {
+    "message": "제외된 웹사이트 관리가 관리자에 의해 꺼져 있습니다."
+  },
+  "exclusionsLoadError": {
+    "message": "제외된 웹사이트를 불러올 수 없습니다. 이 페이지를 다시 열어 보세요."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$을(를) 제외된 웹사이트에 추가했습니다.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$은(는) 이미 제외되어 있습니다.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "유효한 웹사이트 주소를 입력하세요."
+  },
+  "toastExclusionRemoved": {
+    "message": "제외 항목을 제거했습니다."
+  },
+  "toastSettingsImported": {
+    "message": "설정을 가져왔습니다."
+  },
+  "toastSettingsExported": {
+    "message": "설정을 내보냈습니다."
+  },
+  "toastImportInvalid": {
+    "message": "이 파일은 유효한 Osprey 설정 내보내기 파일이 아닙니다."
+  },
+  "navAbout": {
+    "message": "정보"
+  },
+  "aboutLabel": {
+    "message": "정보"
+  },
+  "aboutVersion": {
+    "message": "버전 $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey는 GNU General Public License v3에 따라 라이선스가 부여된 무료 오픈 소스 소프트웨어입니다."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. All rights reserved."
+  },
+  "aboutChangelog": {
+    "message": "변경 내역"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "웹사이트"
+  },
+  "aboutPrivacy": {
+    "message": "개인정보처리방침"
+  },
+  "aboutTerms": {
+    "message": "서비스 약관"
+  },
+  "importSettings": {
+    "message": "설정 가져오기"
+  },
+  "exportSettings": {
+    "message": "설정 내보내기"
+  },
+  "masterDisableAll": {
+    "message": "모든 보호 공급자 비활성화"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "모든 보호 공급자를 비활성화했습니다."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "모든 보호 공급자를 활성화했습니다."
+  },
+  "welcomeTitle": {
+    "message": "Osprey에 오신 것을 환영합니다"
+  },
+  "welcomeIntro": {
+    "message": "Osprey 보호가 활성화되었습니다. 더 이상 아무것도 할 필요가 없습니다."
+  },
+  "welcomeWhyHeading": {
+    "message": "왜 필요한가요?"
+  },
+  "welcomeWhyBody": {
+    "message": "어떤 웹사이트는 가짜입니다. 은행, 택배 회사 또는 Instagram 같은 온라인 플랫폼인 척하면서 비밀번호, 은행 정보, 개인정보를 훔치려 합니다. 이런 가짜 웹사이트는 매우 진짜처럼 보일 수 있습니다. Osprey는 그중 최대 99%를 열리기 전에 차단하여 안전하게 인터넷을 사용할 수 있게 합니다."
+  },
+  "welcomeHowHeading": {
+    "message": "어떻게 작동하나요?"
+  },
+  "welcomeHowStep1": {
+    "message": "평소처럼 인터넷을 사용하세요."
+  },
+  "welcomeHowStep2": {
+    "message": "위험한 웹사이트를 열려고 하면 Osprey가 이를 차단하고 대신 경고 페이지를 보여줍니다."
+  },
+  "welcomeHowStep3": {
+    "message": "'안전한 곳으로 돌아가기' 버튼을 누르면 위험한 웹사이트가 닫힙니다."
+  },
+  "welcomeSafeHeading": {
+    "message": "안전한 웹사이트에는 영향이 없습니다"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey는 위험하다고 알려진 웹사이트에만 개입합니다. 다른 모든 것은 평소처럼 작동합니다."
+  },
+  "welcomeIconHeading": {
+    "message": "Osprey는 어디에 있나요?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey는 백그라운드에서 조용히 작동합니다. 아이콘은 브라우저 위쪽 모서리에 있습니다(보이지 않으면 퍼즐 조각 아이콘을 클릭하세요). 클릭하면 보호되고 있음을 확인할 수 있습니다."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "경고 페이지 예시"
+  },
+  "welcomeDoneButton": {
+    "message": "알겠습니다"
+  },
+  "welcomeLearnMore": {
+    "message": "웹사이트에서 자세히 알아보기"
   }
 }

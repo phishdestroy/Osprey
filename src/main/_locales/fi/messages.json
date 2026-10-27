@@ -1,27 +1,30 @@
 {
   "extensionName": {
-    "message": "Osprey: Selaimen suojaus"
+    "message": "Osprey: Selainsuojaus"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Estää automaattisesti tietojenkalastelun, haittaohjelmat, huijaukset ja vaaralliset sivustot. Ilmainen suoja turvalliseen selailuun."
+    "message": "Estää tietojenkalastelun, haittaohjelmat, huijaukset ja vaaralliset sivustot. Ilmainen suojaus turvalliseen selaamiseen."
   },
   "logoAlt": {
     "message": "Osprey-logo"
   },
-  "warningPageTitle": {
-    "message": "Vaarallinen verkkosivusto estetty"
+  "warningProse": {
+    "message": "Haitallinen sivusto estetty"
   },
   "warningTitle": {
-    "message": "Varoitus: Tämä verkkosivusto ei ole turvallinen"
+    "message": "Haitallinen sivusto estetty"
   },
   "recommendation": {
-    "message": "Osprey on estänyt pääsyn tälle verkkosivustolle. Jatkaminen ei ole turvallista."
+    "message": "Osprey on estänyt pääsyn tälle sivustolle. Jatkaminen ei ole turvallista."
   },
-  "details": {
-    "message": "Jos olet tämän verkkosivuston omistaja, ota yhteyttä suojauspalveluntarjoajaan ongelman ratkaisemiseksi."
+  "supportContactLabel": {
+    "message": "Tarvitsetko apua?"
+  },
+  "supportContactLink": {
+    "message": "Ota yhteyttä tukeen"
   },
   "urlLabel": {
     "message": "URL-osoite: "
@@ -33,16 +36,16 @@
     "message": "(ja ___ muuta)"
   },
   "reportedByAlso": {
-    "message": "Ilmoittanut myös: "
+    "message": "Myös ilmoittanut: "
   },
   "reasonLabel": {
     "message": "Syy: "
   },
   "reportWebsite": {
-    "message": "Ilmoita tämä verkkosivusto turvalliseksi"
+    "message": "Ilmoita tämä sivusto turvalliseksi"
   },
   "allowWebsite": {
-    "message": "Ohita tämä verkkosivusto aina"
+    "message": "Lisää sivusto poikkeuksiin"
   },
   "backButton": {
     "message": "Takaisin turvaan"
@@ -50,17 +53,14 @@
   "continueButton": {
     "message": "Jatka silti"
   },
-  "version": {
-    "message": "Versio: "
-  },
   "websiteLink": {
-    "message": "Verkkosivusto"
+    "message": "Sivusto"
   },
-  "privacyPolicy": {
-    "message": "Tietosuojakäytäntö"
+  "openProviderWebsite": {
+    "message": "Avaa tämän tarjoajan sivusto napsauttamalla"
   },
-  "termsLink": {
-    "message": "Ehdot"
+  "commercialDisabledTooltip": {
+    "message": "Tämä suojauspalvelu on poistettu käytöstä kaupallisilta käyttäjiltä."
   },
   "knownSafe": {
     "message": "Tunnetusti turvallinen"
@@ -74,6 +74,9 @@
   "allowed": {
     "message": "Sallittu"
   },
+  "phishing": {
+    "message": "Tietojenkalastelu"
+  },
   "malicious": {
     "message": "Haitallinen"
   },
@@ -84,16 +87,13 @@
     "message": "Äskettäin rekisteröity verkkotunnus"
   },
   "dynamicDns": {
-    "message": "Dynaamista DNS:ää käyttävä verkkotunnus"
-  },
-  "phishing": {
-    "message": "Tietojenkalastelu"
+    "message": "Dynaaminen DNS-verkkotunnus"
   },
   "clearAllowedWebsites": {
-    "message": "Tyhjennä sallittujen verkkosivustojen luettelo"
+    "message": "Tyhjennä kaikki poissuljetut sivustot"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Kaikki sallitut verkkosivustot on tyhjennetty."
+    "message": "Kaikki poissuljetut sivustot on tyhjennetty."
   },
   "settingsTitle": {
     "message": "Asetukset"
@@ -101,11 +101,8 @@
   "providersSection": {
     "message": "Suojauksen tarjoajat"
   },
-  "thirdPartySection": {
-    "message": "Kolmannen osapuolen integraatiot"
-  },
   "resetDefaultProviders": {
-    "message": "Palauta oletuspalveluntarjoajat"
+    "message": "Palauta suojauksen tarjoajat"
   },
   "resetAll": {
     "message": "Palauta kaikki"
@@ -117,25 +114,25 @@
     "message": "Ohita estokynnys"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Kun tämä on käytössä, mikä tahansa tämän palveluntarjoajan merkitsemä verkkotunnus estetään välittömästi ohittaen kahden palveluntarjoajan kynnyksen. Tämä voi lisätä vääriä hälytyksiä."
+    "message": "Kun tämä on käytössä, mikä tahansa tämän tarjoajan merkitsemä verkkotunnus estetään välittömästi ohittaen kahden tarjoajan kynnyksen. Tämä voi lisätä vääriä positiivisia tuloksia."
   },
   "blockNewlyRegistered": {
     "message": "Estä äskettäin rekisteröidyt verkkotunnukset"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Kun tämä on käytössä, tämä palveluntarjoaja estää verkkotunnukset, jotka on rekisteröity viimeisten 90 päivän aikana. Tämä voi lisätä vääriä hälytyksiä."
+    "message": "Kun tämä on käytössä, tämä tarjoaja estää viimeisen 90 päivän aikana rekisteröidyt verkkotunnukset. Tämä voi lisätä vääriä positiivisia tuloksia."
   },
   "blockSuspicious": {
     "message": "Estä epäilyttävät verkkotunnukset"
   },
   "blockSuspiciousTooltip": {
-    "message": "Kun tämä on käytössä, tämä palveluntarjoaja estää verkkotunnukset, jotka se on merkinnyt epäilyttäviksi, vaikka niiden ei olisi vahvistettu isännöivän haitallista sisältöä. Tämä voi lisätä vääriä hälytyksiä."
+    "message": "Kun tämä on käytössä, tämä tarjoaja estää epäilyttäviksi merkitsemänsä verkkotunnukset, vaikka niiden ei olisi vahvistettu isännöivän haitallista sisältöä. Tämä voi lisätä vääriä positiivisia tuloksia."
   },
   "blockDynamicDns": {
-    "message": "Estä dynaamista DNS:ää käyttävät verkkotunnukset"
+    "message": "Estä dynaamiset DNS-verkkotunnukset"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Kun tämä on käytössä, tämä palveluntarjoaja estää verkkotunnukset, jotka käyttävät dynaamisia DNS-palveluja, joita uhkatoimijat joskus käyttävät väärin. Tämä voi lisätä vääriä hälytyksiä."
+    "message": "Kun tämä on käytössä, tämä tarjoaja estää dynaamisia DNS-palveluita käyttävät verkkotunnukset, joita uhkatoimijat joskus väärinkäyttävät. Tämä voi lisätä vääriä positiivisia tuloksia."
   },
   "applyButton": {
     "message": "Käytä"
@@ -153,7 +150,7 @@
     "message": "Piilota API-avain"
   },
   "getApiKey": {
-    "message": "Hae API-avain"
+    "message": "Hanki API-avain"
   },
   "toastSaved": {
     "message": "Tallennettu."
@@ -162,7 +159,7 @@
     "message": "Tallennus epäonnistui."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Oletuspalveluntarjoajat palautettu."
+    "message": "Suojauksen tarjoajat palautettu."
   },
   "toastAllSettingsRestored": {
     "message": "Kaikki asetukset palautettu."
@@ -171,22 +168,25 @@
     "message": "Tallenna kelvollinen API-avain ennen tämän integraation käyttöönottoa."
   },
   "toastFailedToUpdateState": {
-    "message": "Palveluntarjoajan tilan päivittäminen epäonnistui."
+    "message": "Tarjoajan tilan päivitys epäonnistui."
   },
   "statusHeadingSecure": {
     "message": "Olet suojattu"
   },
   "statusHeadingNoProviders": {
-    "message": "Palveluntarjoajia ei ole käytössä"
+    "message": "Ei käytössä olevia tarjoajia"
   },
   "statusIconAltProtected": {
     "message": "Suojattu"
   },
   "providersEnabledCount": {
-    "message": "___/___ palveluntarjoajaa käytössä"
+    "message": "___/___ tarjoajaa käytössä"
   },
   "openSettings": {
     "message": "Avaa asetukset"
+  },
+  "themeToggleLabel": {
+    "message": "Vaihda vaalea/tumma tila"
   },
   "unknownOrigin": {
     "message": "Tuntematon"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "Ei saatavilla"
   },
-  "contextVerifyFailed": {
-    "message": "Tämä varoitussivu ei voinut vahvistaa turvallisen toiminnon kontekstia. Jatkaminen ja sallimistoiminnot on poistettu käytöstä."
-  },
   "providerLogoAlt": {
     "message": "$1-logo"
   },
   "providerNameFallback": {
-    "message": "Palveluntarjoaja"
+    "message": "Tarjoaja"
+  },
+  "navProviders": {
+    "message": "Palveluntarjoajat"
+  },
+  "navExclusions": {
+    "message": "Poikkeukset"
+  },
+  "trustedSitesLabel": {
+    "message": "Poissuljetut sivustot"
+  },
+  "bypassesLabel": {
+    "message": "Ohitetut varoitukset"
+  },
+  "addSiteButton": {
+    "message": "Lisää"
+  },
+  "addSiteAriaLabel": {
+    "message": "Sivusto, joka lisätään poissuljettuihin sivustoihin"
+  },
+  "removeExclusionLabel": {
+    "message": "Poista"
+  },
+  "removeAllForSite": {
+    "message": "Poista kaikki"
+  },
+  "temporaryBadge": {
+    "message": "Väliaikainen"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Tämä poikkeus vanhenee itsestään."
+  },
+  "noTrustedSites": {
+    "message": "Ei vielä poissuljettuja sivustoja."
+  },
+  "noBypasses": {
+    "message": "Täällä ei ole vielä mitään. Ohittamasi varoitukset näkyvät tässä luettelossa."
+  },
+  "exclusionsLockedNote": {
+    "message": "Järjestelmänvalvojasi on poistanut poissuljettujen sivustojen hallinnan käytöstä."
+  },
+  "exclusionsLoadError": {
+    "message": "Poissuljettuja sivustojasi ei voitu ladata. Yritä avata tämä sivu uudelleen."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$ lisättiin poissuljettuihin sivustoihin.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ on jo poissuljettu.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Anna kelvollinen sivuston osoite."
+  },
+  "toastExclusionRemoved": {
+    "message": "Poikkeus poistettu."
+  },
+  "toastSettingsImported": {
+    "message": "Asetukset tuotu."
+  },
+  "toastSettingsExported": {
+    "message": "Asetukset viety."
+  },
+  "toastImportInvalid": {
+    "message": "Tiedosto ei ole kelvollinen Osprey-asetusvienti."
+  },
+  "navAbout": {
+    "message": "Tietoja"
+  },
+  "aboutLabel": {
+    "message": "Tietoja"
+  },
+  "aboutVersion": {
+    "message": "Versio $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey on vapaa ja avoimen lähdekoodin ohjelmisto, lisensoitu GNU General Public License v3 -lisenssillä."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Kaikki oikeudet pidätetään."
+  },
+  "aboutChangelog": {
+    "message": "Muutosloki"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Sivusto"
+  },
+  "aboutPrivacy": {
+    "message": "Tietosuojakäytäntö"
+  },
+  "aboutTerms": {
+    "message": "Käyttöehdot"
+  },
+  "importSettings": {
+    "message": "Tuo asetukset"
+  },
+  "exportSettings": {
+    "message": "Vie asetukset"
+  },
+  "masterDisableAll": {
+    "message": "Poista kaikki suojauksen tarjoajat käytöstä"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Kaikki suojauksen tarjoajat poistettu käytöstä."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Kaikki suojauksen tarjoajat otettu käyttöön."
+  },
+  "welcomeTitle": {
+    "message": "Tervetuloa Ospreyhin"
+  },
+  "welcomeIntro": {
+    "message": "Ospreyn suojaus on käytössä. Sinun ei tarvitse tehdä mitään muuta."
+  },
+  "welcomeWhyHeading": {
+    "message": "Miksi tarvitsen tätä?"
+  },
+  "welcomeWhyBody": {
+    "message": "Jotkin verkkosivut ovat väärennettyjä. Ne esittävät pankkiasi, kuljetusyhtiötä tai verkkopalvelua kuten Instagramia varastaakseen salasanasi, pankkitietosi tai henkilötietosi. Nämä väärennetyt sivut voivat näyttää erittäin aidoilta. Osprey estää jopa 99 % niistä ennen kuin ne avautuvat, jotta selaamisesi pysyy turvallisena."
+  },
+  "welcomeHowHeading": {
+    "message": "Miten se toimii?"
+  },
+  "welcomeHowStep1": {
+    "message": "Käytä internetiä täsmälleen kuten aina."
+  },
+  "welcomeHowStep2": {
+    "message": "Jos yrität avata vaarallisen sivun, Osprey estää sen ja näyttää sen sijaan varoitussivun."
+  },
+  "welcomeHowStep3": {
+    "message": "Paina 'Takaisin turvaan' -painiketta sulkeaksesi vaarallisen sivun."
+  },
+  "welcomeSafeHeading": {
+    "message": "Turvalliset sivut eivät muutu"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey puuttuu asiaan vain, kun sivu tiedetään vaaralliseksi. Kaikki muu toimii normaalisti."
+  },
+  "welcomeIconHeading": {
+    "message": "Missä Osprey on?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey toimii hiljaa taustalla. Kuvake on selaimen yläkulmassa (napsauta palapelin palan kuvaketta, jos et näe sitä). Napsauttamalla sitä näet, että olet suojattu."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Esimerkki varoitussivusta"
+  },
+  "welcomeDoneButton": {
+    "message": "Selvä"
+  },
+  "welcomeLearnMore": {
+    "message": "Lue lisää verkkosivustoltamme"
   }
 }

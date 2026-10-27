@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +34,6 @@ globalThis.OspreyNavigationService = (() => {
         'onCompleted',
         'onHistoryStateUpdated',
         'onReferenceFragmentUpdated',
-        'onCreatedNavigationTarget',
     ];
 
     const setCache = (map, tabId, data) => {
@@ -108,13 +107,15 @@ globalThis.OspreyNavigationService = (() => {
                 return;
             }
 
-            blockingService.markWarningPageReady(tabId).catch(error => {
+            blockingService.markWarningPageReady(tabId, url).catch(error => {
                 console.error(`${eventName} warning-page update failed`, error);
             });
             return;
         }
 
-        if (isRecentNavigationDuplicate(tabId, url, source)) {
+        const dedupeKey = urlService.normalizeUrl(url) || url;
+
+        if (isRecentNavigationDuplicate(tabId, dedupeKey, source)) {
             return;
         }
 

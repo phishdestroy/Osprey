@@ -1,27 +1,30 @@
 {
   "extensionName": {
-    "message": "Osprey: Protecție browser"
+    "message": "Osprey: Protecția browserului"
   },
   "extensionShortName": {
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "Blochează automat phishing, malware, escrocherii și site-uri periculoase. Protecție gratuită pentru o navigare mai sigură."
+    "message": "Blochează phishing, malware, escrocherii și site-uri periculoase. Protecție gratuită pentru o navigare mai sigură."
   },
   "logoAlt": {
-    "message": "Logo Osprey"
+    "message": "Sigla Osprey"
   },
-  "warningPageTitle": {
-    "message": "Site web nesigur blocat"
+  "warningProse": {
+    "message": "Site web dăunător blocat"
   },
   "warningTitle": {
-    "message": "Avertisment: Acest site web este nesigur"
+    "message": "Site web dăunător blocat"
   },
   "recommendation": {
-    "message": "Osprey a blocat accesul la acest site web. Nu este sigur să continuați."
+    "message": "Osprey a blocat accesul la acest site web. Nu este sigur să continui."
   },
-  "details": {
-    "message": "Dacă sunteți proprietarul acestui site web, contactați furnizorul de securitate pentru a rezolva problema."
+  "supportContactLabel": {
+    "message": "Ai nevoie de ajutor?"
+  },
+  "supportContactLink": {
+    "message": "Contactează asistența"
   },
   "urlLabel": {
     "message": "URL: "
@@ -30,7 +33,7 @@
     "message": "Raportat de: "
   },
   "reportedByOthers": {
-    "message": "(și ___ alții)"
+    "message": "(și încă ___)"
   },
   "reportedByAlso": {
     "message": "Raportat și de: "
@@ -39,43 +42,43 @@
     "message": "Motiv: "
   },
   "reportWebsite": {
-    "message": "Raportați acest site ca sigur"
+    "message": "Raportează acest site web ca fiind sigur"
   },
   "allowWebsite": {
-    "message": "Ignorați întotdeauna acest site"
+    "message": "Adaugă site-ul web la excepții"
   },
   "backButton": {
-    "message": "Înapoi la siguranță"
+    "message": "Înapoi în siguranță"
   },
   "continueButton": {
-    "message": "Continuați oricum"
-  },
-  "version": {
-    "message": "Versiune: "
+    "message": "Continuă oricum"
   },
   "websiteLink": {
     "message": "Site web"
   },
-  "privacyPolicy": {
-    "message": "Politica de confidențialitate"
+  "openProviderWebsite": {
+    "message": "Fă clic pentru a deschide site-ul web al acestui furnizor"
   },
-  "termsLink": {
-    "message": "Termeni"
+  "commercialDisabledTooltip": {
+    "message": "Acest furnizor de protecție este dezactivat pentru utilizatorii comerciali."
   },
   "knownSafe": {
-    "message": "Cunoscut sigur"
+    "message": "Cunoscut ca sigur"
   },
   "failed": {
     "message": "Eșuat"
   },
   "waiting": {
-    "message": "Așteptare"
+    "message": "În așteptare"
   },
   "allowed": {
     "message": "Permis"
   },
+  "phishing": {
+    "message": "Phishing"
+  },
   "malicious": {
-    "message": "Malițios"
+    "message": "Rău intenționat"
   },
   "suspicious": {
     "message": "Suspect"
@@ -84,16 +87,13 @@
     "message": "Domeniu înregistrat recent"
   },
   "dynamicDns": {
-    "message": "Domeniu cu DNS dinamic"
-  },
-  "phishing": {
-    "message": "Phishing"
+    "message": "Domeniu DNS dinamic"
   },
   "clearAllowedWebsites": {
-    "message": "Ștergeți lista site-urilor permise"
+    "message": "Șterge toate site-urile web excluse"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Toate site-urile permise au fost șterse."
+    "message": "Toate site-urile web excluse au fost șterse."
   },
   "settingsTitle": {
     "message": "Setări"
@@ -101,14 +101,11 @@
   "providersSection": {
     "message": "Furnizori de protecție"
   },
-  "thirdPartySection": {
-    "message": "Integrări terțe"
-  },
   "resetDefaultProviders": {
-    "message": "Restabiliți furnizorii impliciți"
+    "message": "Resetează furnizorii de protecție"
   },
   "resetAll": {
-    "message": "Restabiliți totul"
+    "message": "Resetează tot"
   },
   "fieldLabelApiKey": {
     "message": "Cheie API"
@@ -117,28 +114,28 @@
     "message": "Ignoră pragul de blocare"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Când este activat, orice domeniu semnalat de acest furnizor va fi blocat imediat, ocolind pragul cu doi furnizori. Acest lucru poate crește numărul de alarme false."
+    "message": "Când este activată, orice domeniu semnalat de acest furnizor va fi blocat imediat, ocolind pragul de doi furnizori. Acest lucru poate crește numărul de rezultate fals pozitive."
   },
   "blockNewlyRegistered": {
     "message": "Blochează domeniile înregistrate recent"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "Când este activat, acest furnizor blochează domeniile care au fost înregistrate în ultimele 90 de zile. Acest lucru poate crește numărul de alarme false."
+    "message": "Când este activată, acest furnizor blochează domeniile înregistrate în ultimele 90 de zile. Acest lucru poate crește numărul de rezultate fals pozitive."
   },
   "blockSuspicious": {
     "message": "Blochează domeniile suspecte"
   },
   "blockSuspiciousTooltip": {
-    "message": "Când este activat, acest furnizor blochează domeniile pe care le-a semnalat ca suspecte, chiar dacă nu s-a confirmat că găzduiesc conținut rău intenționat. Acest lucru poate crește numărul de alarme false."
+    "message": "Când este activată, acest furnizor blochează domeniile pe care le-a semnalat ca suspecte, chiar dacă nu s-a confirmat că găzduiesc conținut rău intenționat. Acest lucru poate crește numărul de rezultate fals pozitive."
   },
   "blockDynamicDns": {
-    "message": "Blochează domeniile cu DNS dinamic"
+    "message": "Blochează domeniile DNS dinamice"
   },
   "blockDynamicDnsTooltip": {
-    "message": "Când este activat, acest furnizor blochează domeniile care folosesc servicii de DNS dinamic, care sunt uneori abuzate de actorii amenințărilor. Acest lucru poate crește numărul de alarme false."
+    "message": "Când este activată, acest furnizor blochează domeniile care folosesc servicii DNS dinamice, uneori abuzate de actori de amenințare. Acest lucru poate crește numărul de rezultate fals pozitive."
   },
   "applyButton": {
-    "message": "Aplicați"
+    "message": "Aplică"
   },
   "officialPartnerTitle": {
     "message": "Partener oficial"
@@ -147,10 +144,10 @@
     "message": "Adresă IP protejată"
   },
   "showApiKey": {
-    "message": "Afișați cheia API"
+    "message": "Afișează cheia API"
   },
   "hideApiKey": {
-    "message": "Ascundeți cheia API"
+    "message": "Ascunde cheia API"
   },
   "getApiKey": {
     "message": "Obține cheia API"
@@ -162,19 +159,19 @@
     "message": "Salvarea a eșuat."
   },
   "toastDefaultProvidersRestored": {
-    "message": "Furnizorii impliciți au fost restabiliți."
+    "message": "Furnizorii de protecție au fost restabiliți."
   },
   "toastAllSettingsRestored": {
     "message": "Toate setările au fost restabilite."
   },
   "toastSaveApiKeyFirst": {
-    "message": "Salvați o cheie API validă înainte de a activa această integrare."
+    "message": "Salvează o cheie API validă înainte de a activa această integrare."
   },
   "toastFailedToUpdateState": {
     "message": "Actualizarea stării furnizorului a eșuat."
   },
   "statusHeadingSecure": {
-    "message": "Ești în siguranță"
+    "message": "Ești protejat"
   },
   "statusHeadingNoProviders": {
     "message": "Niciun furnizor activat"
@@ -186,7 +183,10 @@
     "message": "___ din ___ furnizori activați"
   },
   "openSettings": {
-    "message": "Deschideți setările"
+    "message": "Deschide setările"
+  },
+  "themeToggleLabel": {
+    "message": "Comută modul luminos/întunecat"
   },
   "unknownOrigin": {
     "message": "Necunoscut"
@@ -194,13 +194,178 @@
   "urlUnavailable": {
     "message": "Indisponibil"
   },
-  "contextVerifyFailed": {
-    "message": "Această pagină de avertizare nu a putut verifica un context de acțiune sigur. Continuare și permite sunt dezactivate."
-  },
   "providerLogoAlt": {
-    "message": "Logo $1"
+    "message": "Sigla $1"
   },
   "providerNameFallback": {
     "message": "Furnizor"
+  },
+  "navProviders": {
+    "message": "Furnizori"
+  },
+  "navExclusions": {
+    "message": "Excepții"
+  },
+  "trustedSitesLabel": {
+    "message": "Site-uri web excluse"
+  },
+  "bypassesLabel": {
+    "message": "Avertismente ignorate"
+  },
+  "addSiteButton": {
+    "message": "Adaugă"
+  },
+  "addSiteAriaLabel": {
+    "message": "Site web de adăugat la site-urile web excluse"
+  },
+  "removeExclusionLabel": {
+    "message": "Elimină"
+  },
+  "removeAllForSite": {
+    "message": "Elimină tot"
+  },
+  "temporaryBadge": {
+    "message": "Temporar"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "Această excepție expiră de la sine."
+  },
+  "noTrustedSites": {
+    "message": "Încă niciun site web exclus."
+  },
+  "noBypasses": {
+    "message": "Încă nu este nimic aici. Avertismentele pe care le ignori apar în această listă."
+  },
+  "exclusionsLockedNote": {
+    "message": "Gestionarea site-urilor web excluse a fost dezactivată de administratorul tău."
+  },
+  "exclusionsLoadError": {
+    "message": "Site-urile web excluse nu au putut fi încărcate. Încearcă să redeschizi această pagină."
+  },
+  "toastExclusionAdded": {
+    "message": "$host$ a fost adăugat la site-urile web excluse.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ este deja exclus.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "Introdu o adresă de site web validă."
+  },
+  "toastExclusionRemoved": {
+    "message": "Excepție eliminată."
+  },
+  "toastSettingsImported": {
+    "message": "Setări importate."
+  },
+  "toastSettingsExported": {
+    "message": "Setări exportate."
+  },
+  "toastImportInvalid": {
+    "message": "Acest fișier nu este un export de setări Osprey valid."
+  },
+  "navAbout": {
+    "message": "Despre"
+  },
+  "aboutLabel": {
+    "message": "Despre"
+  },
+  "aboutVersion": {
+    "message": "Versiunea $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey este software liber și open-source, licențiat sub GNU General Public License v3."
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. Toate drepturile rezervate."
+  },
+  "aboutChangelog": {
+    "message": "Jurnal de modificări"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "Site web"
+  },
+  "aboutPrivacy": {
+    "message": "Politica de confidențialitate"
+  },
+  "aboutTerms": {
+    "message": "Termeni și condiții"
+  },
+  "importSettings": {
+    "message": "Importă setările"
+  },
+  "exportSettings": {
+    "message": "Exportă setările"
+  },
+  "masterDisableAll": {
+    "message": "Dezactivează toți furnizorii de protecție"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "Toți furnizorii de protecție dezactivați."
+  },
+  "toastAllProvidersEnabled": {
+    "message": "Toți furnizorii de protecție activați."
+  },
+  "welcomeTitle": {
+    "message": "Bun venit la Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Protecția Osprey este activată. Nu trebuie să faceți nimic altceva."
+  },
+  "welcomeWhyHeading": {
+    "message": "De ce am nevoie de asta?"
+  },
+  "welcomeWhyBody": {
+    "message": "Unele site-uri sunt false. Se prefac că sunt banca dvs., o firmă de curierat sau o platformă online precum Instagram pentru a vă fura parolele, datele bancare sau informațiile personale. Aceste site-uri false pot părea extrem de reale. Osprey blochează până la 99% dintre ele înainte să se deschidă, pentru ca navigarea dvs. să fie sigură."
+  },
+  "welcomeHowHeading": {
+    "message": "Cum funcționează?"
+  },
+  "welcomeHowStep1": {
+    "message": "Folosiți internetul exact ca întotdeauna."
+  },
+  "welcomeHowStep2": {
+    "message": "Dacă încercați să deschideți un site periculos, Osprey îl blochează și afișează în schimb o pagină de avertizare."
+  },
+  "welcomeHowStep3": {
+    "message": "Apăsați butonul 'Înapoi în siguranță' pentru a închide site-ul periculos."
+  },
+  "welcomeSafeHeading": {
+    "message": "Site-urile sigure nu sunt afectate"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey intervine doar atunci când un site este cunoscut ca periculos. Restul funcționează normal."
+  },
+  "welcomeIconHeading": {
+    "message": "Unde este Osprey?"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey lucrează discret în fundal. Pictograma este în colțul de sus al browserului (faceți clic pe pictograma piesei de puzzle dacă nu o vedeți). Puteți face clic pe ea pentru a vedea că sunteți protejat."
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "Exemplu de pagină de avertizare"
+  },
+  "welcomeDoneButton": {
+    "message": "Am înțeles"
+  },
+  "welcomeLearnMore": {
+    "message": "Aflați mai multe pe site-ul nostru"
   }
 }

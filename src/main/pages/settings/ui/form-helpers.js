@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -142,8 +142,26 @@ globalThis.OspreyFormHelpers = (() => {
         return sanitizeMultiline(value, maxAPIKeyLength);
     }
 
+    let fieldIdCounter = 0;
+
+    function ensureControlId(control) {
+        if (!control.id) {
+            fieldIdCounter += 1;
+            control.id = `osprey-field-${fieldIdCounter}`;
+        }
+        return control.id;
+    }
+
     function createFieldGroup(labelText, inputElement, tagNode = null, helpNode = null) {
         const label = createTextElement('label', 'field-label', labelText);
+
+        const control = inputElement && inputElement.matches && inputElement.matches('input, textarea, select') ?
+            inputElement :
+            (inputElement && inputElement.querySelector ? inputElement.querySelector('input, textarea, select') : null);
+
+        if (control) {
+            label.htmlFor = ensureControlId(control);
+        }
 
         if (tagNode) {
             label.append(' ', tagNode);

@@ -2,7 +2,7 @@
   "short_name": "__MSG_extensionShortName__",
   "name": "__MSG_extensionName__",
   "manifest_version": 3,
-  "version": "2.0.4.2",
+  "version": "2.0.6",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "background": {
@@ -17,7 +17,7 @@
     "default_popup": "pages/popup/popup-page.html"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "extension_pages": "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   },
   "icons": {
     "16": "assets/osprey/icon16.png",
@@ -27,11 +27,12 @@
   "permissions": [
     "tabs",
     "storage",
-    "webNavigation"
+    "webNavigation",
+    "alarms",
+    "contentSettings"
   ],
   "host_permissions": [
-    "https://api.osprey.ac/*",
-    "https://api.metadefender.com/*"
+    "https://api.osprey.ac/*"
   ],
   "incognito": "split",
   "storage": {

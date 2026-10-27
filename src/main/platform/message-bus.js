@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,8 +27,13 @@ globalThis.OspreyMessageBus = Object.freeze({
         BLOCKED_COUNTER_PONG: 'blockedCounterPong',
         CONTINUE_TO_SAFETY: 'continueToSafety',
         CONTINUE_TO_WEBSITE: 'continueToWebsite',
+        RECHECK_BLOCKED_URL: 'recheckBlockedUrl',
         REPORT_WEBSITE: 'reportWebsite',
         ALLOW_WEBSITE: 'allowWebsite',
         CLEAR_ALLOWED_WEBSITES: 'clearAllowedWebsites',
+        GET_EXCLUSIONS: 'getExclusions',
+        ADD_GLOBAL_EXCLUSION: 'addGlobalExclusion',
+        REMOVE_GLOBAL_EXCLUSION: 'removeGlobalExclusion',
+        REMOVE_PROVIDER_EXCLUSION: 'removeProviderExclusion',
     }),
 });

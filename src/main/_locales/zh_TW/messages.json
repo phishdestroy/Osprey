@@ -6,61 +6,61 @@
     "message": "Osprey"
   },
   "extensionDescription": {
-    "message": "瀏覽時自動封鎖網路釣魚、惡意軟體、詐騙和危險網站。免費防護，讓上網更安全。"
+    "message": "在您瀏覽時自動封鎖釣魚、惡意軟體、詐騙和危險網站。免費保護，讓瀏覽更安全。"
   },
   "logoAlt": {
     "message": "Osprey 標誌"
   },
-  "warningPageTitle": {
-    "message": "不安全網站已被封鎖"
+  "warningProse": {
+    "message": "已封鎖有害網站"
   },
   "warningTitle": {
-    "message": "警告：此網站不安全"
+    "message": "已封鎖有害網站"
   },
   "recommendation": {
-    "message": "Osprey 已封鎖對此網站的存取。繼續操作並不安全。"
+    "message": "Osprey 已封鎖對此網站的存取。繼續存取並不安全。"
   },
-  "details": {
-    "message": "如果您是該網站的擁有者，請聯絡安全提供商以解決此問題。"
+  "supportContactLabel": {
+    "message": "需要協助？"
+  },
+  "supportContactLink": {
+    "message": "聯絡支援"
   },
   "urlLabel": {
     "message": "網址："
   },
   "reportedByLabel": {
-    "message": "舉報方："
+    "message": "回報者："
   },
   "reportedByOthers": {
-    "message": "（及其他 ___ 方）"
+    "message": "（及其他 ___ 人）"
   },
   "reportedByAlso": {
-    "message": "同時舉報方："
+    "message": "另有回報者："
   },
   "reasonLabel": {
     "message": "原因："
   },
   "reportWebsite": {
-    "message": "將此網站舉報為安全"
+    "message": "回報此網站為安全"
   },
   "allowWebsite": {
-    "message": "一律忽略此網站"
+    "message": "將網站加入排除清單"
   },
   "backButton": {
     "message": "返回安全頁面"
   },
   "continueButton": {
-    "message": "仍然繼續"
-  },
-  "version": {
-    "message": "版本："
+    "message": "仍要繼續"
   },
   "websiteLink": {
     "message": "網站"
   },
-  "privacyPolicy": {
-    "message": "隱私權政策"
+  "openProviderWebsite": {
+    "message": "點按以開啟此提供者的網站"
   },
-  "termsLink": {
-    "message": "條款"
+  "commercialDisabledTooltip": {
+    "message": "此保護提供者已對商業使用者停用。"
   },
   "knownSafe": {
     "message": "已知安全"
@@ -74,6 +74,9 @@
   "allowed": {
     "message": "已允許"
   },
+  "phishing": {
+    "message": "釣魚"
+  },
   "malicious": {
     "message": "惡意"
   },
@@ -86,26 +89,20 @@
   "dynamicDns": {
     "message": "動態 DNS 網域"
   },
-  "phishing": {
-    "message": "網路釣魚"
-  },
   "clearAllowedWebsites": {
-    "message": "清除允許網站清單"
+    "message": "清除所有已排除的網站"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "所有允許的網站已被清除。"
+    "message": "已清除所有已排除的網站。"
   },
   "settingsTitle": {
     "message": "設定"
   },
   "providersSection": {
-    "message": "保護提供商"
-  },
-  "thirdPartySection": {
-    "message": "第三方整合"
+    "message": "保護提供者"
   },
   "resetDefaultProviders": {
-    "message": "重設預設提供商"
+    "message": "重設保護提供者"
   },
   "resetAll": {
     "message": "全部重設"
@@ -114,22 +111,22 @@
     "message": "API 金鑰"
   },
   "bypassBlockingThreshold": {
-    "message": "忽略封鎖閾值"
+    "message": "忽略封鎖門檻"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "啟用後，凡是被此提供者標記的網域都會立即被封鎖，從而略過雙提供者閾值。這可能會增加誤判。"
+    "message": "啟用後，此提供者標記的任何網域都會立即被封鎖，並略過兩家提供者的門檻。這可能會增加誤判。"
   },
   "blockNewlyRegistered": {
     "message": "封鎖近期註冊的網域"
   },
   "blockNewlyRegisteredTooltip": {
-    "message": "啟用後，此提供者會封鎖在過去 90 天內註冊的網域。這可能會增加誤判。"
+    "message": "啟用後，此提供者會封鎖過去 90 天內註冊的網域。這可能會增加誤判。"
   },
   "blockSuspicious": {
     "message": "封鎖可疑網域"
   },
   "blockSuspiciousTooltip": {
-    "message": "啟用後，即使尚未確認網域代管惡意內容，此提供者也會封鎖其標記為可疑的網域。這可能會增加誤判。"
+    "message": "啟用後，此提供者會封鎖其標記為可疑的網域，即使尚未確認其代管惡意內容。這可能會增加誤判。"
   },
   "blockDynamicDns": {
     "message": "封鎖動態 DNS 網域"
@@ -144,7 +141,7 @@
     "message": "官方合作夥伴"
   },
   "indicatorIpProtected": {
-    "message": "IP 位址已受保護"
+    "message": "IP 位址受保護"
   },
   "showApiKey": {
     "message": "顯示 API 金鑰"
@@ -162,45 +159,213 @@
     "message": "儲存失敗。"
   },
   "toastDefaultProvidersRestored": {
-    "message": "預設提供商已還原。"
+    "message": "已還原保護提供者。"
   },
   "toastAllSettingsRestored": {
-    "message": "所有設定已還原。"
+    "message": "已還原所有設定。"
   },
   "toastSaveApiKeyFirst": {
-    "message": "在啟用此整合之前，請先儲存有效的 API 金鑰。"
+    "message": "啟用此整合前，請先儲存有效的 API 金鑰。"
   },
   "toastFailedToUpdateState": {
-    "message": "更新提供商狀態失敗。"
+    "message": "更新提供者狀態失敗。"
   },
   "statusHeadingSecure": {
     "message": "您已受到保護"
   },
   "statusHeadingNoProviders": {
-    "message": "未啟用任何提供商"
+    "message": "未啟用任何提供者"
   },
   "statusIconAltProtected": {
-    "message": "已保護"
+    "message": "受保護"
   },
   "providersEnabledCount": {
-    "message": "___ / ___ 提供商已啟用"
+    "message": "已啟用 ___ 家提供者（共 ___ 家）"
   },
   "openSettings": {
     "message": "開啟設定"
+  },
+  "themeToggleLabel": {
+    "message": "切換淺色/深色模式"
   },
   "unknownOrigin": {
     "message": "未知"
   },
   "urlUnavailable": {
-    "message": "不可用"
-  },
-  "contextVerifyFailed": {
-    "message": "此警告頁面無法驗證安全操作內容。繼續和允許操作已被停用。"
+    "message": "無法使用"
   },
   "providerLogoAlt": {
     "message": "$1 標誌"
   },
   "providerNameFallback": {
-    "message": "提供商"
+    "message": "提供者"
+  },
+  "navProviders": {
+    "message": "提供者"
+  },
+  "navExclusions": {
+    "message": "排除清單"
+  },
+  "trustedSitesLabel": {
+    "message": "已排除的網站"
+  },
+  "bypassesLabel": {
+    "message": "已忽略的警告"
+  },
+  "addSiteButton": {
+    "message": "新增"
+  },
+  "addSiteAriaLabel": {
+    "message": "要新增至已排除網站的網站"
+  },
+  "removeExclusionLabel": {
+    "message": "移除"
+  },
+  "removeAllForSite": {
+    "message": "全部移除"
+  },
+  "temporaryBadge": {
+    "message": "暫時"
+  },
+  "temporaryBadgeTooltip": {
+    "message": "此排除項目會自動到期。"
+  },
+  "noTrustedSites": {
+    "message": "尚無已排除的網站。"
+  },
+  "noBypasses": {
+    "message": "這裡還沒有任何內容。你忽略的警告會顯示在此清單中。"
+  },
+  "exclusionsLockedNote": {
+    "message": "已排除網站的管理已被你的管理員關閉。"
+  },
+  "exclusionsLoadError": {
+    "message": "無法載入你已排除的網站。請嘗試重新開啟此頁面。"
+  },
+  "toastExclusionAdded": {
+    "message": "已將 $host$ 新增至已排除的網站。",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionExists": {
+    "message": "$host$ 已被排除。",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastExclusionInvalid": {
+    "message": "請輸入有效的網站位址。"
+  },
+  "toastExclusionRemoved": {
+    "message": "已移除排除項目。"
+  },
+  "toastSettingsImported": {
+    "message": "設定已匯入。"
+  },
+  "toastSettingsExported": {
+    "message": "設定已匯出。"
+  },
+  "toastImportInvalid": {
+    "message": "該檔案不是有效的 Osprey 設定匯出檔。"
+  },
+  "navAbout": {
+    "message": "關於"
+  },
+  "aboutLabel": {
+    "message": "關於"
+  },
+  "aboutVersion": {
+    "message": "版本 $ver$",
+    "placeholders": {
+      "ver": {
+        "content": "$1"
+      }
+    }
+  },
+  "aboutLicenseNotice": {
+    "message": "Osprey 是自由開放原始碼軟體，依據 GNU General Public License v3 授權。"
+  },
+  "aboutCopyrightNotice": {
+    "message": "© 2026 Osprey Project LLC. 保留所有權利。"
+  },
+  "aboutChangelog": {
+    "message": "變更記錄"
+  },
+  "aboutGithub": {
+    "message": "GitHub"
+  },
+  "aboutWebsite": {
+    "message": "網站"
+  },
+  "aboutPrivacy": {
+    "message": "隱私權政策"
+  },
+  "aboutTerms": {
+    "message": "服務條款"
+  },
+  "importSettings": {
+    "message": "匯入設定"
+  },
+  "exportSettings": {
+    "message": "匯出設定"
+  },
+  "masterDisableAll": {
+    "message": "停用所有保護提供者"
+  },
+  "toastAllProvidersDisabled": {
+    "message": "已停用所有保護提供者。"
+  },
+  "toastAllProvidersEnabled": {
+    "message": "已啟用所有保護提供者。"
+  },
+  "welcomeTitle": {
+    "message": "歡迎使用 Osprey"
+  },
+  "welcomeIntro": {
+    "message": "Osprey 的保護已啟用。您不需要再做任何事。"
+  },
+  "welcomeWhyHeading": {
+    "message": "為什麼需要它？"
+  },
+  "welcomeWhyBody": {
+    "message": "有些網站是假的。它們冒充您的銀行、快遞公司或 Instagram 等網路平台，藉此竊取您的密碼、銀行資料或個人資料。這些假網站可能看起來非常真實。Osprey 會在它們開啟前攔截其中高達 99% 的網站，保護您的瀏覽安全。"
+  },
+  "welcomeHowHeading": {
+    "message": "它是如何運作的？"
+  },
+  "welcomeHowStep1": {
+    "message": "像平常一樣使用網際網路。"
+  },
+  "welcomeHowStep2": {
+    "message": "如果您嘗試開啟危險的網站，Osprey 會攔截它，並改為顯示警告頁面。"
+  },
+  "welcomeHowStep3": {
+    "message": "按下「返回安全頁面」按鈕即可關閉危險網站。"
+  },
+  "welcomeSafeHeading": {
+    "message": "安全的網站不受影響"
+  },
+  "welcomeSafeBody": {
+    "message": "Osprey 只會在網站已知危險時介入。其他一切照常運作。"
+  },
+  "welcomeIconHeading": {
+    "message": "Osprey 在哪裡？"
+  },
+  "welcomeIconBody": {
+    "message": "Osprey 在背景安靜運作。圖示位於瀏覽器的上方角落（如果沒看到，請點一下拼圖圖示）。您可以點一下它來確認自己受到保護。"
+  },
+  "welcomeWarningPreviewAlt": {
+    "message": "警告頁面範例"
+  },
+  "welcomeDoneButton": {
+    "message": "知道了"
+  },
+  "welcomeLearnMore": {
+    "message": "在我們的網站上進一步了解"
   }
 }

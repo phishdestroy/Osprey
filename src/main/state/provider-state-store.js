@@ -1,6 +1,6 @@
 /*
- * Osprey - a browser extension that protects you from malicious websites.
- * Copyright (C) 2026 Osprey Project (https://github.com/OspreyProject)
+ * Copyright (C) 2024-2026 Osprey Project LLC and contributors (https://osprey.ac)
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,6 +26,9 @@ globalThis.OspreyProviderStateStore = (() => {
 
     let cachedState = null;
     let loadingPromise = null;
+
+    // Bumped on invalidation so a read already in flight does not re-cache pre-change state.
+    let stateGeneration = 0;
     let writeLock = Promise.resolve();
 
     const unsafeProviderKeys = new Set(['__proto__', 'prototype', 'constructor']);
@@ -77,14 +80,20 @@ globalThis.OspreyProviderStateStore = (() => {
         const base = {
             version: 2,
             app: {
-                hideContinueButtons: typeof app.hideContinueButtons === 'boolean' ? app.hideContinueButtons : false,
-                hideReportButton: typeof app.hideReportButton === 'boolean' ? app.hideReportButton : false,
-                lockSettings: typeof app.lockSettings === 'boolean' ? app.lockSettings : typeof app.lockProtectionOptions === 'boolean' ? app.lockProtectionOptions : false,
-                hidePopupPanel: typeof app.hidePopupPanel === 'boolean' ? app.hidePopupPanel : typeof app.hideProtectionOptions === 'boolean' ? app.hideProtectionOptions : false,
-                disableClearAllowedWebsites: typeof app.disableClearAllowedWebsites === 'boolean' ? app.disableClearAllowedWebsites : false,
-                disableResetButtons: typeof app.disableResetButtons === 'boolean' ? app.disableResetButtons : false,
-                disableThirdPartyIntegrations: typeof app.disableThirdPartyIntegrations === 'boolean' ? app.disableThirdPartyIntegrations : false,
+                hideWarningProceedButton: typeof app.hideWarningProceedButton === 'boolean' ? app.hideWarningProceedButton : typeof app.hideContinueButtons === 'boolean' ? app.hideContinueButtons : false,
+                hideWarningReportButton: typeof app.hideWarningReportButton === 'boolean' ? app.hideWarningReportButton : typeof app.hideReportButton === 'boolean' ? app.hideReportButton : false,
+                lockProviderSettings: typeof app.lockProviderSettings === 'boolean' ? app.lockProviderSettings : typeof app.lockSettings === 'boolean' ? app.lockSettings : typeof app.lockProtectionOptions === 'boolean' ? app.lockProtectionOptions : false,
+                hideProviderControls: typeof app.hideProviderControls === 'boolean' ? app.hideProviderControls : typeof app.hidePopupPanel === 'boolean' ? app.hidePopupPanel : typeof app.hideProtectionOptions === 'boolean' ? app.hideProtectionOptions : false,
+                lockUserAllowlist: typeof app.lockUserAllowlist === 'boolean' ? app.lockUserAllowlist : typeof app.disableClearAllowedWebsites === 'boolean' ? app.disableClearAllowedWebsites : false,
+                disableSettingsReset: typeof app.disableSettingsReset === 'boolean' ? app.disableSettingsReset : typeof app.disableResetButtons === 'boolean' ? app.disableResetButtons : false,
+                disableAllProviders: typeof app.disableAllProviders === 'boolean' ? app.disableAllProviders : false,
                 cacheExpirationSeconds: 604800,
+                proxyBaseUrl: typeof app.proxyBaseUrl === 'string' ? app.proxyBaseUrl : '',
+                deviceTag: typeof app.deviceTag === 'string' ? app.deviceTag : '',
+                siteId: typeof app.siteId === 'string' ? app.siteId : '',
+                disableUserAllowlist: typeof app.disableUserAllowlist === 'boolean' ? app.disableUserAllowlist : false,
+                managedAllowlist: Array.isArray(app.managedAllowlist) ? app.managedAllowlist.filter(entry => typeof entry === 'string') : [],
+                managedBlocklist: Array.isArray(app.managedBlocklist) ? app.managedBlocklist.filter(entry => typeof entry === 'string') : [],
             },
             providers: Object.create(null),
         };
@@ -111,6 +120,11 @@ globalThis.OspreyProviderStateStore = (() => {
                     Boolean(element.bypassBlockingThreshold),
 
                 blockCategories: normalizeBlockCategories(element, src),
+
+                // Same 1000..60000 window the managed policy enforces; anything else falls back to the default (0).
+                requestTimeoutMs: src && Number(src.requestTimeoutMs) >= 1000 && Number(src.requestTimeoutMs) <= 60000 ?
+                    Number(src.requestTimeoutMs) :
+                    0,
             };
 
             Object.freeze(base.providers[id]);
@@ -121,18 +135,20 @@ globalThis.OspreyProviderStateStore = (() => {
         return Object.freeze(base);
     };
 
+    const getDefaultState = () => normalizeState({});
+
     const migrateLegacyState = legacySettings => {
         const source = legacySettings && typeof legacySettings === 'object' ? legacySettings : {};
 
         const draft = {
             app: {
-                hideContinueButtons: source.hideContinueButtons,
-                hideReportButton: source.hideReportButton,
-                lockSettings: source.lockSettings ?? source.lockProtectionOptions,
-                hidePopupPanel: source.hidePopupPanel ?? source.hideProtectionOptions,
-                disableClearAllowedWebsites: source.disableClearAllowedWebsites,
-                disableResetButtons: source.disableResetButtons,
-                disableThirdPartyIntegrations: source.disableThirdPartyIntegrations,
+                hideWarningProceedButton: source.hideWarningProceedButton ?? source.hideContinueButtons,
+                hideWarningReportButton: source.hideWarningReportButton ?? source.hideReportButton,
+                lockProviderSettings: source.lockProviderSettings ?? source.lockSettings ?? source.lockProtectionOptions,
+                hideProviderControls: source.hideProviderControls ?? source.hidePopupPanel ?? source.hideProtectionOptions,
+                lockUserAllowlist: source.lockUserAllowlist ?? source.disableClearAllowedWebsites,
+                disableSettingsReset: source.disableSettingsReset ?? source.disableResetButtons,
+                disableAllProviders: source.disableAllProviders,
                 cacheExpirationSeconds: source.cacheExpirationSeconds,
             },
             providers: {},
@@ -153,14 +169,17 @@ globalThis.OspreyProviderStateStore = (() => {
     };
 
     const readStoredState = async () => {
+        await globalThis.OspreyPolicyService?.ensureCustomProviders?.();
+
         try {
             const stored = await browserAPI.storageGet('local', stateKey);
 
             if (stored?.[stateKey]) {
                 return normalizeState(stored[stateKey]);
             }
-        } catch {
-            // ignored
+        } catch (error) {
+            console.error('OspreyProviderStateStore failed to load stored state', error);
+            throw error;
         }
 
         try {
@@ -173,28 +192,44 @@ globalThis.OspreyProviderStateStore = (() => {
             return migrated;
         } catch (error) {
             console.error('OspreyProviderStateStore failed to load legacy state', error);
-            return normalizeState({});
+            throw error;
         }
     };
 
-    const getState = ({fresh = false} = {}) => {
+    /**
+     * Returns the stored state. A failed read never caches anything. By default it then falls
+     * back to catalog defaults so URL checking keeps running on a transient storage error; writes
+     * pass strict, which rethrows instead, so a failed read can never be persisted over the
+     * user's real settings.
+     */
+    const withDefaultsOnError = promise => promise.catch(error => {
+        console.warn('OspreyProviderStateStore is using default settings until stored state can be read', error);
+        return normalizeState({});
+    });
+
+    const getState = ({fresh = false, strict = false} = {}) => {
         if (!fresh) {
             if (cachedState) {
                 return Promise.resolve(cachedState);
             }
 
             if (loadingPromise) {
-                return loadingPromise;
+                // The in-flight read may belong to a strict caller, so apply this caller's fallback.
+                return strict ? loadingPromise : withDefaultsOnError(loadingPromise);
             }
         }
 
+        const startGeneration = stateGeneration;
+
         const promise = readStoredState().then(state => {
-            cachedState = state;
+            if (startGeneration === stateGeneration) {
+                cachedState = state;
+            }
 
             if (loadingPromise === promise) {
                 loadingPromise = null;
             }
-            return cachedState;
+            return state;
         }).catch(error => {
             if (loadingPromise === promise) {
                 loadingPromise = null;
@@ -203,7 +238,8 @@ globalThis.OspreyProviderStateStore = (() => {
         });
 
         loadingPromise = promise;
-        return promise;
+
+        return strict ? promise : withDefaultsOnError(promise);
     };
 
     const enqueueWrite = taskFn => {
@@ -216,15 +252,15 @@ globalThis.OspreyProviderStateStore = (() => {
     };
 
     const updateState = updater => enqueueWrite(async () => {
-        const current = await getState();
+        const current = await getState({strict: true});
         const draft = cloneState(current);
         const result = typeof updater === 'function' ? await updater(draft) : undefined;
         const modifiedDraft = result || draft;
 
         const normalized = normalizeState(modifiedDraft);
-        cachedState = normalized;
 
         await browserAPI.storageSet('local', {[stateKey]: normalized});
+        cachedState = normalized;
         return normalized;
     });
 
@@ -234,7 +270,7 @@ globalThis.OspreyProviderStateStore = (() => {
     const setProviderEnabled = (providerId, enabled) => updateState(async state => {
         const locks = await getPolicyLocks();
 
-        if (isUnsafeProviderId(providerId) || state.app.lockSettings || locks.lockSettings) {
+        if (isUnsafeProviderId(providerId) || state.app.lockProviderSettings || locks.lockProviderSettings) {
             return;
         }
 
@@ -246,15 +282,30 @@ globalThis.OspreyProviderStateStore = (() => {
         provider.enabled = Boolean(enabled);
     });
 
+    const setDisableAllProviders = disabled => updateState(async state => {
+        const locks = await getPolicyLocks();
+
+        if (state.app.lockProviderSettings || locks.lockProviderSettings) {
+            return;
+        }
+
+        state.app = {...state.app, disableAllProviders: Boolean(disabled)};
+    });
+
     const setProviderApiKey = (providerId, apiKey) => updateState(async state => {
         const locks = await getPolicyLocks();
 
-        if (isUnsafeProviderId(providerId) || state.app.lockSettings || locks.lockSettings) {
+        if (isUnsafeProviderId(providerId) || state.app.lockProviderSettings || locks.lockProviderSettings) {
             return;
         }
 
         const normalizedApiKey = String(apiKey ?? '');
-        const sharedMembers = providerCatalog.getSharedGroupMembersById(providerId);
+        const definition = providerCatalog.getDefinition(providerId);
+        const sharedMembers = definition?.sharedRequestGroup
+            ? providerCatalog.getAllDefinitions()
+                .filter(member => member.sharedRequestGroup === definition.sharedRequestGroup)
+                .map(member => member.id)
+            : null;
 
         if (sharedMembers && sharedMembers.length > 0) {
             for (const element of sharedMembers) {
@@ -280,7 +331,7 @@ globalThis.OspreyProviderStateStore = (() => {
     const setBypassBlockingThreshold = (providerId, bypass) => updateState(async state => {
         const locks = await getPolicyLocks();
 
-        if (isUnsafeProviderId(providerId) || state.app.lockSettings || locks.lockSettings) {
+        if (isUnsafeProviderId(providerId) || state.app.lockProviderSettings || locks.lockProviderSettings) {
             return;
         }
 
@@ -295,7 +346,7 @@ globalThis.OspreyProviderStateStore = (() => {
     const setBlockCategory = (providerId, categoryKey, enabled) => updateState(async state => {
         const locks = await getPolicyLocks();
 
-        if (isUnsafeProviderId(providerId) || state.app.lockSettings || locks.lockSettings) {
+        if (isUnsafeProviderId(providerId) || state.app.lockProviderSettings || locks.lockProviderSettings) {
             return;
         }
 
@@ -330,8 +381,9 @@ globalThis.OspreyProviderStateStore = (() => {
     const resetDefaultProviders = () => updateState(async state => {
         const locks = await getPolicyLocks();
 
-        if (state.app.disableResetButtons || locks.disableResetButtons) {
-            return;
+        if (state.app.disableSettingsReset || locks.disableSettingsReset ||
+            state.app.lockProviderSettings || locks.lockProviderSettings) {
+            throw new Error('Provider reset is locked by settings policy');
         }
 
         const defs = providerCatalog.getAllDefinitions();
@@ -353,10 +405,76 @@ globalThis.OspreyProviderStateStore = (() => {
     const resetAll = () => updateState(async state => {
         const locks = await getPolicyLocks();
 
-        if (state.app.disableResetButtons || locks.disableResetButtons) {
-            return;
+        if (state.app.disableSettingsReset || locks.disableSettingsReset ||
+            state.app.lockProviderSettings || locks.lockProviderSettings) {
+            throw new Error('Settings reset is locked by settings policy');
         }
         return {};
+    });
+
+    const importState = rawState => updateState(async state => {
+        const locks = await getPolicyLocks();
+
+        if (state.app.lockProviderSettings || locks.lockProviderSettings ||
+            state.app.disableSettingsReset || locks.disableSettingsReset) {
+            throw new Error('Settings import is locked by settings policy');
+        }
+        if (!rawState || typeof rawState !== 'object' || !rawState.app ||
+            typeof rawState.app !== 'object' || !rawState.providers ||
+            typeof rawState.providers !== 'object') {
+            throw new TypeError('Invalid settings import');
+        }
+
+        const importedApp = {...rawState.app};
+        delete importedApp.lockProviderSettings;
+        delete importedApp.disableSettingsReset;
+        delete importedApp.lockUserAllowlist;
+        const providers = Object.create(null);
+
+        for (const [id, imported] of Object.entries(rawState.providers)) {
+            if (isUnsafeProviderId(id) || !imported || typeof imported !== 'object') {
+                continue;
+            }
+            providers[id] = {
+                ...imported,
+                apiKey: typeof imported.apiKey === 'string' ? imported.apiKey : state.providers[id]?.apiKey ?? '',
+            };
+        }
+
+        return {
+            ...rawState,
+            app: {
+                ...importedApp,
+                lockProviderSettings: state.app.lockProviderSettings,
+                disableSettingsReset: state.app.disableSettingsReset,
+                lockUserAllowlist: state.app.lockUserAllowlist,
+            },
+            providers,
+        };
+    });
+
+    const emergencySettings = Object.freeze({
+        enabled: value => typeof value === 'boolean',
+        bypassBlockingThreshold: value => typeof value === 'boolean',
+    });
+
+    /**
+     * Applies one emergency settings migration shipped with the extension. It deliberately
+     * ignores user and policy locks, since it exists to correct a harmful shipped default on every
+     * endpoint, and only accepts the settings listed in emergencySettings.
+     */
+    const applyEmergencySetting = (providerId, setting, value) => updateState(state => {
+        const validate = emergencySettings[setting];
+
+        if (isUnsafeProviderId(providerId) || !validate?.(value)) {
+            throw new TypeError(`Unsupported emergency setting ${setting} for ${providerId}`);
+        }
+
+        const provider = state.providers[providerId];
+
+        if (provider) {
+            provider[setting] = value;
+        }
     });
 
     const countEnabledProviders = state => {
@@ -378,13 +496,16 @@ globalThis.OspreyProviderStateStore = (() => {
     const countTotalProviders = () => providerCatalog.getAllDefinitions().length;
 
     const invalidateCache = () => {
+        stateGeneration++;
         cachedState = null;
         loadingPromise = null;
     };
 
+    const remoteConfigStorageKey = 'osprey_remote_config';
+
     if (browserAPI.api?.storage?.onChanged?.addListener) {
         browserAPI.api.storage.onChanged.addListener((changes, area) => {
-            if (area === 'local' && changes?.[stateKey]) {
+            if (area === 'local' && (changes?.[stateKey] || changes?.[remoteConfigStorageKey])) {
                 invalidateCache();
             }
         });
@@ -393,12 +514,16 @@ globalThis.OspreyProviderStateStore = (() => {
     return Object.freeze({
         stateKey,
         getState,
+        getDefaultState,
         setProviderEnabled,
+        setDisableAllProviders,
         setProviderApiKey,
         setBypassBlockingThreshold,
         setBlockCategory,
         resetDefaultProviders,
         resetAll,
+        importState,
+        applyEmergencySetting,
         countEnabledProviders,
         countTotalProviders,
     });
