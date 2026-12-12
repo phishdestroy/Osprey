@@ -180,7 +180,15 @@
     "message": "Protected"
   },
   "providersEnabledCount": {
-    "message": "___ of ___ providers enabled"
+    "message": "$enabled$ of $total$ providers enabled",
+    "placeholders": {
+      "enabled": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "openSettings": {
     "message": "Open Settings"
@@ -238,6 +246,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Managing excluded websites is turned off by your administrator."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Your administrator has turned off excluded websites, so the websites below are still checked."
   },
   "exclusionsLoadError": {
     "message": "Couldn't load your excluded websites. Try reopening this page."
@@ -370,6 +381,9 @@
   },
   "policyWarningTitle": {
     "message": "This site is blocked by your organization's policy"
+  },
+  "managedBlocklistName": {
+    "message": "Your organization"
   },
   "lookalike": {
     "message": "Lookalike Domain"

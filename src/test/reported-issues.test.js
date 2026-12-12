@@ -149,7 +149,7 @@ test('API keys persist for direct providers and all shared-request group members
     assert.equal(state.providers['group-b'].apiKey, 'group-key');
 });
 
-const blockingFixture = ({managedAllowed = false, hideProceed = false} = {}) => {
+const blockingFixture = ({managedAllowed = false, hideProceed = false, storageSet = null, badges = null} = {}) => {
     const navigated = [];
     const logged = [];
     const scans = [];
@@ -248,6 +248,27 @@ const blockingFixture = ({managedAllowed = false, hideProceed = false} = {}) => 
     });
     load(context, 'platform/url-service.js');
     load(context, 'platform/domain-intel.js');
+
+    // With a storageSet, the real aggregation service replaces the stub, persisting through it.
+    if (storageSet) {
+        context.OspreyBrowserAPI.storageGet = async () => ({});
+        context.OspreyBrowserAPI.storageSet = storageSet;
+        context.OspreyEventLogService.recordDetection = () => undefined;
+        context.OspreyProtectionResult.severityRank = () => 0;
+        load(context, 'background/result-aggregation-service.js');
+    }
+
+    // With a badges map, the real badge service replaces the stub and records each tab's text in it.
+    if (badges) {
+        const ignored = async () => undefined;
+        context.OspreyBrowserAPI.actionSetBadgeText = async ({tabId, text}) => {
+            badges.set(tabId, text);
+        };
+        context.OspreyBrowserAPI.actionSetBadgeBackgroundColor = ignored;
+        context.OspreyBrowserAPI.actionSetBadgeTextColor = ignored;
+        load(context, 'background/badge-service.js');
+    }
+
     load(context, 'background/blocking-service.js');
     return {
         context, contextByTab, navigated, logged, scans, notificationUrls, resetHosts,
@@ -447,6 +468,117 @@ test('short protected-domain typos remain signals, while longer lookalikes block
     assert.equal(navigated.length, 2);
 });
 
+test('a protected domain is never blocked as a lookalike of another protected domain', async () => {
+    const withProtectedDomains = (fixture, protectedDomains) => {
+        const runtime = fixture.context.OspreyProviderRuntimeFactory.createRuntime;
+        fixture.context.OspreyProviderRuntimeFactory.createRuntime = async () => {
+            const result = await runtime();
+            result.effectiveState.app.protectedDomains = protectedDomains;
+            return result;
+        };
+    };
+
+    // Each visited host is itself on the list, behind an entry it is an edit or a homograph of.
+    for (const [host, protectedDomains] of [
+        ['northwinds.com', ['northwind.com', 'northwinds.com']],
+        ['www.northwinds.com', ['northwind.com', 'northwinds.com']],
+        ['dear.com', ['clear.com', 'dear.com']],
+    ]) {
+        const fixture = blockingFixture();
+        withProtectedDomains(fixture, protectedDomains);
+        await fixture.service.handleNavigation({tabId: 1, url: `https://${host}/`});
+        assert.deepEqual(fixture.navigated, [], host);
+        assert.deepEqual(fixture.logged, [], host);
+        assert.equal(fixture.scans.length, 1, host);
+    }
+
+    // A real lookalike of either entry still blocks, whatever the list order.
+    for (const protectedDomains of [['northwind.com', 'northwinds.com'], ['northwinds.com', 'northwind.com']]) {
+        const fixture = blockingFixture();
+        withProtectedDomains(fixture, protectedDomains);
+        await fixture.service.handleNavigation({tabId: 2, url: 'https://northwimd.com/'});
+        assert.ok(fixture.navigated[0]?.includes('warning-page.html'), protectedDomains.join());
+    }
+});
+
+test('a late verdict for the previous page never redirects the tab after it navigates on', async () => {
+    // One supporting provider meets the threshold alone; one of four does not (threshold 2).
+    for (const [supporting, navigateAway] of [[['a'], false], [['a'], true], [['a', 'b', 'c', 'd'], true]]) {
+        const label = `${supporting.length} supporting, navigate away: ${navigateAway}`;
+        let hold = null;
+        const fixture = blockingFixture({storageSet: () => hold ? hold.promise : Promise.resolve()});
+        fixture.context.OspreyProviderRuntimeFactory.createRuntime = async () => ({
+            providers: supporting.map(id => ({id, state: {enabled: true}})),
+            effectiveState: {app: {domainIntelMode: '', notificationProtection: 'off', cacheExpirationSeconds: 60}},
+            blockingProviderIdsByResult: {malicious: new Set(supporting)},
+            providersById: new Map(supporting.map(id => [id, {}])),
+        });
+        await fixture.service.handleNavigation({tabId: 1, url: 'https://first.example/'});
+        await fixture.context.OspreyResultAggregationService.persist();
+
+        // The verdict's session-storage write is still pending when the user clicks to another page.
+        hold = deferred();
+        const late = fixture.scans[0].onResult({isBlocking: true, origin: 'a', result: 'malicious'});
+        await tick();
+
+        if (navigateAway) {
+            await fixture.service.handleNavigation({tabId: 1, url: 'https://second.example/'});
+        }
+
+        hold.resolve();
+        await late;
+
+        if (navigateAway) {
+            assert.deepEqual(fixture.navigated, [], label);
+        } else {
+            assert.ok(fixture.navigated[0]?.includes('warning-page.html'), label);
+        }
+    }
+});
+
+test('a badge set before the page commits is shown again once the browser resets it on commit', async () => {
+    const badges = new Map();
+    const fixture = blockingFixture({storageSet: async () => undefined, badges});
+    const supporting = ['a', 'b', 'c', 'd'];
+    fixture.context.OspreyProviderRuntimeFactory.createRuntime = async () => ({
+        providers: supporting.map(id => ({id, state: {enabled: true}})),
+        effectiveState: {app: {domainIntelMode: '', notificationProtection: 'off', cacheExpirationSeconds: 60}},
+        blockingProviderIdsByResult: {malicious: new Set(supporting)},
+        providersById: new Map(supporting.map(id => [id, {}])),
+    });
+    const listeners = {};
+    const webNavigation = Object.fromEntries(
+        ['onBeforeNavigate', 'onCommitted', 'onCompleted', 'onHistoryStateUpdated', 'onReferenceFragmentUpdated']
+            .map(name => [name, {addListener: listener => (listeners[name] ??= []).push(listener)}]),
+    );
+    fixture.context.OspreyBrowserAPI.api = {webNavigation};
+    load(fixture.context, 'background/navigation-service.js');
+    fixture.context.OspreyNavigationService.register();
+    const fire = (name, details) => (listeners[name] ?? []).forEach(listener => listener({frameId: 0, ...details}));
+    const coalesced = () => new Promise(resolve => setTimeout(resolve, 80));
+
+    // A cached verdict from one of four providers (below the threshold of two) arrives before the commit.
+    fire('onBeforeNavigate', {tabId: 1, url: 'https://first.example/'});
+    await tick();
+    await tick();
+    await fixture.scans[0].onResult({isBlocking: true, origin: 'a', result: 'malicious'});
+    await coalesced();
+    assert.equal(badges.get(1), '1');
+
+    // The browser drops tab-specific badge text when the navigation commits.
+    badges.set(1, '');
+    fire('onCommitted', {tabId: 1, url: 'https://first.example/'});
+    await coalesced();
+    assert.equal(badges.get(1), '1');
+
+    // A page that is never scanned must not inherit the previous page's count.
+    badges.set(1, '');
+    fire('onBeforeNavigate', {tabId: 1, url: 'chrome://newtab/'});
+    fire('onCommitted', {tabId: 1, url: 'chrome://newtab/'});
+    await coalesced();
+    assert.equal(badges.get(1), '');
+});
+
 test('administrator approval resumes a blocked URL even when Continue is hidden, without writing an exclusion', async () => {
     const fixture = blockingFixture({managedAllowed: true, hideProceed: true});
     fixture.contextByTab.set(3, {
@@ -604,6 +736,33 @@ test('unsafe regex rules are rejected at validation and evaluation boundaries', 
     const rule = [{path: 'value', operator: 'regex', value: '^bad[a-z]+$', result: 'BLOCKED'}];
     assert.equal(context.OspreyResponseRuleEngine.evaluateRules({value: 'badsite'}, rule), 'BLOCKED');
     assert.equal(context.OspreyResponseRuleEngine.evaluateRules({value: 'a'.repeat(1025)}, rule), 'ALLOWED');
+});
+
+test('custom providers cannot join a shared request group, which scores every member as the first', () => {
+    const context = vm.createContext({URL, console: {warn() {}}, OspreyProviderGroups: {feeds: {}}});
+    load(context, 'catalog/catalog-validator.js');
+    const base = {
+        group: 'feeds', enabledByDefault: true, lookupTarget: 'url', icon: 'icon.svg', tags: [], report: {type: 'none'},
+    };
+    const proxy = id => ({
+        ...base, id, kind: 'proxy_builtin', displayName: id, proxyBaseUrl: 'https://proxy.example', endpoint: id,
+    });
+    const direct = id => ({
+        ...base, id, kind: 'direct_static', displayName: id,
+        request: {urlTemplate: `https://${id}.example/check`, headers: []},
+        responseRules: [{path: 'verdict', operator: 'equals', value: 'bad', result: 'MALICIOUS'}],
+    });
+    const validate = definitions => context.OspreyCatalogValidator.validateCustom(definitions, []);
+
+    // Without the field, each definition is checked on its own request and response path.
+    assert.equal(validate([proxy('msp-a'), direct('msp-b')]).valid.length, 2);
+
+    // With it, the engine would send one request built from the first member and score a proxy member
+    // with direct-provider rules, caching ALLOWED for every URL.
+    const grouped = [proxy('msp-a'), proxy('msp-b'), direct('msp-c')].map(definition => ({...definition, sharedRequestGroup: 'msp'}));
+    const {valid, errors} = validate(grouped);
+    assert.deepEqual(Array.from(valid, definition => definition.id), []);
+    assert.deepEqual(Array.from(errors, error => error.id), ['msp-a', 'msp-b', 'msp-c']);
 });
 
 test('concurrent reporting flushes and heartbeats share one request per operation', async () => {

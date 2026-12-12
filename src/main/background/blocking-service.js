@@ -388,7 +388,16 @@ globalThis.OspreyBlockingService = (() => {
 
         await resultAggregationService.persist();
 
+        // The tab may have moved on while the write was pending: a new navigation clears this
+        // context and replaces the frame-zero URL, and with no context there is nothing to block.
         const blockedContext = resultAggregationService.getBlockedContext(tabId);
+        const latestUrl = resultAggregationService.getFrameZeroUrl(tabId);
+
+        if (!blockedContext || blockedContext.url !== navigationUrl || resultAggregationService.isRetired(tabId) ||
+            (latestUrl && latestUrl !== navigationUrl)) {
+            return;
+        }
+
         const analysis = getBlockingAnalysis(runtime, blockedContext, protectionResult.result);
 
         if (analysis.blockedCount < analysis.requiredBlockedCount) {
@@ -509,6 +518,21 @@ globalThis.OspreyBlockingService = (() => {
         }
     };
 
+    // The browser drops a tab's badge text when a cross-document navigation commits, but a cached
+    // verdict often set it earlier, on onBeforeNavigate. Show this page's count again; a page that is
+    // never scanned (handleNavigation ignores it) gets none, not the previous page's.
+    const handleNavigationCommitted = details => {
+        if (details?.frameId !== 0 || typeof details.tabId !== 'number') {
+            return;
+        }
+
+        if (urlService.parseHttpUrl(details.url) || urlService.isWarningPageUrl(details.url)) {
+            badgeService.reapply(details.tabId);
+        } else {
+            badgeService.clear(details.tabId);
+        }
+    };
+
     const allowWebsite = async (tabId, blockedUrl) => {
         const restrictions = await policyService.getActionRestrictions();
 
@@ -524,8 +548,16 @@ globalThis.OspreyBlockingService = (() => {
             return failClosed(tabId);
         }
 
-        const runtime = await providerRuntimeFactory.createRuntime();
         const normalizedUrl = urlService.normalizeUrl(parsed);
+
+        // A user allowlist entry never overrides the managed blocklist, and the suppressed
+        // navigation below would skip the check that enforces it, so refuse as continueToWebsite does.
+        if ((await cacheService.getManagedListDecision(normalizedUrl)).blocked) {
+            console.warn('OspreyBlockingService refused ALLOW_WEBSITE for a managed block');
+            return {ok: false, navigated: false};
+        }
+
+        const runtime = await providerRuntimeFactory.createRuntime();
 
         await resultAggregationService.ensureHydrated();
         const allowContext = resultAggregationService.getBlockedContext(tabId);
@@ -581,6 +613,11 @@ globalThis.OspreyBlockingService = (() => {
         if (latestRestrictions.hideWarningProceedButton || latestRestrictions.lockUserAllowlist ||
             latestRestrictions.disableUserAllowlist) {
             console.warn('OspreyBlockingService refused ALLOW_WEBSITE after a managed policy change');
+            return {ok: false, navigated: false};
+        }
+
+        if ((await cacheService.getManagedListDecision(normalizedUrl)).blocked) {
+            console.warn('OspreyBlockingService refused ALLOW_WEBSITE after the managed blocklist changed');
             return {ok: false, navigated: false};
         }
 
@@ -727,6 +764,7 @@ globalThis.OspreyBlockingService = (() => {
 
     return Object.freeze({
         handleNavigation,
+        handleNavigationCommitted,
         allowWebsite,
         continueToWebsite,
         reportWebsite,
