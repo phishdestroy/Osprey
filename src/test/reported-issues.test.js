@@ -82,12 +82,18 @@ test('clearing during initial snapshot load removes persisted provider shards', 
         OspreyPolicyService: {getActionRestrictions: async () => ({})},
     });
     load(context, 'state/cache-service.js');
-    await shardRequested.promise;
     const cache = context.OspreyCacheService;
+    // The cache loads on first use.
+    const reading = cache.getBlockedEntry('provider', 'site');
+    await shardRequested.promise;
     const clearing = cache.clearAll();
     releaseShard.resolve();
     assert.equal((await clearing).ok, true);
-    await new Promise(resolve => setTimeout(resolve, 20));
+    await reading;
+
+    for (let i = 0; i < 10; i++) {
+        await tick();
+    }
     assert.deepEqual(Array.from(records.get('osprey_cache').providerIds), []);
     assert.equal(records.has(shardKey), false);
     assert.equal(await cache.getAllowedEntry('provider', 'site'), null);
@@ -157,6 +163,7 @@ const blockingFixture = ({managedAllowed = false, hideProceed = false, storageSe
     const resetHosts = [];
     const allowedEntries = new Set();
     const contextByTab = new Map();
+    const frameZeroByTab = new Map();
     const context = vm.createContext({
         URL, console, setTimeout, clearTimeout,
         OspreyBrowserAPI: {
@@ -197,6 +204,7 @@ const blockingFixture = ({managedAllowed = false, hideProceed = false, storageSe
         OspreyPolicyService: {getActionRestrictions: async () => ({hideWarningProceedButton: hideProceed})},
         OspreyProviderEngine: {
             abortTab: async () => {
+            }, abortScan() {
             }, scanUrl: async request => {
                 scans.push(request);
             }
@@ -217,6 +225,7 @@ const blockingFixture = ({managedAllowed = false, hideProceed = false, storageSe
             ensureHydrated: async () => {
             },
             getBlockedContext: tabId => contextByTab.get(tabId),
+            getOriginalUrl: () => '',
             removeOrigin: (tabId, origin) => {
                 const current = contextByTab.get(tabId);
                 const remaining = current.origins.filter(id => id !== origin);
@@ -230,19 +239,25 @@ const blockingFixture = ({managedAllowed = false, hideProceed = false, storageSe
             },
             persist: async () => {
             },
-            retire: tabId => contextByTab.delete(tabId),
-            clear: tabId => contextByTab.delete(tabId),
+            retire: tabId => {
+                contextByTab.delete(tabId);
+                frameZeroByTab.delete(tabId);
+            },
+            clear: tabId => {
+                contextByTab.delete(tabId);
+                frameZeroByTab.delete(tabId);
+            },
             recordBlockingResult: (tabId, url, origin, result) => contextByTab.set(tabId,
                 {url, origins: [origin], primaryOrigin: origin, primaryResult: result}),
-            getFrameZeroUrl: () => '',
+            getFrameZeroUrl: tabId => frameZeroByTab.get(tabId) ?? '',
+            getBlockedUrl: tabId => contextByTab.get(tabId)?.url ?? '',
+            verdictScope: (tabId, url) => url && frameZeroByTab.get(tabId) === url ? 'page' : null,
             isRetired: () => false,
             isRedirected: () => false,
             markRedirected() {
             },
-            beginNavigation() {
-            },
-            setFrameZeroUrl() {
-            },
+            startNavigation: (tabId, url) => frameZeroByTab.set(tabId, url),
+            setFrameZeroUrl: (tabId, url) => frameZeroByTab.set(tabId, url),
         },
         OspreyProtectionResult: {create: value => ({...value, isBlocking: true})},
     });
@@ -302,7 +317,7 @@ test('domain intel warn records findings and an analysis failure still scans pro
     assert.equal(fixture.scans.length, 3);
 });
 
-test('notification blocking uses the original origin and allowing resets that exact host', async () => {
+test('notification blocking uses the original origin and allowing resets the host it allowlists', async () => {
     const fixture = blockingFixture();
     fixture.context.OspreyProviderRuntimeFactory.createRuntime = async () => ({
         providers: [{id: 'provider', state: {enabled: true}}],
@@ -318,7 +333,7 @@ test('notification blocking uses the original origin and allowing resets that ex
     fixture.context.OspreyCacheService.clearBlockedForLookup = async () => {
     };
     await fixture.service.allowWebsite(12, url);
-    assert.deepEqual(fixture.resetHosts, ['www.example.com']);
+    assert.deepEqual(fixture.resetHosts, ['example.com']);
     // A failed notification reset is best-effort: the allowlist entry is already saved, so the
     // action still succeeds and navigates instead of reporting a failure for an allowed site.
     fixture.context.OspreyNotificationService.resetForHost = async () => ({ok: false});
@@ -331,13 +346,46 @@ test('notification blocking uses the original origin and allowing resets that ex
     assert.equal((await fixture.service.allowWebsite(12, url)).ok, true);
 });
 
+test('allowing a www page reverts the notification block of every host its allowlist entry covers', async () => {
+    const fixture = blockingFixture();
+    let registry = {
+        'https://example.com/*': 1, 'https://www.example.com:8443/*': 2, 'https://login.example.com/*': 3,
+        'https://other.example/*': 4,
+    };
+    fixture.context.chrome = {
+        storage: {
+            local: {
+                get: (_, callback) => callback({osprey_notification_origins: registry}),
+                set: (data, callback) => {
+                    registry = data.osprey_notification_origins;
+                    callback();
+                },
+            },
+        },
+        contentSettings: {notifications: {set: (_, callback) => callback()}},
+    };
+    load(fixture.context, 'state/notification-service.js');
+    const patterns = [];
+    fixture.context.OspreyCacheService.allowPattern = async pattern => {
+        patterns.push(pattern);
+        return {ok: true};
+    };
+    fixture.context.OspreyCacheService.clearBlockedForLookup = async () => {
+    };
+
+    assert.equal((await fixture.service.allowWebsite(12, 'https://www.example.com:8443/attack')).ok, true);
+    assert.deepEqual(patterns, ['*.example.com']);
+    // The allowlist entry covers example.com and all its subdomains, so none of them keeps a block.
+    assert.deepEqual(Object.keys(registry), ['https://other.example/*']);
+});
+
 test('notification service records unsupported browsers and resets only tracked origins', async () => {
     const recorded = [];
     const settings = [];
     let registry = {};
     const context = vm.createContext({
         URL, console,
-        OspreyBrowserAPI: {
+        chrome: {
             storage: {
                 local: {
                     get: (_, callback) => callback({osprey_notification_origins: registry}),
@@ -358,14 +406,12 @@ test('notification service records unsupported browsers and resets only tracked 
     const service = context.OspreyNotificationService;
     assert.equal((await service.blockForUrl('https://www.example.com:8443/path')).reason, 'unsupported');
     assert.deepEqual(recorded, ['notification_protection_unavailable']);
-    context.chrome = {
-        contentSettings: {
-            notifications: {
-                set: (entry, callback) => {
-                    settings.push(entry);
-                    callback();
-                },
-            }
+    context.chrome.contentSettings = {
+        notifications: {
+            set: (entry, callback) => {
+                settings.push(entry);
+                callback();
+            },
         }
     };
     await service.blockForUrl('https://www.example.com:8443/path');
@@ -501,7 +547,7 @@ test('a protected domain is never blocked as a lookalike of another protected do
     }
 });
 
-test('a late verdict for the previous page never redirects the tab after it navigates on', async () => {
+test('a late verdict for the previous page never redirects the tab after another page commits', async () => {
     // One supporting provider meets the threshold alone; one of four does not (threshold 2).
     for (const [supporting, navigateAway] of [[['a'], false], [['a'], true], [['a', 'b', 'c', 'd'], true]]) {
         const label = `${supporting.length} supporting, navigate away: ${navigateAway}`;
@@ -523,6 +569,7 @@ test('a late verdict for the previous page never redirects the tab after it navi
 
         if (navigateAway) {
             await fixture.service.handleNavigation({tabId: 1, url: 'https://second.example/'});
+            await fixture.service.handleNavigationCommitted({tabId: 1, frameId: 0, url: 'https://second.example/'});
         }
 
         hold.resolve();
@@ -680,6 +727,7 @@ test('warning support link omits sensitive fields and approval watch resumes thr
         OspreyProtectionResult: {
             Origin: {UNKNOWN: 'unknown'}, resultTypes: {FAILED: 'failed'},
             normalize: value => value, messageKeys: {malicious: 'malicious', failed: 'failed'},
+            isKnown: value => value === 'malicious' || value === 'failed',
         },
         OspreyProviderCatalog: {getDefinition: () => null},
         OspreyProviderStateStore: {getState: async () => ({})},
@@ -702,6 +750,8 @@ test('warning support link omits sensitive fields and approval watch resumes thr
     const link = elements.get('supportContact').children.find(child => child.listeners?.has('click'));
     assert.equal(link.getAttribute('href'), 'http://support.example/ask?topic=unblock');
     link.listeners.get('click')();
+    // The watch checks only while the tab is shown.
+    document.visibilityState = 'visible';
     await watch();
     assert.deepEqual(sent.map(message => message.messageType), ['recheck', 'continue']);
     assert.equal(sent[1].blockedUrl, blockedUrl);

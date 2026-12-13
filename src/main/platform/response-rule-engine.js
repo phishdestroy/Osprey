@@ -22,11 +22,20 @@ globalThis.OspreyResponseRuleEngine = (() => {
     const maxCacheSize = 5000;
     const maxRegexInputLength = 1024;
 
+    // Only numbers and non-blank strings compare as numbers. Number() turns null, '', false and []
+    // into 0, which would make a missing score look like a low one; NaN fails every comparison.
+    const toNumber = value => {
+        if (typeof value === 'number') {
+            return value;
+        }
+        return typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN;
+    };
+
     const operators = Object.freeze(Object.assign(Object.create(null), {
-        greater_than: (actual, expected) => Number(actual) > Number(expected),
-        less_than: (actual, expected) => Number(actual) < Number(expected),
-        greater_or_equal: (actual, expected) => Number(actual) >= Number(expected),
-        less_or_equal: (actual, expected) => Number(actual) <= Number(expected),
+        greater_than: (actual, expected) => toNumber(actual) > toNumber(expected),
+        less_than: (actual, expected) => toNumber(actual) < toNumber(expected),
+        greater_or_equal: (actual, expected) => toNumber(actual) >= toNumber(expected),
+        less_or_equal: (actual, expected) => toNumber(actual) <= toNumber(expected),
         exists: actual => actual !== undefined,
         not_exists: actual => actual === undefined,
         truthy: Boolean,
@@ -34,10 +43,15 @@ globalThis.OspreyResponseRuleEngine = (() => {
         equals: (actual, expected) => actual === expected,
         not_equals: (actual, expected) => actual !== expected,
         contains: (actual, expected) => {
+            // A missing value or field contains nothing; otherwise every string would contain ''.
+            if (expected == null || actual == null) {
+                return false;
+            }
+
             if (Array.isArray(actual)) {
                 return actual.includes(expected);
             }
-            return String(actual ?? '').includes(String(expected ?? ''));
+            return String(actual).includes(String(expected));
         },
     }));
 
@@ -182,6 +196,7 @@ globalThis.OspreyResponseRuleEngine = (() => {
     };
 
     const parseConditionValue = rawValue => {
+        /* c8 ignore next -- both callers pass a non-blank string (a checked simple-match value or a literal token) */
         const value = String(rawValue || '').trim();
 
         if (value === 'true' || value === 'false') {
@@ -204,6 +219,7 @@ globalThis.OspreyResponseRuleEngine = (() => {
 
     const tokenizeLogicExpression = condition => {
         const tokens = [];
+        /* c8 ignore next -- the only caller passes the already trimmed, non-empty condition */
         const source = String(condition || '').trim();
         let index = 0;
 
@@ -277,11 +293,13 @@ globalThis.OspreyResponseRuleEngine = (() => {
     };
 
     const parseConditionExpression = condition => {
+        /* c8 ignore start -- evaluateRules only parses string conditions that are non-blank after trim */
         const source = String(condition || '').trim();
 
         if (!source) {
             return null;
         }
+        /* c8 ignore stop */
 
         if (!source.includes('&&') && !source.includes('||')) {
             const simpleMatch = regexSimpleMatch.exec(source);
@@ -304,6 +322,7 @@ globalThis.OspreyResponseRuleEngine = (() => {
                 return {
                     type: 'condition',
                     path,
+                    /* c8 ignore next -- regexSimpleMatch only captures operators that logicOperatorMap maps */
                     operator: logicOperatorMap[operatorToken] || 'equals',
                     value: parseConditionValue(rawValue),
                 };
@@ -361,6 +380,7 @@ globalThis.OspreyResponseRuleEngine = (() => {
             return {
                 type: 'condition',
                 path: pathToken.value,
+                /* c8 ignore next -- regexOperator only produces operators that logicOperatorMap maps */
                 operator: logicOperatorMap[operatorToken.value] || 'equals',
                 value: parseConditionValue(valueToken.value),
             };
@@ -429,9 +449,11 @@ globalThis.OspreyResponseRuleEngine = (() => {
     };
 
     const evaluateConditionExpression = (responseBody, expression) => {
+        /* c8 ignore start -- the parser returns null (rejected before evaluation) or a tree whose nodes are all objects */
         if (!expression || typeof expression !== 'object') {
             return false;
         }
+        /* c8 ignore stop */
 
         if (expression.type === 'and') {
             return evaluateConditionExpression(responseBody, expression.left) &&
@@ -444,9 +466,12 @@ globalThis.OspreyResponseRuleEngine = (() => {
         }
 
         if (expression.type === 'condition') {
+            /* c8 ignore next -- parsed condition nodes always carry a mapped operator, so the 'equals' default never applies */
             return compare(getPathValue(responseBody, expression.path), String(expression.operator || 'equals'), expression.value);
+            /* c8 ignore start -- the parser builds no node type other than and/or/condition */
         }
         return false;
+        /* c8 ignore stop */
     };
 
     const resolveResult = rule => String(rule.result || defaultResult).toUpperCase();
@@ -489,5 +514,7 @@ globalThis.OspreyResponseRuleEngine = (() => {
 
     return Object.freeze({
         evaluateRules,
+        // The catalog validator parses conditions at load, so a rule evaluateRules would skip is refused.
+        parseCondition: condition => getConditionAST(condition),
     });
 })();

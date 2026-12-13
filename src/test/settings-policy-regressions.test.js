@@ -146,18 +146,19 @@ test('import discards legacy lock flags and keeps keys omitted by a new export',
     assert.equal(state.providers['phishunt-io'].apiKey, 'existing-key');
 });
 
-test('settings export omits lock flags and plaintext provider API keys', async () => {
-    const fixture = createFixture();
-    await fixture.store.setProviderApiKey('phishunt-io', 'secret-key');
+const runExport = async store => {
     let exportedBlob;
     const elements = [];
+    const toasts = [];
     const context = vm.createContext({
-        Blob, Date, JSON, console, LangUtil: {TOAST_SETTINGS_EXPORTED: 'exported'},
-        OspreyProviderStateStore: fixture.store,
-        OspreyToast: {
-            show() {
+        Blob, Date, JSON,
+        console: {
+            error() {
             }
         },
+        LangUtil: {TOAST_SETTINGS_EXPORTED: 'exported', TOAST_FAILED_TO_SAVE: 'failed'},
+        OspreyProviderStateStore: store,
+        OspreyToast: {show: (message, isError = false) => toasts.push([message, isError])},
         OspreyFormHelpers: {
             createElement: tag => {
                 const element = {
@@ -194,12 +195,54 @@ test('settings export omits lock flags and plaintext provider API keys', async (
     load(context, 'pages/settings/ui/import-export-page.js');
     context.OspreyImportExportPage.buildControls();
     await elements.find(element => element.tag === 'button').handlers.click();
+    return {exportedBlob, toasts};
+};
+
+test('settings export omits lock flags and plaintext provider API keys', async () => {
+    const fixture = createFixture();
+    await fixture.store.setProviderApiKey('phishunt-io', 'secret-key');
+    const {exportedBlob} = await runExport(fixture.store);
     const exported = JSON.parse(await exportedBlob.text());
     for (const flag of ['lockProviderSettings', 'disableSettingsReset', 'lockUserAllowlist']) {
         assert.equal(Object.hasOwn(exported.state.app, flag), false);
     }
     assert.equal(Object.hasOwn(exported.state.providers['phishunt-io'], 'apiKey'), false);
     assert.equal((await exportedBlob.text()).includes('secret-key'), false);
+});
+
+test('settings export fails instead of saving defaults when stored settings cannot be read', async () => {
+    const fixture = createFixture();
+    fixture.local.osprey_state = {app: {disableAllProviders: true}, providers: {'phishunt-io': {enabled: false}}};
+    Object.defineProperty(fixture.local, 'osprey_state', {
+        get() {
+            throw new Error('storage unavailable');
+        },
+    });
+    const {exportedBlob, toasts} = await runExport(fixture.store);
+    assert.equal(exportedBlob, undefined, 'no backup of catalog defaults is downloaded');
+    assert.deepEqual(toasts, [['failed', true]]);
+});
+
+test('import ignores admin-only app flags and settings that have no user control', async () => {
+    const fixture = createFixture();
+    const before = await fixture.store.getState({fresh: true});
+    await fixture.store.importState({
+        app: {
+            hideProviderControls: true, hidePopupPanel: true, hideWarningProceedButton: true,
+            hideWarningReportButton: true, disableUserAllowlist: true, cacheExpirationSeconds: 60,
+            proxyBaseUrl: 'https://proxy.example', deviceTag: 'tag', siteId: 'site',
+            managedBlocklist: ['blocked.example'], managedAllowlist: ['allowed.example'],
+            disableAllProviders: true,
+        },
+        providers: {'phishunt-io': {enabled: false, requestTimeoutMs: 1000}},
+    });
+    const state = await fixture.store.getState({fresh: true});
+    assert.equal(state.app.hideProviderControls, false, 'the popup is not hidden by an imported file');
+    assert.deepEqual(JSON.parse(JSON.stringify({...state.app, disableAllProviders: before.app.disableAllProviders})),
+        JSON.parse(JSON.stringify(before.app)), 'only disableAllProviders is imported from app');
+    assert.equal(state.app.disableAllProviders, true);
+    assert.equal(state.providers['phishunt-io'].enabled, false);
+    assert.equal(state.providers['phishunt-io'].requestTimeoutMs, before.providers['phishunt-io'].requestTimeoutMs);
 });
 
 test('emergency migrations change the named provider setting even under a provider lock', async () => {
@@ -315,8 +358,6 @@ test('notification reset after allowlisting a host also reverts its subdomains',
                     },
                 },
             },
-        },
-        OspreyBrowserAPI: {
             storage: {
                 local: {
                     get: (_, done) => done({osprey_notification_origins: {...registry}}),

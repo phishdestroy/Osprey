@@ -24,6 +24,46 @@ const deferred = () => {
     return {promise, resolve, reject};
 };
 const tick = () => new Promise(resolve => setImmediate(resolve));
+const ticks = async (count = 10) => {
+    for (let i = 0; i < count; i++) {
+        await tick();
+    }
+};
+
+// Timers the test fires by hand, so the flush debounce runs without waiting it out.
+const manualTimers = () => {
+    const pending = new Map();
+    let nextId = 1;
+    return {
+        setTimeout: fn => {
+            pending.set(nextId, fn);
+            return nextId++;
+        },
+        clearTimeout: id => {
+            pending.delete(id);
+        },
+        // Fires every pending timer, then lets the writes they start finish.
+        async runAll() {
+            const due = Array.from(pending);
+            pending.clear();
+
+            for (const [, fn] of due) {
+                fn();
+            }
+            await ticks();
+        },
+    };
+};
+
+// A provider's stored entries merged from its bucket records (osprey_cache::b<n>::<id>).
+const storedEntries = (records, id) => {
+    const buckets = Array.from(records).filter(([key]) => key.match(/^osprey_cache::b\d+::(.*)$/)?.[1] === id).map(([, value]) => value);
+    return {
+        allowed: Object.assign({}, ...buckets.map(bucket => bucket.allowed)),
+        blocked: Object.assign({}, ...buckets.map(bucket => bucket.blocked)),
+        buckets: buckets.length,
+    };
+};
 
 const createEngine = ({shared = false, proxy = false, categories = null, realResults = false} = {}) => {
     const requests = [];
@@ -50,7 +90,9 @@ const createEngine = ({shared = false, proxy = false, categories = null, realRes
             isAcceptableHost: () => true,
             isNavigableHost: () => true,
             isInternalHostname: () => false,
-            lookupValueForTarget: url => url,
+            // Like the real service, these take the URL as a string or as the parsed URL the scan holds.
+            lookupValueForTarget: url => String(url),
+            normalizeLookupUrl: url => String(url),
         },
         OspreyProtectionResult: {
             resultTypes: {
@@ -260,13 +302,14 @@ test('legacy allowed verdicts are invalidated and failed shared outcomes do not 
             return tx;
         },
     };
+    const timers = manualTimers();
     const context = vm.createContext({
         console,
         Date,
         Map,
         Set,
-        setTimeout,
-        clearTimeout,
+        setTimeout: timers.setTimeout,
+        clearTimeout: timers.clearTimeout,
         setInterval: () => 0,
         indexedDB: {
             open: () => {
@@ -294,12 +337,13 @@ test('legacy allowed verdicts are invalidated and failed shared outcomes do not 
     ], 604800);
     assert.equal((await cache.getBlockedEntry('a', 'blocked')).result, 'malicious');
     assert.equal(await cache.getAllowedEntry('a', 'outage'), null);
-    await new Promise(resolve => setTimeout(resolve, 550));
+    await timers.runAll();
     assert.equal(records.get('osprey_cache').version, 3);
-    assert.equal(records.get('osprey_cache::p::a').allowed.legacy, undefined);
+    assert.equal(records.has('osprey_cache::p::a'), false);
+    assert.equal(storedEntries(records, 'a').allowed.legacy, undefined);
 });
 
-const createCacheService = (records, managedListConfig = null) => {
+const createCacheService = (records, managedListConfig = null, timers = {setTimeout, clearTimeout}) => {
     const db = {
         transaction: () => {
             const tx = {
@@ -322,7 +366,7 @@ const createCacheService = (records, managedListConfig = null) => {
         },
     };
     const context = vm.createContext({
-        console, Date, Map, Set, setTimeout, clearTimeout,
+        console, Date, Map, Set, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
         setInterval: () => 0,
         indexedDB: {
             open: () => {
@@ -378,7 +422,8 @@ test('a block-category change clears cached verdicts but keeps the user exclusio
         }],
         ['osprey_cache::p::b', {allowed: {cached: {exp: future}}, blocked: {}}],
     ]);
-    const cache = createCacheService(records);
+    const timers = manualTimers();
+    const cache = createCacheService(records, null, timers);
 
     // policy-service syncEffectiveCategories calls this when a provider's categories change.
     await cache.clearProviderCache('a');
@@ -390,9 +435,10 @@ test('a block-category change clears cached verdicts but keeps the user exclusio
     assert.equal(await cache.getBlockedEntry('a', 'bad'), null);
     assert.equal(await cache.getAllowedEntry('b', 'cached'), null);
 
-    await new Promise(resolve => setTimeout(resolve, 50));
-    assert.deepEqual(Object.keys(records.get('osprey_cache::p::a').allowed), ['user']);
-    assert.deepEqual(Object.keys(records.get('osprey_cache::p::a').blocked), []);
+    await timers.runAll();
+    assert.deepEqual(Object.keys(storedEntries(records, 'a').allowed), ['user']);
+    assert.deepEqual(Object.keys(storedEntries(records, 'a').blocked), []);
+    assert.equal(storedEntries(records, 'b').buckets, 0);
     assert.equal(records.has('osprey_cache::p::b'), false);
 });
 
@@ -539,7 +585,7 @@ test('failed cache writes back off instead of retrying every flush interval', as
     for (let i = 0; i < 4; i++) {
         const before = delays.length;
         timers.at(-1)();
-        await new Promise(resolve => setTimeout(resolve, 20));
+        await ticks();
         assert.ok(delays.length > before);
     }
 

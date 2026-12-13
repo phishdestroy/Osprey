@@ -264,7 +264,18 @@ globalThis.OspreyPolicyService = (() => {
         }
     };
 
-    const applyManagedProviderSettings = (providers, policies, providerManagedIds) => {
+    // Which of a provider's settings a policy sets, so the settings page locks only those controls.
+    const managedFieldsFor = (providerManagedFields, id) => {
+        let fields = providerManagedFields.get(id);
+
+        if (!fields) {
+            fields = {enabled: false, bypassBlockingThreshold: false, requestTimeoutMs: false, blockCategories: new Set()};
+            providerManagedFields.set(id, fields);
+        }
+        return fields;
+    };
+
+    const applyManagedProviderSettings = (providers, policies, providerManagedIds, providerManagedFields) => {
         const settings = policies.ManagedProviderSettings;
 
         if (!settings || typeof settings !== 'object') {
@@ -285,15 +296,18 @@ globalThis.OspreyPolicyService = (() => {
             }
 
             const providerState = ensureProviderState(providers, definition);
+            const fields = {enabled: false, bypassBlockingThreshold: false, requestTimeoutMs: false, blockCategories: new Set()};
             let managed = false;
 
             if (typeof override.enabled === 'boolean') {
                 providerState.enabled = override.enabled;
+                fields.enabled = true;
                 managed = true;
             }
 
             if (typeof override.bypassBlockingThreshold === 'boolean') {
                 providerState.bypassBlockingThreshold = override.bypassBlockingThreshold;
+                fields.bypassBlockingThreshold = true;
                 managed = true;
             }
 
@@ -301,6 +315,7 @@ globalThis.OspreyPolicyService = (() => {
 
             if (Number.isFinite(timeout) && timeout >= 1000 && timeout <= 60000) {
                 providerState.requestTimeoutMs = timeout;
+                fields.requestTimeoutMs = true;
                 managed = true;
             }
 
@@ -317,6 +332,7 @@ globalThis.OspreyPolicyService = (() => {
                 for (const key of Object.keys(override.blockCategories)) {
                     if (typeof override.blockCategories[key] === 'boolean') {
                         nextCategories[key] = override.blockCategories[key];
+                        fields.blockCategories.add(key);
                     }
                 }
 
@@ -326,6 +342,7 @@ globalThis.OspreyPolicyService = (() => {
 
             if (managed) {
                 providerManagedIds.add(definition.id);
+                providerManagedFields.set(definition.id, fields);
             }
         }
     };
@@ -382,6 +399,7 @@ globalThis.OspreyPolicyService = (() => {
     const getStaticDefinitions = () => providerCatalog.getBuiltins();
 
     const sanitizeCustomProviders = list => {
+        /* c8 ignore next 3 -- the only caller checks Array.isArray before calling */
         if (!Array.isArray(list)) {
             return [];
         }
@@ -488,6 +506,45 @@ globalThis.OspreyPolicyService = (() => {
         return document;
     };
 
+    // The same envelope checked under the same key and config URL always gives the same answer, so the
+    // last two checks are kept: a worker start reads the stored envelope more than once, and a refresh
+    // checks the fetched one, the stored one it replaces, and the fetched one again once it is stored.
+    const verifiedEnvelopes = [];
+    const verifiedEnvelopeLimit = 2;
+
+    const verifyRemoteDocumentOnce = (envelope, managed) => {
+        if (!isPlainObject(envelope) || typeof envelope.payload !== 'string' || typeof envelope.signature !== 'string') {
+            return verifyRemoteDocument(envelope, managed);
+        }
+
+        const publicKey = managed.ManagedConfigPublicKey;
+        const configUrl = resolveConfigUrl(managed);
+        const known = verifiedEnvelopes.find(entry => entry.payload === envelope.payload &&
+            entry.signature === envelope.signature && entry.publicKey === publicKey && entry.configUrl === configUrl);
+
+        if (known) {
+            return known.result;
+        }
+
+        const entry = {payload: envelope.payload, signature: envelope.signature, publicKey, configUrl};
+        // A failed check is not kept, so a later read tries again.
+        entry.result = verifyRemoteDocument(envelope, managed).catch(error => {
+            const index = verifiedEnvelopes.indexOf(entry);
+
+            if (index !== -1) {
+                verifiedEnvelopes.splice(index, 1);
+            }
+            throw error;
+        });
+
+        verifiedEnvelopes.push(entry);
+
+        if (verifiedEnvelopes.length > verifiedEnvelopeLimit) {
+            verifiedEnvelopes.shift();
+        }
+        return entry.result;
+    };
+
     const readStoredRemoteConfig = async managed => {
         const stored = await browserAPI.storageGet('local', remoteConfigStorageKey);
         const envelope = stored?.[remoteConfigStorageKey];
@@ -497,7 +554,7 @@ globalThis.OspreyPolicyService = (() => {
         }
 
         try {
-            return sanitizeRemoteDocument(await verifyRemoteDocument(envelope, managed));
+            return sanitizeRemoteDocument(await verifyRemoteDocumentOnce(envelope, managed));
         } catch (error) {
             console.warn('OspreyPolicyService rejected unverified stored remote config', error);
             return emptyRemoteConfig();
@@ -549,6 +606,7 @@ globalThis.OspreyPolicyService = (() => {
         }
 
         const remote = await getRemoteConfig();
+        /* c8 ignore next -- getRemoteConfig always returns a frozen customProviders array */
         const raw = Array.isArray(remote.customProviders) ? remote.customProviders : [];
         const seedKey = JSON.stringify(raw);
 
@@ -760,12 +818,42 @@ globalThis.OspreyPolicyService = (() => {
         }
     };
 
-    const refreshRemoteConfig = async () => {
+    // Whether managed policy names a signed remote config to fetch. A failed managed read does not show
+    // the admin removed it, so it counts as one rather than stopping scheduled refreshes.
+    const hasRemoteConfigSource = async () => {
+        const managed = await getManagedPolicies();
+
+        if (managedFallbacks.has(managed)) {
+            return true;
+        }
+        return Boolean(resolveConfigUrl(managed) && managed.ManagedConfigPublicKey);
+    };
+
+    // Refreshes run one at a time: each compares the fetched sequence with the stored one and then
+    // stores its document, so an overlapping run could store an older document after a newer one.
+    let refreshQueue = Promise.resolve();
+
+    const refreshRemoteConfig = () => {
+        const run = refreshQueue.then(refreshRemoteConfigNow);
+
+        refreshQueue = run.catch(() => {
+            // ignored
+        });
+        return run;
+    };
+
+    const refreshRemoteConfigNow = async () => {
         const revision = managedRevision;
         const managed = await getManagedPolicies({fresh: true});
         const url = resolveConfigUrl(managed);
 
         if (!url || !managed.ManagedConfigPublicKey) {
+            // A fallback after a failed managed read does not show the admin removed the config URL,
+            // so the stored signed config and its rollback sequence stay until a read succeeds.
+            if (managedFallbacks.has(managed)) {
+                return {ok: false, reason: 'managed-unavailable'};
+            }
+
             await browserAPI.storageRemove('local', remoteConfigStorageKey);
             invalidateRemote();
             await seedCustomProviders();
@@ -777,7 +865,7 @@ globalThis.OspreyPolicyService = (() => {
 
         try {
             envelope = await fetchConfigDocument(url);
-            document = await verifyRemoteDocument(envelope, managed);
+            document = await verifyRemoteDocumentOnce(envelope, managed);
         } catch (error) {
             console.warn('OspreyPolicyService remote config fetch or verification failed; keeping last-known-good', error);
             return {ok: false, reason: 'fetch-failed'};
@@ -790,13 +878,24 @@ globalThis.OspreyPolicyService = (() => {
             return {ok: false, reason: 'policy-changed'};
         }
 
-        let storedSequence = -1;
+        // With no stored config there is no sequence to compare against. One that cannot be read may
+        // hold a higher sequence, though, so the refresh stops rather than accept any document.
+        let stored;
 
         try {
-            const stored = await browserAPI.storageGet('local', remoteConfigStorageKey);
+            stored = await browserAPI.storageGet('local', remoteConfigStorageKey);
+        } catch (error) {
+            console.warn('OspreyPolicyService could not read the stored remote config; keeping last-known-good', error);
+            return {ok: false, reason: 'storage-unavailable'};
+        }
 
+        let storedSequence = -1;
+
+        // A stored config that fails verification (the key or URL it was issued for changed) is not
+        // one this source issued, so its sequence does not apply.
+        try {
             if (stored?.[remoteConfigStorageKey]) {
-                storedSequence = (await verifyRemoteDocument(stored[remoteConfigStorageKey], managed)).sequence;
+                storedSequence = (await verifyRemoteDocumentOnce(stored[remoteConfigStorageKey], managed)).sequence;
             }
         } catch {
             storedSequence = -1;
@@ -827,7 +926,7 @@ globalThis.OspreyPolicyService = (() => {
         }
 
         if (revision !== managedRevision) {
-            return refreshRemoteConfig();
+            return refreshRemoteConfigNow();
         }
 
         cachedRemoteConfig = Object.freeze({
@@ -949,10 +1048,11 @@ globalThis.OspreyPolicyService = (() => {
 
         const appManagedKeys = new Set();
         const providerManagedIds = new Set();
+        const providerManagedFields = new Map();
 
         applyAppPolicies(effective.app, policies, appManagedKeys);
 
-        applyManagedProviderSettings(effective.providers, policies, providerManagedIds);
+        applyManagedProviderSettings(effective.providers, policies, providerManagedIds, providerManagedFields);
 
         await syncEffectiveCategories(effective.providers);
 
@@ -980,6 +1080,7 @@ globalThis.OspreyPolicyService = (() => {
 
             ensureProviderState(effective.providers, definition).enabled = false;
             providerManagedIds.add(definition.id);
+            managedFieldsFor(providerManagedFields, definition.id).enabled = true;
             commercialDisabledIds.add(definition.id);
         }
 
@@ -988,6 +1089,7 @@ globalThis.OspreyPolicyService = (() => {
             effectiveState: effective,
             appManagedKeys,
             providerManagedIds,
+            providerManagedFields,
             commercialDisabledIds,
         });
     };
@@ -1139,6 +1241,7 @@ globalThis.OspreyPolicyService = (() => {
             lockUserAllowlist: policies.LockUserAllowlist === true,
             disableUserAllowlist: policies.DisableUserAllowlist === true,
             hideWarningProceedButton: policies.HideWarningProceedButton === true,
+            hideWarningReportButton: policies.HideWarningReportButton === true,
         };
     };
 
@@ -1164,6 +1267,7 @@ globalThis.OspreyPolicyService = (() => {
         getReportingConfig,
         getProxyOrigin,
         isAllowedTransport,
+        hasRemoteConfigSource,
         refreshRemoteConfig,
         initRemoteConfig,
         ensureCustomProviders: seedCustomProviders,

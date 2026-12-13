@@ -111,11 +111,11 @@ globalThis.OspreyProviderEngine = (() => {
         const blockingCandidates = [];
         let sawSoftCategory = false;
         let sawAllowSignal = false;
-        let sawFailed = false;
 
         for (const raw of list) {
             const value = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
 
+            // A blank or non-string verdict is not evidence of safety, so it only falls through to FAILED.
             if (!value) {
                 continue;
             }
@@ -134,11 +134,9 @@ globalThis.OspreyProviderEngine = (() => {
                 continue;
             }
 
+            // An unrecognized verdict is not evidence of safety either, matching fromProviderString.
             if (value === allowedResult || value === knownSafeResult || value === 'safe') {
                 sawAllowSignal = true;
-            } else {
-                // An unrecognized verdict is not evidence of safety, matching fromProviderString.
-                sawFailed = true;
             }
         }
 
@@ -151,11 +149,43 @@ globalThis.OspreyProviderEngine = (() => {
         if (sawSoftCategory || sawAllowSignal) {
             return allowedResult;
         }
-        return sawFailed ? failedResult : allowedResult;
+        // Every remaining verdict was blank, unrecognized, or an unranked block: none is evidence of safety.
+        return failedResult;
     };
 
-    const fetchJsonResponse = async (provider, targetUrl, parentSignal) => {
-        const built = requestBuilder.buildRequest(provider, targetUrl, provider.state);
+    // The URL a scan checks, with the values every provider derives from it, so each is worked out
+    // once per scan rather than once per provider.
+    const createScanTarget = parsedUrl => ({
+        url: parsedUrl.toString(),
+        parsed: parsedUrl,
+        lookupUrl: undefined,
+        lookupKeys: new Map(),
+    });
+
+    const lookupKeyFor = (target, provider) => {
+        const lookupTarget = provider.lookupTarget || 'url';
+        let lookupKey = target.lookupKeys.get(lookupTarget);
+
+        if (lookupKey === undefined) {
+            lookupKey = urlService.lookupValueForTarget(target.parsed, lookupTarget);
+            target.lookupKeys.set(lookupTarget, lookupKey);
+        }
+        return lookupKey;
+    };
+
+    const lookupUrlFor = target => {
+        if (target.lookupUrl === undefined) {
+            target.lookupUrl = urlService.normalizeLookupUrl(target.parsed);
+        }
+        return target.lookupUrl;
+    };
+
+    const fetchJsonResponse = async (provider, target, parentSignal) => {
+        const built = requestBuilder.buildRequest(provider, target.url, provider.state, {
+            parsed: target.parsed,
+            lookupUrl: lookupUrlFor(target),
+            lookupKey: lookupKeyFor(target, provider),
+        });
         const timed = timedSignal.create(parentSignal, built.timeoutMs);
 
         try {
@@ -243,8 +273,9 @@ globalThis.OspreyProviderEngine = (() => {
         error === 'navigation-replaced' ||
         parentSignal?.aborted && parentSignal.reason === 'navigation-replaced';
 
-    const fetchProviderResult = async (provider, targetUrl, parentSignal, expirationSeconds, onResult, tabId, globalAllowMatched) => {
-        const lookupKey = urlService.lookupValueForTarget(targetUrl, provider.lookupTarget || 'url');
+    const fetchProviderResult = async (provider, target, parentSignal, expirationSeconds, onResult, tabId, globalAllowMatched) => {
+        const targetUrl = target.url;
+        const lookupKey = lookupKeyFor(target, provider);
 
         if (!lookupKey) {
             console.warn(`OspreyProviderEngine could not derive a lookup key for provider '${provider.id}' and URL '${targetUrl}'`);
@@ -259,7 +290,7 @@ globalThis.OspreyProviderEngine = (() => {
         let finalOutcome = null;
 
         try {
-            const data = await fetchJsonResponse(provider, targetUrl, parentSignal);
+            const data = await fetchJsonResponse(provider, target, parentSignal);
 
             const outcome = provider.kind === 'proxy_builtin' ?
                 resolveProxyBuiltinOutcome(provider, data) :
@@ -282,9 +313,11 @@ globalThis.OspreyProviderEngine = (() => {
         }
     };
 
-    const fetchSharedProviderResults = async (providers, targetUrl, parentSignal, expirationSeconds, onResult, tabId, globalAllowMatched) => {
+    const fetchSharedProviderResults = async (providers, target, parentSignal, expirationSeconds, onResult, tabId, globalAllowMatched) => {
+        const targetUrl = target.url;
         const providersLen = providers.length;
 
+        /* c8 ignore next 2 -- scanUrl creates a group only when adding its first member, and retries pass one provider */
         if (providersLen === 0) {
             return;
         }
@@ -297,7 +330,7 @@ globalThis.OspreyProviderEngine = (() => {
         try {
             for (let i = 0; i < providersLen; i++) {
                 const provider = providers[i];
-                const lookupKey = urlService.lookupValueForTarget(targetUrl, provider.lookupTarget || 'url');
+                const lookupKey = lookupKeyFor(target, provider);
 
                 if (!lookupKey) {
                     console.warn(`OspreyProviderEngine could not derive a lookup key for provider '${provider.id}' and URL '${targetUrl}'`);
@@ -310,7 +343,7 @@ globalThis.OspreyProviderEngine = (() => {
                     provider, lookupKey, targetUrl, onResult, globalAllowMatched, parentSignal,
                     pendingReplays,
                     () => fetchSharedProviderResults(
-                        [provider], targetUrl, parentSignal, expirationSeconds, onResult, tabId, globalAllowMatched
+                        [provider], target, parentSignal, expirationSeconds, onResult, tabId, globalAllowMatched
                     ),
                 )) {
                     continue;
@@ -337,7 +370,7 @@ globalThis.OspreyProviderEngine = (() => {
         }
 
         try {
-            const data = await fetchJsonResponse(activeProviders[0], targetUrl, parentSignal);
+            const data = await fetchJsonResponse(activeProviders[0], target, parentSignal);
             const computedOutcomes = [];
             const cacheStorePayload = [];
 
@@ -394,18 +427,36 @@ globalThis.OspreyProviderEngine = (() => {
         await Promise.all(pendingReplays);
     };
 
-    const abortTab = async tabId => {
-        const controller = abortControllers.get(tabId);
+    // A tab can run several scans at once, each under its own id: the caller decides which of them a
+    // new scan replaces, and a scan replaces only an earlier one with its own id.
+    const abortScan = (tabId, scanId) => {
+        const scans = abortControllers.get(tabId);
+        const controller = scans?.get(scanId);
 
         if (controller) {
             controller.abort('navigation-replaced');
+            scans.delete(scanId);
+
+            if (scans.size === 0) {
+                abortControllers.delete(tabId);
+            }
+        }
+    };
+
+    const abortTab = async tabId => {
+        const scans = abortControllers.get(tabId);
+
+        if (scans) {
+            for (const controller of scans.values()) {
+                controller.abort('navigation-replaced');
+            }
             abortControllers.delete(tabId);
         }
 
         cacheService.clearProcessingByTab(tabId);
     };
 
-    const scanUrl = async ({tabId, url, providers, expirationSeconds, onResult}) => {
+    const scanUrl = async ({tabId, scanId = 0, url, providers, expirationSeconds, onResult}) => {
         const parsedUrl = urlService.parseHttpUrl(url);
 
         if (!parsedUrl) {
@@ -413,10 +464,49 @@ globalThis.OspreyProviderEngine = (() => {
             return;
         }
 
-        if (!urlService.isNavigableHost(parsedUrl.hostname) || urlService.isInternalHostname(parsedUrl.hostname)) {
+        if (!urlService.isNavigableHost(parsedUrl.hostname)) {
             return;
         }
 
+        // Internal hosts are never sent to a provider, but the managed blocklist still applies to them:
+        // with only the managed provider, the scan checks the blocklist and asks no one else.
+        let scanProviders = providers;
+
+        if (urlService.isInternalHostname(parsedUrl.hostname)) {
+            scanProviders = providers.filter(provider => provider.kind === 'managed_local');
+
+            if (scanProviders.length === 0) {
+                return;
+            }
+        }
+
+        // Registered before the first await, so a caller that replaces this scan meanwhile ends it.
+        abortScan(tabId, scanId);
+        const controller = new AbortController();
+        let scans = abortControllers.get(tabId);
+
+        if (!scans) {
+            scans = new Map();
+            abortControllers.set(tabId, scans);
+        }
+        scans.set(scanId, controller);
+
+        try {
+            await runScan(parsedUrl, controller, tabId, scanProviders, expirationSeconds, onResult);
+        } finally {
+            const current = abortControllers.get(tabId);
+
+            if (current?.get(scanId) === controller) {
+                current.delete(scanId);
+
+                if (current.size === 0) {
+                    abortControllers.delete(tabId);
+                }
+            }
+        }
+    };
+
+    const runScan = async (parsedUrl, controller, tabId, providers, expirationSeconds, onResult) => {
         const individualProviders = [];
         const sharedGroups = new Map();
         let hasEnabled = false;
@@ -454,7 +544,6 @@ globalThis.OspreyProviderEngine = (() => {
         const managedDecision = await cacheService.getManagedListDecision(parsedUrl);
 
         if (managedDecision.blocked && managedProvider) {
-            await abortTab(tabId);
             emitResult(managedProvider, parsedUrl.toString(), protectionResult.resultTypes.MALICIOUS, onResult);
             return;
         }
@@ -463,19 +552,14 @@ globalThis.OspreyProviderEngine = (() => {
             return;
         }
 
-        await abortTab(tabId);
-
-        const controller = new AbortController();
-        abortControllers.set(tabId, controller);
-
-        const targetUrl = parsedUrl.toString();
+        const target = createScanTarget(parsedUrl);
         const globalAllowMatched = managedDecision.allowed || await cacheService.matchesGlobalPattern(parsedUrl);
         const tasks = [];
 
         for (const element of individualProviders) {
             tasks.push(fetchProviderResult(
                 element,
-                targetUrl,
+                target,
                 controller.signal,
                 expirationSeconds,
                 onResult,
@@ -487,7 +571,7 @@ globalThis.OspreyProviderEngine = (() => {
         for (const group of sharedGroups.values()) {
             tasks.push(fetchSharedProviderResults(
                 group,
-                targetUrl,
+                target,
                 controller.signal,
                 expirationSeconds,
                 onResult,
@@ -497,14 +581,11 @@ globalThis.OspreyProviderEngine = (() => {
         }
 
         await Promise.allSettled(tasks);
-
-        if (abortControllers.get(tabId) === controller) {
-            abortControllers.delete(tabId);
-        }
     };
 
     return Object.freeze({
         scanUrl,
+        abortScan,
         abortTab,
     });
 })();

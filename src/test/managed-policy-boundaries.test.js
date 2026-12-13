@@ -165,6 +165,11 @@ test('signed remote config is reverified on load and removed on offboarding', as
     assert.equal((await fixture.policy.getProxyOrigin()), 'https://proxy.example');
     assert.equal((await fixture.policy.getActionRestrictions()).lockUserAllowlist, true);
 
+    // The server is unreachable from here on, so the refresh a policy change starts cannot replace the
+    // tampered stored document with the valid one before it is read.
+    fixture.context.fetch = async () => {
+        throw new Error('offline');
+    };
     fixture.local.osprey_remote_config = {...envelope, payload: JSON.stringify({audience: 'https://config.example/policy', sequence: 1, policies: {LockUserAllowlist: false}})};
     fixture.changeManaged({...managed});
     assert.equal((await fixture.policy.getActionRestrictions()).lockUserAllowlist, false);
@@ -324,6 +329,41 @@ test('cache mutation methods reject locked user allowlist before touching storag
     }
 });
 
+test('a hidden report button also refuses a report sent to the background directly', async () => {
+    const fixture = createPolicy({HideWarningReportButton: true});
+    const opened = [];
+    const context = vm.createContext({
+        URL, console: {
+            warn() {
+            }
+        },
+        OspreyPolicyService: fixture.policy,
+        OspreyBrowserAPI: {
+            safeRuntimeURL: path => `chrome-extension://test/${path}`,
+            tabsCreate: async ({url}) => {
+                opened.push(url);
+            },
+        },
+        OspreyBadgeService: {},
+        OspreyCacheService: {},
+        OspreyEventLogService: {},
+        OspreyMessageBus: {Messages: {}},
+        OspreyProviderEngine: {},
+        OspreyProviderRuntimeFactory: {},
+        OspreyResultAggregationService: {},
+    });
+    load(context, 'platform/url-service.js');
+    load(context, 'background/blocking-service.js');
+    const blocking = context.OspreyBlockingService;
+
+    assert.equal((await blocking.reportWebsite('https://report.example/?u=1')).ok, false);
+    assert.deepEqual(opened, []);
+
+    fixture.changeManaged({});
+    assert.equal((await blocking.reportWebsite('https://report.example/?u=1')).ok, true);
+    assert.deepEqual(opened, ['https://report.example/?u=1']);
+});
+
 test('locked allowlist and hidden proceed reject direct background service calls', async () => {
     const restrictions = {
         lockUserAllowlist: true, disableUserAllowlist: false, hideWarningProceedButton: true,
@@ -347,6 +387,7 @@ test('locked allowlist and hidden proceed reject direct background service calls
             getBlockedContext: () => ({
                 url: 'https://bad.example/', origins: ['provider'],
             }),
+            getOriginalUrl: () => '',
         },
     });
     load(context, 'platform/url-service.js');

@@ -54,6 +54,7 @@ globalThis.OspreyProviderStateStore = (() => {
     };
 
     const cloneState = state => {
+        /* c8 ignore next 3 -- the only caller passes getState's result, which is always a normalized state object */
         if (!state) {
             return null;
         }
@@ -254,6 +255,7 @@ globalThis.OspreyProviderStateStore = (() => {
     const updateState = updater => enqueueWrite(async () => {
         const current = await getState({strict: true});
         const draft = cloneState(current);
+        /* c8 ignore next -- updateState is private and every caller passes a function */
         const result = typeof updater === 'function' ? await updater(draft) : undefined;
         const modifiedDraft = result || draft;
 
@@ -425,32 +427,48 @@ globalThis.OspreyProviderStateStore = (() => {
             throw new TypeError('Invalid settings import');
         }
 
-        const importedApp = {...rawState.app};
-        delete importedApp.lockProviderSettings;
-        delete importedApp.disableSettingsReset;
-        delete importedApp.lockUserAllowlist;
+        // Only settings a user can change on the settings pages are imported. Locks, hidden
+        // controls, managed lists, the proxy and timeouts are admin settings with no control to
+        // undo them, so a file carrying them (an older export, or a hand-edited one) keeps the
+        // current values.
+        const app = {...state.app};
+
+        if (Object.hasOwn(rawState.app, 'disableAllProviders')) {
+            app.disableAllProviders = rawState.app.disableAllProviders;
+        }
+
+        // The file is merged onto the current state: a provider or setting it does not mention
+        // (an export from before that provider or setting existed) keeps its current value. Exports
+        // omit API keys, so replacing instead would erase keys that have no other copy.
         const providers = Object.create(null);
+
+        for (const [id, current] of Object.entries(state.providers)) {
+            providers[id] = {...current};
+        }
 
         for (const [id, imported] of Object.entries(rawState.providers)) {
             if (isUnsafeProviderId(id) || !imported || typeof imported !== 'object') {
                 continue;
             }
-            providers[id] = {
-                ...imported,
-                apiKey: typeof imported.apiKey === 'string' ? imported.apiKey : state.providers[id]?.apiKey ?? '',
+            const current = providers[id];
+            const importedCategories = imported.blockCategories;
+            const next = {
+                ...current,
+                apiKey: typeof imported.apiKey === 'string' ? imported.apiKey : current?.apiKey ?? '',
+                blockCategories: importedCategories && typeof importedCategories === 'object' ?
+                    {...current?.blockCategories, ...importedCategories} :
+                    current?.blockCategories,
             };
+
+            for (const key of ['enabled', 'bypassBlockingThreshold']) {
+                if (Object.hasOwn(imported, key)) {
+                    next[key] = imported[key];
+                }
+            }
+            providers[id] = next;
         }
 
-        return {
-            ...rawState,
-            app: {
-                ...importedApp,
-                lockProviderSettings: state.app.lockProviderSettings,
-                disableSettingsReset: state.app.disableSettingsReset,
-                lockUserAllowlist: state.app.lockUserAllowlist,
-            },
-            providers,
-        };
+        return {...state, app, providers};
     });
 
     const emergencySettings = Object.freeze({

@@ -28,6 +28,24 @@ globalThis.OspreyCacheService = (() => {
     const shardPrefix = `${cacheKey}::p::`;
     const shardKey = providerId => `${shardPrefix}${providerId}`;
 
+    // A provider's entries are spread over buckets by lookup key, each stored under its own key, so a
+    // flush rewrites only the buckets whose entries changed rather than the provider's whole cache.
+    // The index record names this layout; without it, each provider is one record under shardKey.
+    const bucketLayout = 2;
+    const bucketCount = 16;
+    const bucketKey = (providerId, bucket) => `${cacheKey}::b${bucket}::${providerId}`;
+
+    // FNV-1a, so an entry stays in the same bucket across worker restarts.
+    const bucketOf = lookupKey => {
+        let hash = 0x811c9dc5;
+
+        for (let i = 0; i < lookupKey.length; i++) {
+            hash ^= lookupKey.charCodeAt(i);
+            hash = Math.imul(hash, 0x01000193);
+        }
+        return (hash >>> 0) % bucketCount;
+    };
+
     const flushDelay = 500;
     const maxFlushRetryDelay = 5 * 60 * 1000;
     let flushFailures = 0;
@@ -130,12 +148,19 @@ globalThis.OspreyCacheService = (() => {
     let cacheSnapshot = null;
     let loadingPromise = null;
     let flushTimer = null;
+    let flushDueAt = 0;
     let flushPromise = null;
     let flushResolver = null;
     let activeFlush = null;
 
     const dirtyProviders = new Set();
     let metaDirty = false;
+
+    // What storage holds for each provider, as the record objects the snapshot held when they were
+    // written. Records are replaced, never changed in place, so another object means a changed entry.
+    const persistedProviders = new Map();
+    // Records in the older one-per-provider layout, removed once their entries are stored in buckets.
+    let legacyShardKeys = [];
 
     const processing = new Map();
     const processingTabs = new Map();
@@ -198,6 +223,7 @@ globalThis.OspreyCacheService = (() => {
     };
 
     const normalizeSnapshot = input => {
+        /* c8 ignore next -- the only caller (loadSnapshot) passes a record it has already checked is an object */
         const value = input && typeof input === 'object' ? input : {};
         const providers = new Map();
 
@@ -236,7 +262,7 @@ globalThis.OspreyCacheService = (() => {
         const entries = ensureProvider(snapshot, providerId)[type];
 
         entries.set(lookupKey, record);
-        boundEntryMap(entries, Date.now());
+        boundEntryMap(entries, Date.now(), record.exp);
         markProviderDirty(providerId);
         scheduleFlush();
     };
@@ -254,24 +280,43 @@ globalThis.OspreyCacheService = (() => {
         scheduleFlush();
     };
 
+    // The earliest expiry among each entry map's entries, so a sweep runs only once one can have
+    // expired. Unknown until the map is first swept; a removed entry can leave it too early, which
+    // costs one sweep that then corrects it.
+    const earliestExpiry = new WeakMap();
+
+    const noteExpiry = (entriesMap, exp) => {
+        if (exp < earliestExpiry.get(entriesMap)) {
+            earliestExpiry.set(entriesMap, exp);
+        }
+    };
+
     const pruneExpiredEntries = (entriesMap, now) => {
-        if (!entriesMap || entriesMap.size === 0) {
+        if (!entriesMap || entriesMap.size === 0 || earliestExpiry.get(entriesMap) >= now) {
             return false;
         }
 
         let removed = false;
+        let earliest = Infinity;
 
         for (const [key, entry] of entriesMap.entries()) {
             if (!entry || entry.exp < now) {
                 entriesMap.delete(key);
                 removed = true;
+            } else if (entry.exp < earliest) {
+                earliest = entry.exp;
             }
         }
+
+        earliestExpiry.set(entriesMap, earliest);
         return removed;
     };
 
-    const boundEntryMap = (entriesMap, now) => {
-        if (!entriesMap || entriesMap.size < pruneThreshold) {
+    // Called after each entry is added, with that entry's expiry.
+    const boundEntryMap = (entriesMap, now, addedExp) => {
+        noteExpiry(entriesMap, addedExp);
+
+        if (entriesMap.size < pruneThreshold) {
             return false;
         }
 
@@ -315,9 +360,76 @@ globalThis.OspreyCacheService = (() => {
 
     const buildMetaRecord = () => ({
         version: cacheSnapshot.version,
+        layout: bucketLayout,
         globalAllowPatterns: cacheSnapshot.globalAllowPatterns,
         providerIds: Array.from(cacheSnapshot.providers.keys()),
     });
+
+    const entryTypes = ['allowed', 'blocked'];
+
+    const copyProvider = provider => ({allowed: new Map(provider.allowed), blocked: new Map(provider.blocked)});
+
+    // Buckets holding an entry that was added, replaced or removed since the provider was last stored.
+    const changedBuckets = (stored, current) => {
+        const buckets = new Set();
+
+        for (const type of entryTypes) {
+            const before = stored?.[type];
+
+            for (const [key, entry] of current[type]) {
+                if (before?.get(key) !== entry) {
+                    buckets.add(bucketOf(key));
+                }
+            }
+
+            for (const key of before?.keys() ?? []) {
+                if (!current[type].has(key)) {
+                    buckets.add(bucketOf(key));
+                }
+            }
+        }
+        return buckets;
+    };
+
+    // Adds the provider's changed buckets to the write, and returns what storage will hold for it.
+    const addProviderWrites = (providerId, payload, removeKeys) => {
+        const current = cacheSnapshot?.providers.get(providerId);
+
+        if (!current) {
+            for (let bucket = 0; bucket < bucketCount; bucket++) {
+                removeKeys.push(bucketKey(providerId, bucket));
+            }
+            return null;
+        }
+
+        const contents = new Map();
+
+        for (const bucket of changedBuckets(persistedProviders.get(providerId), current)) {
+            contents.set(bucket, {allowed: {}, blocked: {}, size: 0});
+        }
+
+        if (contents.size > 0) {
+            for (const type of entryTypes) {
+                for (const [key, entry] of current[type]) {
+                    const content = contents.get(bucketOf(key));
+
+                    if (content) {
+                        content[type][key] = entry;
+                        content.size++;
+                    }
+                }
+            }
+        }
+
+        for (const [bucket, {allowed, blocked, size}] of contents) {
+            if (size > 0) {
+                payload[bucketKey(providerId, bucket)] = {allowed, blocked};
+            } else {
+                removeKeys.push(bucketKey(providerId, bucket));
+            }
+        }
+        return copyProvider(current);
+    };
 
     const persistFlush = async () => {
         if (flushTimer) {
@@ -335,23 +447,19 @@ globalThis.OspreyCacheService = (() => {
 
         const payload = {};
         const removeKeys = [];
+        const stored = new Map();
 
         if (writeMeta) {
             payload[metaKey] = buildMetaRecord();
         }
 
         for (const providerId of providersToWrite) {
-            const record = cacheSnapshot?.providers.get(providerId);
-
-            if (record) {
-                payload[shardKey(providerId)] = {
-                    allowed: Object.fromEntries(record.allowed),
-                    blocked: Object.fromEntries(record.blocked),
-                };
-            } else {
-                removeKeys.push(shardKey(providerId));
-            }
+            stored.set(providerId, addProviderWrites(providerId, payload, removeKeys));
         }
+
+        // Old-layout records go only after the index naming the bucket layout has been written.
+        const legacyKeys = writeMeta ? legacyShardKeys : [];
+        removeKeys.push(...legacyKeys);
 
         let ok = true;
 
@@ -362,6 +470,18 @@ globalThis.OspreyCacheService = (() => {
 
             if (removeKeys.length > 0) {
                 await idb.removeMany(removeKeys);
+            }
+
+            for (const [providerId, provider] of stored) {
+                if (provider) {
+                    persistedProviders.set(providerId, provider);
+                } else {
+                    persistedProviders.delete(providerId);
+                }
+            }
+
+            if (legacyKeys.length > 0) {
+                legacyShardKeys = [];
             }
 
             flushFailures = 0;
@@ -398,6 +518,7 @@ globalThis.OspreyCacheService = (() => {
 
         const write = persistFlush();
         const settled = write.then(() => {
+            /* c8 ignore next -- persistFlush catches storage errors, and the code before its try cannot throw once the snapshot is loaded */
         }, () => {
         });
         activeFlush = settled;
@@ -412,14 +533,24 @@ globalThis.OspreyCacheService = (() => {
     };
 
     // After failed writes, back off exponentially so a broken database is not retried in a tight loop.
+    // A pending flush due no later than this one already writes the change; restarting it on every
+    // change would let steady activity postpone the write for as long as the activity lasts.
     const scheduleFlush = (delayMs = Math.min(flushDelay * 2 ** flushFailures, maxFlushRetryDelay)) => {
+        const dueAt = Date.now() + delayMs;
+
         if (flushTimer) {
+            if (flushDueAt <= dueAt) {
+                return ensureFlushPromise();
+            }
+
             clearTimeout(flushTimer);
         }
 
+        flushDueAt = dueAt;
         flushTimer = setTimeout(() => {
             flushTimer = null;
 
+            /* c8 ignore next 2 -- flush only rejects if persistFlush does, which it does not (see flush) */
             flush().catch(error => {
                 console.error('OspreyCacheService failed to flush cache snapshot', error);
             });
@@ -427,15 +558,18 @@ globalThis.OspreyCacheService = (() => {
         return ensureFlushPromise();
     };
 
+    const unknownMeta = Symbol('unknown index record');
+
+    // Returns the index record IndexedDB holds once this finishes, or unknownMeta when it could not be read.
     const migrateLegacyLocalCache = async () => {
         try {
-            const existing = await idb.getMany([metaKey]);
+            const existing = (await idb.getMany([metaKey]))?.[metaKey];
 
-            if (existing?.[metaKey] !== undefined) {
-                return;
+            if (existing !== undefined) {
+                return existing;
             }
         } catch {
-            return;
+            return unknownMeta;
         }
 
         let localMeta;
@@ -444,11 +578,11 @@ globalThis.OspreyCacheService = (() => {
             const metaStored = await browserAPI.storageGet('local', metaKey);
             localMeta = metaStored?.[metaKey];
         } catch {
-            return;
+            return undefined;
         }
 
         if (localMeta === undefined) {
-            return;
+            return undefined;
         }
 
         const providerIds = localMeta && Array.isArray(localMeta.providerIds) ?
@@ -461,8 +595,10 @@ globalThis.OspreyCacheService = (() => {
         if (legacyShardKeys.length > 0) {
             try {
                 shardStored = await browserAPI.storageGet('local', legacyShardKeys) || {};
-            } catch {
-                shardStored = {};
+            } catch (error) {
+                // Migrating without the shards would then delete them, so leave everything for the next attempt.
+                console.warn('OspreyCacheService failed to read legacy cache shards; keeping them for the next attempt', error);
+                return undefined;
             }
         }
 
@@ -474,19 +610,24 @@ globalThis.OspreyCacheService = (() => {
             }
         }
 
+        let written = false;
+
         try {
             await idb.setMany(payload);
+            written = true;
             await browserAPI.storageRemove('local', [metaKey, ...legacyShardKeys]);
         } catch (error) {
             console.warn('OspreyCacheService failed to migrate legacy local cache to IndexedDB', error);
         }
+        return written ? localMeta : undefined;
     };
 
     const loadSnapshot = async () => {
-        await migrateLegacyLocalCache();
+        let meta = await migrateLegacyLocalCache();
 
-        const metaStored = await idb.getMany([metaKey]);
-        const meta = metaStored?.[metaKey];
+        if (meta === unknownMeta) {
+            meta = (await idb.getMany([metaKey]))?.[metaKey];
+        }
 
         if (meta && typeof meta === 'object' && meta.providers && typeof meta.providers === 'object') {
             const migrated = normalizeSnapshot(meta);
@@ -503,15 +644,47 @@ globalThis.OspreyCacheService = (() => {
         const providerIds = meta && Array.isArray(meta.providerIds) ?
             meta.providerIds.filter(id => typeof id === 'string' && id.length > 0) : [];
 
-        const keys = providerIds.map(shardKey);
-        const shardStored = keys.length > 0 ? await idb.getMany(keys) : {};
+        // Only this version writes the bucket layout, so its entries already follow version 3 rules.
+        const bucketed = meta?.layout === bucketLayout;
+        const discardLegacyAllowed = !bucketed && meta?.version !== 3;
+        const providerBucketKeys = providerId => Array.from({length: bucketCount}, (_, bucket) => bucketKey(providerId, bucket));
+        const keys = bucketed ? providerIds.flatMap(providerBucketKeys) : providerIds.map(shardKey);
+        const stored = keys.length > 0 ? await idb.getMany(keys) : {};
         const providers = new Map();
 
         for (const providerId of providerIds) {
-            providers.set(providerId, normalizeProvider(shardStored?.[shardKey(providerId)], meta?.version !== 3));
+            if (!bucketed) {
+                providers.set(providerId, normalizeProvider(stored?.[shardKey(providerId)], discardLegacyAllowed));
+                continue;
+            }
+
+            const provider = {allowed: new Map(), blocked: new Map()};
+
+            for (const key of providerBucketKeys(providerId)) {
+                const part = normalizeProvider(stored?.[key]);
+
+                for (const type of entryTypes) {
+                    for (const [lookupKey, entry] of part[type]) {
+                        provider[type].set(lookupKey, entry);
+                    }
+                }
+            }
+
+            providers.set(providerId, provider);
         }
 
-        if (meta?.version !== 3 && meta) {
+        persistedProviders.clear();
+
+        if (bucketed) {
+            for (const [providerId, provider] of providers) {
+                persistedProviders.set(providerId, copyProvider(provider));
+            }
+        } else if (meta) {
+            // The old layout is rewritten as buckets on the next flush, which then removes these records.
+            legacyShardKeys = keys;
+        }
+
+        if (meta && !bucketed) {
             markMetaDirty();
 
             for (const providerId of providers.keys()) {
@@ -527,13 +700,35 @@ globalThis.OspreyCacheService = (() => {
         };
     };
 
+    // Drops expired verdicts; returns whether any were dropped.
+    const pruneExpiredVerdicts = (snapshot, now) => {
+        let dirty = false;
+
+        for (const [providerId, provider] of snapshot.providers.entries()) {
+            const allowedDirty = pruneExpiredEntries(provider.allowed, now);
+            const blockedDirty = pruneExpiredEntries(provider.blocked, now);
+
+            if (allowedDirty || blockedDirty) {
+                markProviderDirty(providerId);
+                dirty = true;
+            }
+        }
+        return dirty;
+    };
+
     const resolveLoadingSnapshot = () => {
         const currentPromise = loadSnapshot()
             .then(snapshot => {
                 if (loadingPromise === currentPromise) {
                     cacheSnapshot = snapshot;
                     loadingPromise = null;
+
+                    // Pruned when first loaded rather than at worker start, which often never reads the cache.
+                    if (pruneExpiredVerdicts(snapshot, Date.now())) {
+                        scheduleFlush();
+                    }
                 }
+                /* c8 ignore next -- getSnapshot never passes fresh, so this load is always the current one and has just set cacheSnapshot */
                 return cacheSnapshot || snapshot;
             }).catch(error => {
                 if (loadingPromise === currentPromise) {
@@ -558,19 +753,9 @@ globalThis.OspreyCacheService = (() => {
     };
 
     const cleanupExpired = async () => {
-        const snapshot = await getSnapshot();
         const now = Date.now();
-        let dirty = false;
-
-        for (const [providerId, provider] of snapshot.providers.entries()) {
-            const allowedDirty = pruneExpiredEntries(provider.allowed, now);
-            const blockedDirty = pruneExpiredEntries(provider.blocked, now);
-
-            if (allowedDirty || blockedDirty) {
-                markProviderDirty(providerId);
-                dirty = true;
-            }
-        }
+        // A cache nothing has read yet is pruned when it loads, so it is not loaded here.
+        const dirty = cacheSnapshot !== null && pruneExpiredVerdicts(cacheSnapshot, now);
 
         for (const [key, entry] of processing.entries()) {
             if (entry.exp < now) {
@@ -644,26 +829,51 @@ globalThis.OspreyCacheService = (() => {
             value = value.slice(0, suffixIndex);
         }
 
-        let host = value;
-        let pathPrefix = '';
+        let hostPort = value;
+        let path = '';
         const slashIndex = value.indexOf('/');
 
         if (slashIndex !== -1) {
-            host = value.slice(0, slashIndex);
-            pathPrefix = value.slice(slashIndex);
+            hostPort = value.slice(0, slashIndex);
+            path = value.slice(slashIndex);
         }
 
-        const colonIndex = host.indexOf(':');
-
-        if (colonIndex !== -1) {
-            host = host.slice(0, colonIndex);
-        }
-
-        host = urlService.canonicalizeHostname(host);
-
-        if (!host || !urlService.isAcceptableHost(host)) {
+        // URL parsing would read userinfo or a backslash as a different host, and it silently drops
+        // tabs and newlines, so the entry would match something other than what it shows.
+        if (/[\s@\\]/.test(hostPort) || /[\t\n\r]/.test(path)) {
             return null;
         }
+
+        // Matching ignores the port, so it is dropped, as is any port that would not parse.
+        // An IPv6 literal keeps the colons inside its brackets.
+        const portIndex = hostPort.indexOf(':', hostPort.startsWith('[') ? hostPort.indexOf(']') : 0);
+        const bareHost = portIndex === -1 ? hostPort : hostPort.slice(0, portIndex);
+
+        // Without a host, URL parsing would take the first path segment as one ("http:///x" is x).
+        if (!bareHost) {
+            return null;
+        }
+
+        // The entry is parsed the way navigation URLs are, so its host and path take the same form
+        // as the URLs it is compared with: IPv6 literals stay whole, Unicode hosts become punycode,
+        // and spaces and non-ASCII path characters are percent-encoded. The URL is only parsed, never
+        // requested, so the plain-HTTP scheme carries no transport risk.
+        let parsedEntry;
+
+        try {
+            parsedEntry = new URL(`http://${bareHost}${path}`); // DevSkim: ignore DS137138
+        } catch {
+            return null;
+        }
+
+        const host = urlService.canonicalizeHostname(parsedEntry.hostname);
+
+        if (!urlService.isAcceptableHost(host)) {
+            return null;
+        }
+
+        // Matching lowercases the URL's path, percent-escapes included.
+        let pathPrefix = path ? parsedEntry.pathname.toLowerCase() : '';
 
         if (pathPrefix === '/') {
             pathPrefix = '';
@@ -676,22 +886,30 @@ globalThis.OspreyCacheService = (() => {
         return {host, pathPrefix, includeSubdomains, hadQueryOrFragment};
     };
 
-    const hostMatchesPattern = (urlHost, pattern) =>
-        urlHost === pattern.host || (pattern.includeSubdomains && urlHost.endsWith(`.${pattern.host}`));
+    const matchesPatternPath = (path, pattern) =>
+        !pattern.pathPrefix || path === pattern.pathPrefix || path.startsWith(`${pattern.pathPrefix}/`);
 
-    const matchesManagedPattern = (parsedUrl, pattern) => {
-        const urlHost = urlService.canonicalizeHostname(parsedUrl.hostname);
+    // Patterns grouped by host, so a decision looks up only the URL's host and its parent domains.
+    const indexPatterns = patterns => {
+        const byHost = new Map();
 
-        if (!hostMatchesPattern(urlHost, pattern)) {
-            return false;
-        }
+        for (const pattern of patterns) {
+            const list = byHost.get(pattern.host);
 
-        if (pattern.pathPrefix) {
-            const path = (parsedUrl.pathname || '/').toLowerCase();
-
-            if (path !== pattern.pathPrefix && !path.startsWith(`${pattern.pathPrefix}/`)) {
-                return false;
+            if (list) {
+                list.push(pattern);
+            } else {
+                byHost.set(pattern.host, [pattern]);
             }
+        }
+        return byHost;
+    };
+
+    // An entry that names no valid host is dropped, with a warning so the admin can find it.
+    const keepParsedPattern = pattern => {
+        if (!pattern) {
+            console.warn('OspreyCacheService ignoring invalid managed list entry');
+            return false;
         }
         return true;
     };
@@ -702,7 +920,7 @@ globalThis.OspreyCacheService = (() => {
         const config = policyService ? await policyService.getManagedListConfig() : null;
 
         if (!config) {
-            return {allow: [], block: [], disableUserAllowlist: false};
+            return {allow: new Map(), block: new Map(), disableUserAllowlist: false};
         }
 
         if (parsedManagedCache !== null && parsedManagedCache.source === config) {
@@ -712,17 +930,17 @@ globalThis.OspreyCacheService = (() => {
         const parsed = {
             source: config,
             // Dropping the query would widen an allow entry, so such entries are ignored instead.
-            allow: config.allowlist.map(parseManagedPattern).filter(pattern => {
+            allow: indexPatterns(config.allowlist.map(parseManagedPattern).filter(pattern => {
                 if (pattern?.hadQueryOrFragment) {
                     console.warn('OspreyCacheService ignoring managed allowlist entry with a query or fragment');
                     return false;
                 }
-                return Boolean(pattern);
-            }),
+                return keepParsedPattern(pattern);
+            })),
             // Blocklist entries always cover subdomains: matching more is the safe direction for a
             // block, and it keeps deployments written before exact-host matching fully covered.
-            block: config.blocklist.map(parseManagedPattern).filter(Boolean)
-                .map(pattern => ({...pattern, includeSubdomains: true})),
+            block: indexPatterns(config.blocklist.map(parseManagedPattern).filter(keepParsedPattern)
+                .map(pattern => ({...pattern, includeSubdomains: true}))),
             disableUserAllowlist: config.disableUserAllowlist === true,
         };
 
@@ -730,13 +948,34 @@ globalThis.OspreyCacheService = (() => {
         return parsed;
     };
 
-    const matchesPatternList = (parsedUrl, patterns) => {
-        for (const pattern of patterns) {
-            if (matchesManagedPattern(parsedUrl, pattern)) {
-                return true;
-            }
+    // A pattern matches its own host, and with includeSubdomains also every host under it, so only
+    // the URL's host and the suffixes after each of its dots can name a matching pattern.
+    const matchesPatternIndex = (urlHost, path, byHost) => {
+        if (byHost.size === 0) {
+            return false;
         }
-        return false;
+
+        let suffix = urlHost;
+
+        for (;;) {
+            const patterns = byHost.get(suffix);
+
+            if (patterns) {
+                for (const pattern of patterns) {
+                    if ((suffix === urlHost || pattern.includeSubdomains) && matchesPatternPath(path, pattern)) {
+                        return true;
+                    }
+                }
+            }
+
+            const nextDot = suffix.indexOf('.');
+
+            if (nextDot === -1) {
+                return false;
+            }
+
+            suffix = suffix.slice(nextDot + 1);
+        }
     };
 
     const getManagedListDecision = async url => {
@@ -747,10 +986,13 @@ globalThis.OspreyCacheService = (() => {
         }
 
         const managed = await getParsedManaged();
+        const urlHost = urlService.canonicalizeHostname(parsed.hostname);
+        /* c8 ignore next -- parsed comes from parseHttpUrl, and an http(s) URL's pathname is never empty */
+        const path = (parsed.pathname || '/').toLowerCase();
 
         return {
-            blocked: matchesPatternList(parsed, managed.block),
-            allowed: matchesPatternList(parsed, managed.allow),
+            blocked: matchesPatternIndex(urlHost, path, managed.block),
+            allowed: matchesPatternIndex(urlHost, path, managed.allow),
         };
     };
 
@@ -885,6 +1127,7 @@ globalThis.OspreyCacheService = (() => {
         }
 
         for (let i = 0, len = labels.length; i < len; i++) {
+            /* c8 ignore next 2 -- resolveHostFromInput only passes hosts that isAcceptableHost or parseHttpUrl accepted, which have no empty labels */
             if (labels[i].length === 0) {
                 return false;
             }
@@ -1195,10 +1438,10 @@ globalThis.OspreyCacheService = (() => {
 
             if (protectionResult.blockingResults.has(entry?.outcome)) {
                 providerRecord.blocked.set(lookupKey, {exp: expiry, result: entry.outcome});
-                boundEntryMap(providerRecord.blocked, now);
+                boundEntryMap(providerRecord.blocked, now, expiry);
             } else if (!keepExclusion) {
                 providerRecord.allowed.set(lookupKey, {exp: expiry});
-                boundEntryMap(providerRecord.allowed, now);
+                boundEntryMap(providerRecord.allowed, now, expiry);
             }
 
             markProviderDirty(providerId);
@@ -1208,10 +1451,6 @@ globalThis.OspreyCacheService = (() => {
     };
 
     setInterval(cleanupExpired, 5 * 60 * 1000);
-
-    cleanupExpired().catch(error => {
-        console.warn('OspreyCacheService failed to cleanup on startup', error);
-    });
 
     return Object.freeze({
         matchesGlobalPattern,

@@ -85,6 +85,34 @@ if (typeof importScripts === 'function') {
     const reportLinkBuilder = globalThis.OspreyReportLinkBuilder;
     const resultAggregationService = globalThis.OspreyResultAggregationService;
 
+    // Each warning tab watching for an administrator's approval asks every minute, so the tabs share
+    // one refresh: a recheck joins one in flight, and one within the floor of the last successful
+    // refresh's start reads the config it loaded. A refresh that throws sets no floor.
+    const recheckRefreshFloorMS = 50 * 1000;
+    let recheckRefresh = null;
+    let lastRecheckRefreshStart = -Infinity;
+
+    const refreshForRecheck = () => {
+        if (recheckRefresh) {
+            return recheckRefresh;
+        }
+
+        const startedAt = Date.now();
+
+        if (startedAt - lastRecheckRefreshStart < recheckRefreshFloorMS) {
+            return Promise.resolve();
+        }
+
+        recheckRefresh = policyService.refreshRemoteConfig()
+            .then(() => {
+                lastRecheckRefreshStart = startedAt;
+            })
+            .finally(() => {
+                recheckRefresh = null;
+            });
+        return recheckRefresh;
+    };
+
     const respond = (sendResponse, payload) => {
         if (sendResponse) {
             sendResponse(payload);
@@ -126,6 +154,7 @@ if (typeof importScripts === 'function') {
     ]);
 
     const migratableProviderSettings = Object.freeze({
+        /* c8 ignore next 4 -- no entry in the frozen emergencySettingsMigrations list targets the enabled setting */
         enabled: {
             read: providerState => providerState.enabled,
             apply: (providerId, value) => providerStateStore.applyEmergencySetting(providerId, 'enabled', value),
@@ -136,15 +165,29 @@ if (typeof importScripts === 'function') {
         },
     });
 
+    // Each migration corrects a shipped default once; recording it keeps a later change the user makes
+    // in settings from being reverted on every worker start.
+    const appliedMigrationsKey = 'osprey_applied_emergency_migrations';
+    const migrationId = migration => `${migration.providerId}/${migration.setting}/${migration.value}`;
+
     const runEmergencySettingsMigrations = async () => {
+        /* c8 ignore next 2 -- emergencySettingsMigrations is a frozen, non-empty constant */
         if (emergencySettingsMigrations.length === 0) {
             return;
         }
 
         try {
+            const stored = await browserAPI.storageGet('local', appliedMigrationsKey);
+            const appliedList = stored?.[appliedMigrationsKey];
+            const applied = new Set(Array.isArray(appliedList) ? appliedList : []);
+            const appliedBefore = applied.size;
             const state = await providerStateStore.getState();
 
             for (const migration of emergencySettingsMigrations) {
+                if (applied.has(migrationId(migration))) {
+                    continue;
+                }
+
                 const handler = migratableProviderSettings[migration.setting];
                 const providerState = state?.providers?.[migration.providerId];
 
@@ -156,6 +199,11 @@ if (typeof importScripts === 'function') {
                 if (handler.read(providerState) !== migration.value) {
                     await handler.apply(migration.providerId, migration.value);
                 }
+                applied.add(migrationId(migration));
+            }
+
+            if (applied.size > appliedBefore) {
+                await browserAPI.storageSet('local', {[appliedMigrationsKey]: [...applied]});
             }
         } catch (error) {
             console.error('Failed to apply emergency settings migrations', error);
@@ -202,7 +250,7 @@ if (typeof importScripts === 'function') {
 
             return respondAsync(
                 sendResponse,
-                policyService.refreshRemoteConfig()
+                refreshForRecheck()
                     .then(() => cacheService.getManagedListDecision(message.blockedUrl))
                     .then(decision => ({ok: true, allowed: decision.allowed === true && decision.blocked !== true})),
                 `Failed RECHECK_BLOCKED_URL for tab ${tabId}`,
@@ -350,6 +398,7 @@ if (typeof importScripts === 'function') {
             return;
         }
 
+        /* c8 ignore next 3 -- openWelcomePage catches every failure itself, so it never rejects */
         openWelcomePage().catch(error => {
             console.error('Welcome page handling failed', error);
         });
@@ -415,6 +464,50 @@ if (typeof importScripts === 'function') {
         }
     };
 
+    const removeAlarm = async (alarms, name) => {
+        try {
+            await alarms.clear(name);
+        } catch (error) {
+            console.error(`Failed to clear the ${name} alarm`, error);
+        }
+    };
+
+    // Alarm updates driven by policy run one at a time, so an older policy read cannot re-create an
+    // alarm that a newer one cleared.
+    let alarmUpdateQueue = Promise.resolve();
+
+    const serially = task => {
+        const run = alarmUpdateQueue.then(task);
+        alarmUpdateQueue = run.catch(() => null);
+        return run;
+    };
+
+    const hasRemoteConfigSource = async () => {
+        if (typeof policyService.hasRemoteConfigSource !== 'function') {
+            return true;
+        }
+
+        try {
+            return await policyService.hasRemoteConfigSource();
+        } catch (error) {
+            // Keeping the alarm only costs a wake-up; dropping it would stop a configured install's refresh.
+            console.error('Failed to check for a remote config source', error);
+            return true;
+        }
+    };
+
+    // The hourly refresh has nothing to fetch without a config URL, so its alarm exists only while one is set.
+    const syncRemoteConfigAlarm = alarms => serially(async () => {
+        if (await hasRemoteConfigSource()) {
+            return ensureAlarm(alarms, policyService.remoteConfigAlarmName, policyService.remoteConfigRefreshMinutes);
+        }
+
+        if (typeof alarms?.clear === 'function') {
+            await removeAlarm(alarms, policyService.remoteConfigAlarmName);
+        }
+        return false;
+    });
+
     const setUpRemoteConfig = async (api, freshSession) => {
         if (!policyService || typeof policyService.initRemoteConfig !== 'function') {
             return;
@@ -426,7 +519,7 @@ if (typeof importScripts === 'function') {
             console.error('Failed to load persisted remote config', error);
         }
 
-        const created = await ensureAlarm(api.alarms, policyService.remoteConfigAlarmName, policyService.remoteConfigRefreshMinutes);
+        const created = await syncRemoteConfigAlarm(api.alarms);
 
         // Idle wake-ups use the persisted config; the alarm refreshes it. Fetch now only for a new session or alarm.
         if (await freshSession || created) {
@@ -474,26 +567,84 @@ if (typeof importScripts === 'function') {
         }
     };
 
+    // Both reporting handlers return at once without an endpoint, so their alarms exist only while one
+    // is configured; otherwise they would wake the worker every few minutes for nothing.
+    const applyReportingAlarms = async alarms => {
+        const config = await policyService.getReportingConfig();
+
+        if (!config?.endpoint) {
+            if (typeof alarms?.clear === 'function') {
+                await removeAlarm(alarms, eventLogService.reportFlushAlarmName);
+                await removeAlarm(alarms, eventLogService.heartbeatAlarmName);
+            }
+            return null;
+        }
+        return {
+            flush: await ensureAlarm(alarms, eventLogService.reportFlushAlarmName, eventLogService.reportFlushIntervalMinutes),
+            heartbeat: await ensureAlarm(alarms, eventLogService.heartbeatAlarmName, eventLogService.heartbeatIntervalMinutes),
+        };
+    };
+
+    const syncReportingAlarms = alarms => serially(() => applyReportingAlarms(alarms));
+
     const setUpReporting = async (api, freshSession) => {
         if (!eventLogService || typeof eventLogService.flushToReporting !== 'function') {
             return;
         }
 
-        const createdFlush = await ensureAlarm(api.alarms, eventLogService.reportFlushAlarmName, eventLogService.reportFlushIntervalMinutes);
-        const createdHeartbeat = await ensureAlarm(api.alarms, eventLogService.heartbeatAlarmName, eventLogService.heartbeatIntervalMinutes);
+        const created = await syncReportingAlarms(api.alarms);
+
+        if (!created) {
+            return;
+        }
 
         // Idle wake-ups are covered by the alarms; only report immediately for a new browser session or a new alarm.
-        if (await freshSession || createdHeartbeat) {
+        if (await freshSession || created.heartbeat) {
             runHeartbeat().then(() => {
                 // ignored
             });
         }
 
-        if (await freshSession || createdFlush) {
+        if (await freshSession || created.flush) {
             runFlush().then(() => {
                 // ignored
             });
         }
+    };
+
+    // The reporting endpoint comes from managed policy or the signed remote config; re-check it when either changes.
+    const registerReportingPolicyListener = api => {
+        if (!eventLogService || typeof eventLogService.flushToReporting !== 'function') {
+            return;
+        }
+
+        api.storage?.onChanged?.addListener((changes, area) => {
+            const remoteConfigChanged = area === 'local' && Boolean(changes?.[policyService.remoteConfigStorageKey]);
+
+            if (area !== 'managed' && !remoteConfigChanged) {
+                return;
+            }
+
+            setUpReporting(api, false).catch(error => {
+                console.error('Failed to update reporting alarms', error);
+            });
+        });
+    };
+
+    // A config URL can only come from managed policy. Policy-service refreshes the remote config itself on
+    // that change, so only the alarm is re-checked here. The update logs its own failures and never rejects.
+    const registerRemoteConfigPolicyListener = api => {
+        if (!policyService || typeof policyService.initRemoteConfig !== 'function') {
+            return;
+        }
+
+        api.storage?.onChanged?.addListener((changes, area) => {
+            if (area === 'managed') {
+                syncRemoteConfigAlarm(api.alarms).then(() => {
+                    // ignored
+                });
+            }
+        });
     };
 
     const init = async () => {
@@ -522,6 +673,8 @@ if (typeof importScripts === 'function') {
         });
 
         registerAlarmListeners(api);
+        registerReportingPolicyListener(api);
+        registerRemoteConfigPolicyListener(api);
         navigationService.register();
 
         const freshSession = detectFreshSession();

@@ -144,6 +144,7 @@ globalThis.OspreyProviderCard = (() => {
         const header = event.currentTarget;
         const currentItem = headerContextMap.get(header);
 
+        /* c8 ignore next 3 -- the listener is only added to headers just stored in headerContextMap, which never removes them */
         if (!currentItem) {
             return;
         }
@@ -185,6 +186,7 @@ globalThis.OspreyProviderCard = (() => {
 
     function createProviderLogo(name, logoUrl) {
         const safeName = formHelpers.normalizeProviderName(name) || LangUtil.PROVIDER_NAME_FALLBACK;
+        /* c8 ignore next -- logoUrl comes from providerCatalog.resolveIconUrl, which always returns a string */
         const source = String(logoUrl ?? '').trim();
 
         if (!source) {
@@ -356,6 +358,7 @@ globalThis.OspreyProviderCard = (() => {
 
             providerStateStore.setProviderEnabled(providerId, nextState)
                 .then(() => {
+                    /* c8 ignore next 3 -- no caller passes onStateChanged (createBuiltInCard and createDirectProviderCard omit it) */
                     if (onStateChanged) {
                         onStateChanged();
                     }
@@ -486,7 +489,7 @@ globalThis.OspreyProviderCard = (() => {
         return row;
     }
 
-    function createBlockCategoriesControl(definition, providerState, disabled) {
+    function createBlockCategoriesControl(definition, providerState, isCategoryLocked) {
         const declaredCategories = Array.isArray(definition.blockCategories) ? definition.blockCategories : null;
         const categories = declaredCategories ? declaredCategories.filter(entry => !entry.managedOnly) : null;
 
@@ -497,9 +500,32 @@ globalThis.OspreyProviderCard = (() => {
         const container = createDiv('provider-block-categories');
 
         for (const category of categories) {
-            container.append(createBlockCategoryRow(definition, category, providerState, disabled));
+            container.append(createBlockCategoryRow(definition, category, providerState, isCategoryLocked(category.key)));
         }
         return container;
+    }
+
+    const noManagedFields = Object.freeze({
+        enabled: false,
+        bypassBlockingThreshold: false,
+        blockCategories: Object.freeze({has: () => false}),
+    });
+
+    const allManagedFields = Object.freeze({
+        enabled: true,
+        bypassBlockingThreshold: true,
+        blockCategories: Object.freeze({has: () => true}),
+    });
+
+    // Which controls a policy sets for this provider. A runtime that names the provider as managed
+    // without saying which fields locks them all, as before per-field tracking.
+    function getManagedFields(runtime, providerId) {
+        const fields = runtime?.providerManagedFields?.get(providerId);
+
+        if (fields) {
+            return fields;
+        }
+        return runtime?.providerManagedIds?.has(providerId) ? allManagedFields : noManagedFields;
     }
 
     function applyCommercialDisabledState(item, toggleSwitch) {
@@ -542,16 +568,17 @@ globalThis.OspreyProviderCard = (() => {
         );
 
         const commercialDisabled = Boolean(runtime?.commercialDisabledIds?.has(definition.id));
+        const managed = getManagedFields(runtime, definition.id);
 
         const isDisabled = Boolean(
             commercialDisabled ||
             runtime?.effectiveState?.app?.lockProviderSettings ||
-            runtime?.effectiveState?.app?.disableAllProviders ||
-            runtime?.providerManagedIds?.has(definition.id),
+            runtime?.effectiveState?.app?.disableAllProviders
         );
 
-        const bypassControl = createBypassThresholdControl(definition, providerState, isDisabled);
-        const categoriesControl = createBlockCategoriesControl(definition, providerState, isDisabled);
+        const bypassControl = createBypassThresholdControl(definition, providerState, isDisabled || managed.bypassBlockingThreshold);
+        const categoriesControl = createBlockCategoriesControl(definition, providerState,
+            key => isDisabled || managed.blockCategories.has(key));
 
         body.append(...[
             websiteLink,
@@ -560,7 +587,7 @@ globalThis.OspreyProviderCard = (() => {
         ].filter(node => node !== null));
 
         wireProviderInteractions(item, header, toggleSwitch, definition.id, {
-            disabled: isDisabled,
+            disabled: isDisabled || managed.enabled,
         });
 
         item.append(header, body);
@@ -600,17 +627,21 @@ globalThis.OspreyProviderCard = (() => {
             masterDisabled
         );
 
-        const toggleLocked = Boolean(
+        const managed = getManagedFields(runtime, definition.id);
+        const controlsLocked = Boolean(
             commercialDisabled ||
             runtime?.effectiveState?.app?.lockProviderSettings ||
-            masterDisabled ||
-            runtime?.providerManagedIds?.has(definition.id),
+            masterDisabled
         );
+        const toggleLocked = controlsLocked || managed.enabled;
 
         const providerName = formHelpers.normalizeProviderName(definition.displayName) || definition.id;
 
+        // The key as the field shows it; apply compares against this, not the raw stored value.
+        const displayedApiKey = formHelpers.sanitizeMultiline(savedApiKey, formHelpers.maxAPIKeyLength);
+
         const passwordField = formHelpers.createPasswordField({
-            value: formHelpers.sanitizeMultiline(savedApiKey, formHelpers.maxAPIKeyLength),
+            value: displayedApiKey,
             dataset: {field: 'apiKey'},
         });
 
@@ -628,7 +659,7 @@ globalThis.OspreyProviderCard = (() => {
 
         const syncApplyState = () => {
             const currentInputValue = formHelpers.sanitizeMultiline(passwordField.input.value, formHelpers.maxAPIKeyLength);
-            setActionButtonState(applyButton, currentInputValue !== savedApiKey, 'is-changed');
+            setActionButtonState(applyButton, !fieldsLocked && currentInputValue !== displayedApiKey, 'is-changed');
         };
 
         passwordField.input.addEventListener('input', syncApplyState, passiveListenerOptions);
@@ -670,7 +701,7 @@ globalThis.OspreyProviderCard = (() => {
             'provider-website-link', definition.id, `${providerName}, ${LangUtil.WEBSITE_LINK}`,
             LangUtil.OPEN_PROVIDER_WEBSITE);
 
-        const bypassControl = createBypassThresholdControl(definition, providerState, toggleLocked);
+        const bypassControl = createBypassThresholdControl(definition, providerState, controlsLocked || managed.bypassBlockingThreshold);
 
         body.append(...[
             websiteLink,

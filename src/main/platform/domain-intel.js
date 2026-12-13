@@ -171,6 +171,13 @@ globalThis.OspreyDomainIntel = (() => {
 
             bias = k2 + Math.floor(36 * delta / (delta + 38));
             n += Math.floor(i / len);
+
+            // RFC 3492's overflow checks: a crafted label can decode past the Unicode range, which
+            // String.fromCodePoint rejects. Treat it as invalid punycode and keep the label as-is.
+            if (n > 0x10FFFF) {
+                return null;
+            }
+
             i %= len;
             output.splice(i, 0, n);
             i++;
@@ -178,10 +185,14 @@ globalThis.OspreyDomainIntel = (() => {
         return String.fromCodePoint(...output);
     };
 
+    // RFC 1035 caps a DNS label at 63 octets, so a longer one never resolves. URL parsing still
+    // accepts it, and decoding costs the square of its length, so it is kept as-is.
+    const maxLabelLength = 63;
+
     const decodeHost = hostname => {
         const lower = String(hostname || '').toLowerCase();
         return lower.split('.').map(label => {
-            if (!label.startsWith('xn--')) {
+            if (!label.startsWith('xn--') || label.length > maxLabelLength) {
                 return label;
             }
 
@@ -190,10 +201,27 @@ globalThis.OspreyDomainIntel = (() => {
         }).join('.');
     };
 
+    // An IP literal has no name to imitate or generate. URL parsing writes IPv4 as dotted decimal.
+    const isIpLiteral = hostname => {
+        const host = String(hostname || '').replace(/\.$/, '');
+        return host.startsWith('[') || /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    };
+
+    // Vowel letters of the scripts that write vowels; accents are stripped before matching.
+    const regexVowel = /[aeiouаеиоуыэюяіїєαεηιουω]/g;
+    const regexMark = /\p{M}/gu;
+    const regexLetter = /\p{L}/gu;
+    const regexVoweledScript = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
+    const regexConsonantRun = /[bcdfghjklmnpqrstvwxz]{5,}/;
+
     /**
      * Shannon-entropy and shape heuristic for DGA-looking hostnames; a score from 0 to 1.
      */
     const dgaScore = hostname => {
+        if (isIpLiteral(hostname)) {
+            return 0;
+        }
+
         const label = registrable(hostname).split('.')[0] || '';
 
         if (label.length < 8) {
@@ -214,15 +242,43 @@ globalThis.OspreyDomainIntel = (() => {
         }
 
         const digits = (label.match(/[0-9]/g) || []).length / label.length;
-        const vowels = (label.match(/[aeiou]/g) || []).length / label.length;
-        const consonantRun = (new RegExp(/[bcdfghjklmnpqrstvwxz]{5,}/).exec(label) || [''])[0].length;
+        const bare = label.normalize('NFD').replace(regexMark, '');
+        const vowels = (bare.match(regexVowel) || []).length / [...bare].length;
+        // Scripts without separate vowel letters (CJK, Arabic, Hebrew) say nothing through this signal.
+        const voweledScript = (bare.match(regexLetter) || []).every(ch => regexVoweledScript.test(ch));
+        const consonantRun = (regexConsonantRun.exec(label) || [''])[0].length;
 
         let score = 0;
         score += entropy > 3.4 ? 0.4 : entropy > 3.0 ? 0.2 : 0;
         score += digits > 0.3 ? 0.2 : 0;
-        score += vowels < 0.15 ? 0.2 : 0;
+        score += voweledScript && vowels < 0.15 ? 0.2 : 0;
         score += consonantRun >= 5 ? 0.2 : 0;
         return Math.min(1, score);
+    };
+
+    // The protected-domain list changes only when policy does, and the runtime hands over the same
+    // array until then, so each list's targets and their skeletons are worked out once.
+    const preparedTargets = new WeakMap();
+
+    const prepareTargets = protectedDomains => {
+        if (!Array.isArray(protectedDomains)) {
+            return [];
+        }
+
+        let prepared = preparedTargets.get(protectedDomains);
+
+        if (!prepared) {
+            prepared = protectedDomains.map(raw => registrable(String(raw || '').toLowerCase())).filter(Boolean)
+                .map(target => {
+                    const base = target.split('.')[0];
+                    return {
+                        target, skeleton: skeleton(target), base, baseSkeleton: skeleton(base),
+                        cap: base.length >= 9 ? 2 : 1,
+                    };
+                });
+            preparedTargets.set(protectedDomains, prepared);
+        }
+        return prepared;
     };
 
     /**
@@ -231,30 +287,30 @@ globalThis.OspreyDomainIntel = (() => {
      * under block mode), 'mixed_script', or 'dga'.
      */
     const analyze = (hostname, protectedDomains) => {
-        const decoded = decodeHost(hostname);
-        const host = registrable(decoded);
-        const hostSkeleton = skeleton(host);
-        const list = Array.isArray(protectedDomains) ? protectedDomains : [];
-        const targets = list.map(raw => registrable(String(raw || '').toLowerCase())).filter(Boolean);
-
-        // A protected domain is never a lookalike, including of another protected domain
-        // earlier in the list, so check the whole list before comparing against any entry.
-        if (targets.includes(host)) {
+        if (isIpLiteral(hostname)) {
             return null;
         }
 
-        for (const target of targets) {
-            const targetSkeleton = skeleton(target);
+        const decoded = decodeHost(hostname);
+        const host = registrable(decoded);
+        const hostSkeleton = skeleton(host);
+        const targets = prepareTargets(protectedDomains);
 
+        // A protected domain is never a lookalike, including of another protected domain
+        // earlier in the list, so check the whole list before comparing against any entry.
+        if (targets.some(entry => entry.target === host)) {
+            return null;
+        }
+
+        const base = host.split('.')[0];
+        const baseSkeleton = skeleton(base);
+
+        for (const {target, skeleton: targetSkeleton, base: targetBase, baseSkeleton: targetBaseSkeleton, cap} of targets) {
             if (hostSkeleton === targetSkeleton) {
                 return {kind: 'protected_lookalike', target, detail: 'homograph'};
             }
 
-            const base = host.split('.')[0];
-            const targetBase = target.split('.')[0];
-            const cap = targetBase.length >= 9 ? 2 : 1;
-
-            if (base !== targetBase && editDistance(skeleton(base), skeleton(targetBase), cap) <= cap) {
+            if (base !== targetBase && editDistance(baseSkeleton, targetBaseSkeleton, cap) <= cap) {
                 return {kind: 'protected_lookalike', target, detail: 'edit_distance'};
             }
         }

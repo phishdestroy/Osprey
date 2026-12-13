@@ -76,6 +76,7 @@ globalThis.OspreyCatalogValidator = (() => {
     };
 
     const isPrivateHost = hostname => {
+        /* c8 ignore next 3 -- both callers pass the hostname of a parsed http: URL, which is never empty */
         const host = String(hostname || '').toLowerCase();
 
         if (!host) {
@@ -132,40 +133,41 @@ globalThis.OspreyCatalogValidator = (() => {
         set.add(value);
     };
 
-    const cacheUrlResult = (strValue, isValid) => {
-        if (urlValidationCache.size >= 2048) {
-            urlValidationCache.clear();
+    // Returns why the URL is rejected (to follow the field label), or '' when it is accepted.
+    const findUrlProblem = strValue => {
+        let parsed;
+
+        try {
+            parsed = new URL(strValue);
+        } catch {
+            return 'must be a valid URL';
         }
-        urlValidationCache.set(strValue, isValid);
+
+        if (!validProtocols.has(parsed.protocol)) {
+            return 'uses an unsupported protocol';
+        }
+
+        if (parsed.protocol === 'http:' && !isPrivateHost(parsed.hostname)) {
+            return 'must use https for non-private hosts';
+        }
+        return '';
     };
 
     const ensureUrl = (label, value) => {
         const strValue = String(value || '');
+        let problem = urlValidationCache.get(strValue);
 
-        if (urlValidationCache.has(strValue)) {
-            if (!urlValidationCache.get(strValue)) {
-                fail(`${label} must be a valid URL`);
+        if (problem === undefined) {
+            problem = findUrlProblem(strValue);
+
+            if (urlValidationCache.size >= 2048) {
+                urlValidationCache.clear();
             }
-            return;
+            urlValidationCache.set(strValue, problem);
         }
 
-        try {
-            const parsed = new URL(strValue);
-
-            if (!validProtocols.has(parsed.protocol)) {
-                cacheUrlResult(strValue, false);
-                fail('unsupported protocol');
-            }
-
-            if (parsed.protocol === 'http:' && !isPrivateHost(parsed.hostname)) {
-                cacheUrlResult(strValue, false);
-                fail(`${label} must use https for non-private hosts`);
-            }
-
-            cacheUrlResult(strValue, true);
-        } catch {
-            cacheUrlResult(strValue, false);
-            fail(`${label} must be a valid URL`);
+        if (problem) {
+            fail(`${label} ${problem}`);
         }
     };
 
@@ -226,6 +228,13 @@ globalThis.OspreyCatalogValidator = (() => {
         requireOneOf(String(rule.operator || 'equals'), validRuleOperators, `Invalid response rule operator for ${definition.id}`);
         requireString(rule.result, `Response rule result missing for ${definition.id}`);
 
+        // The rule engine skips a condition it cannot parse, so a typo would make a block rule
+        // never match. Without the engine loaded the condition cannot be checked, so it is refused.
+        if (rule.condition !== undefined && (typeof rule.condition !== 'string' ||
+            rule.condition.trim() && !globalThis.OspreyResponseRuleEngine?.parseCondition?.(rule.condition))) {
+            fail(`Invalid response rule condition for ${definition.id}`);
+        }
+
         if (String(rule.operator || '') === 'regex') {
             const pattern = String(rule.value == null ? '' : rule.value);
 
@@ -233,8 +242,11 @@ globalThis.OspreyCatalogValidator = (() => {
                 fail(`Unsafe response rule regex for ${definition.id}`);
             }
 
+            // Constructing the RegExp is the check: an invalid pattern throws.
             try {
+                // jshint -W031
                 new RegExp(pattern);
+                // jshint +W031
             } catch {
                 fail(`Invalid response rule regex for ${definition.id}`);
             }

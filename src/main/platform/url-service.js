@@ -42,6 +42,10 @@ globalThis.OspreyUrlService = (() => {
     const canonicalizeHostnameCache = new BoundedCache(4096);
     const normalizeUrlCache = new BoundedCache(4096);
 
+    // The caches bound their entry count, not their size, and a page can navigate to URLs of up to
+    // 2 MB, so longer values are worked out on each call rather than kept.
+    const maxCachedLength = 4096;
+
     const regexTrailingDots = /\.+$/;
     const regexIPvFour = /^\d+\.\d+\.\d+\.\d+$/;
     const regexIPvSix = /^\[|]$/g;
@@ -119,7 +123,9 @@ globalThis.OspreyUrlService = (() => {
             result = result.slice(4);
         }
 
-        canonicalizeHostnameCache.setToMap(hostname, result);
+        if (hostname.length <= maxCachedLength) {
+            canonicalizeHostnameCache.setToMap(hostname, result);
+        }
         return result;
     };
 
@@ -183,6 +189,7 @@ globalThis.OspreyUrlService = (() => {
         const protocol = url.protocol;
         const port = url.port;
 
+        /* c8 ignore next 2 -- WHATWG URL never reports the scheme's default port (the parser and the port and protocol setters drop it), so this never matches */
         if (protocol === 'https:' && port === '443' || protocol === 'http:' && port === '80') {
             url.port = '';
         }
@@ -234,16 +241,16 @@ globalThis.OspreyUrlService = (() => {
         }
 
         const normalized = toComparableUrl(value);
+        let result = null;
 
-        if (!normalized) {
-            normalizeUrlCache.setToMap(cacheKey, null);
-            return null;
+        if (normalized) {
+            normalized.hash = '';
+            result = normalized.href;
         }
 
-        normalized.hash = '';
-
-        const result = normalized.href;
-        normalizeUrlCache.setToMap(cacheKey, result);
+        if (cacheKey.length <= maxCachedLength) {
+            normalizeUrlCache.setToMap(cacheKey, result);
+        }
         return result;
     };
 
@@ -367,6 +374,7 @@ globalThis.OspreyUrlService = (() => {
             return false;
         }
 
+        /* c8 ignore next 2 -- WHATWG URL never reports the scheme's default port, so the '80'/'443' tests are always false */
         const lPort = left.port === '80' && left.protocol === 'http:' || left.port === '443' && left.protocol === 'https:' ? '' : left.port;
         const rPort = right.port === '80' && right.protocol === 'http:' || right.port === '443' && right.protocol === 'https:' ? '' : right.port;
         return lPort === rPort;

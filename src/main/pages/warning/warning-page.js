@@ -116,9 +116,10 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
     };
 
+    /* c8 ignore next 2 -- normalize always returns a non-empty messageKeys entry, so the FAILED and 'failed' fallbacks never apply */
     const resultName = result => LangUtil[String(protectionResult.normalize(result) || protectionResult.resultTypes.FAILED).toUpperCase()] || LangUtil.FAILED;
     const resultNameEnglish = result => protectionResult.messageKeys[protectionResult.normalize(result)] || 'failed';
-    const isKnownResult = result => Boolean(protectionResult.messageKeys[protectionResult.normalize(result)]);
+    const isKnownResult = result => protectionResult.isKnown(result);
     const parseOriginParam = raw => typeof raw === 'string' && /^[A-Za-z0-9_-]+$/.test(raw) ? raw : protectionResult.Origin.UNKNOWN;
 
     function setTextContent(element, value) {
@@ -168,6 +169,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         try {
             const parsed = new URL(rawValue);
 
+            /* c8 ignore next 3 -- http(s) URLs with an empty host fail to parse, so a parsed one always has a hostname */
             if (!parsed.hostname) {
                 return null;
             }
@@ -195,6 +197,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         const result = protectionResult.normalize(fields.result);
         const origin = parseOriginParam(fields.origin);
         const blockedUrl = typeof fields.blockedUrl === 'string' && fields.blockedUrl.length > 0 ? fields.blockedUrl : null;
+        /* c8 ignore next -- every caller passes actionable (parsePageContext, the authoritative URL update, or a spread of a built context) */
         const actionable = fields.actionable ?? Boolean(blockedUrl);
         const reportable = origin !== protectionResult.Origin.UNKNOWN;
         const resultTextEN = resultNameEnglish(result);
@@ -314,6 +317,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     }
 
     function applyOriginVisuals(origin) {
+        /* c8 ignore next 2 -- origin is currentOrigin, which parseOriginParam always makes a string */
         const definition = typeof origin === 'string' ? providerCatalog.getDefinition(origin) : null;
         const systemName = typeof origin === 'string' ? resolveProviderName(origin) : LangUtil.UNKNOWN_ORIGIN;
 
@@ -384,9 +388,10 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
 
         const nextPrimaryOrigin = typeof response?.primaryOrigin === 'string' ? response.primaryOrigin : null;
-        const nextPrimaryResult = typeof response?.primaryResult === 'string' ? protectionResult.normalize(response.primaryResult) : null;
+        // Checked before normalizing, which would turn an unrecognized result into 'failed'.
+        const nextPrimaryResult = isKnownResult(response?.primaryResult) ? protectionResult.normalize(response.primaryResult) : null;
 
-        if (nextPrimaryOrigin && nextPrimaryResult && currentContext && nextPrimaryOrigin !== currentContext.origin && isKnownResult(nextPrimaryResult)) {
+        if (nextPrimaryOrigin && nextPrimaryResult && currentContext && nextPrimaryOrigin !== currentContext.origin) {
             syncPrimaryContext(nextPrimaryOrigin, nextPrimaryResult);
         }
 
@@ -625,6 +630,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     }
 
     function syncActionVisibility() {
+        /* c8 ignore next 3 -- every caller runs after initialize sets currentContext, which is never cleared */
         if (!currentContext) {
             return;
         }
@@ -641,7 +647,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         const canProceed = canAct && !managedBlock;
         const canContinue = canProceed && contextKnown === true;
 
-        const canReport = canAct === true && currentContext.reportable === true &&
+        // HideWarningReportButton alone decides Report; HideWarningProceedButton covers the proceed actions.
+        const canReport = currentContext.actionable === true && currentContext.reportable === true &&
             !appState?.hideWarningReportButton && currentContext.cachedReportUrl !== null;
 
         setButtonState(domElements.reportWebsite, canReport, canReport);
@@ -649,7 +656,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         setButtonState(domElements.allowWebsite, canAllow, canAllow);
         setButtonState(domElements.continueButton, canContinue, canContinue);
         setButtonState(domElements.backButton, true, true);
-        setElementVisibility(domElements.reportBreakpoint, canReport && canAct);
+        // The break only separates Report from Allow.
+        setElementVisibility(domElements.reportBreakpoint, canReport && canAllow);
     }
 
     function applyNextBlockedContext(nextContext) {
@@ -712,6 +720,9 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
     let approvalWatchTimer = null;
     let approvalWatchAttempts = 0;
+    let approvalWatchUrl = '';
+    let approvalVisibilityListenerAdded = false;
+    let approvalCheckInFlight = false;
 
     const approvalWatchIntervalMS = 60000;
     const approvalWatchMaxAttempts = 60;
@@ -723,6 +734,44 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
     }
 
+    // One check at a time, so a check on showing the tab and a timer tick cannot both resume the URL.
+    async function checkApproval() {
+        if (approvalCheckInFlight) {
+            return;
+        }
+
+        approvalCheckInFlight = true;
+        const blockedUrl = approvalWatchUrl;
+
+        try {
+            const response = await browserAPI.runtimeSendMessage({
+                messageType: messages.RECHECK_BLOCKED_URL,
+                blockedUrl,
+            });
+
+            if (response?.ok === true && response.allowed === true) {
+                const navigation = await sendNavigationMessage(buildActionMessage(messages.CONTINUE_TO_WEBSITE));
+
+                if (navigation?.ok === true && navigation.navigated === true) {
+                    stopApprovalWatch();
+                } else {
+                    console.warn('WarningPage approval watch could not resume the blocked URL', navigation);
+                }
+            }
+        } catch (error) {
+            console.warn('WarningPage approval watch check failed', error);
+        } finally {
+            approvalCheckInFlight = false;
+        }
+    }
+
+    // A hidden tab skips its checks; showing it checks at once rather than at the next tick.
+    function checkApprovalWhenShown() {
+        if (approvalWatchTimer !== null && document.visibilityState === 'visible') {
+            checkApproval();
+        }
+    }
+
     function startApprovalWatch() {
         const blockedUrl = typeof currentContext?.blockedUrl === 'string' ? currentContext.blockedUrl : '';
 
@@ -731,6 +780,12 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
 
         approvalWatchAttempts = 0;
+        approvalWatchUrl = blockedUrl;
+
+        if (!approvalVisibilityListenerAdded) {
+            approvalVisibilityListenerAdded = true;
+            document.addEventListener('visibilitychange', checkApprovalWhenShown);
+        }
 
         approvalWatchTimer = setInterval(async () => {
             approvalWatchAttempts++;
@@ -740,23 +795,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
                 return;
             }
 
-            try {
-                const response = await browserAPI.runtimeSendMessage({
-                    messageType: messages.RECHECK_BLOCKED_URL,
-                    blockedUrl,
-                });
-
-                if (response?.ok === true && response.allowed === true) {
-                    const navigation = await sendNavigationMessage(buildActionMessage(messages.CONTINUE_TO_WEBSITE));
-
-                    if (navigation?.ok === true && navigation.navigated === true) {
-                        stopApprovalWatch();
-                    } else {
-                        console.warn('WarningPage approval watch could not resume the blocked URL', navigation);
-                    }
-                }
-            } catch (error) {
-                console.warn('WarningPage approval watch check failed', error);
+            if (document.visibilityState === 'visible') {
+                await checkApproval();
             }
         }, approvalWatchIntervalMS);
     }
