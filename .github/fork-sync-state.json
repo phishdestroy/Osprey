@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-14T21:35:32.664489+00:00",
+  "checked_at": "2026-12-16T15:38:05.164280+00:00",
   "upstream": "OspreyProject/Osprey",
   "upstream_branch": "main",
-  "upstream_commit": "18b972fe7f921a32b4ab71870f0a87d2f6f83f95",
+  "upstream_commit": "356f9d123d1d23812993df12a42953caaa8279f2",
   "version": 1,
   "workflow_policy": "preserve fork workflows; never import upstream workflows"
 }
