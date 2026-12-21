@@ -102,6 +102,21 @@ globalThis.OspreyFormHelpers = (() => {
         return element;
     }
 
+    // A hostname split after each dot with <wbr>, so a narrow row wraps it between labels
+    // ("my-bank-portal." / "co.uk") rather than inside one, where people read it to judge it.
+    function hostnameNodes(hostname) {
+        const parts = String(hostname).split(/(?<=\.)/);
+        const nodes = [];
+
+        for (let i = 0, len = parts.length; i < len; i++) {
+            if (i > 0) {
+                nodes.push(document.createElement('wbr'));
+            }
+            nodes.push(parts[i]);
+        }
+        return nodes;
+    }
+
     function createClassElement(tagName, className, ...children) {
         return createElement(tagName, {className}, ...children);
     }
@@ -242,9 +257,77 @@ globalThis.OspreyFormHelpers = (() => {
         return {wrapper, input};
     }
 
+    let confirmPanelCount = 0;
+
+    // Actions that erase or replace many settings or entries at once ask first, in a panel below their
+    // button, like Always allow on the warning page. Focus moves to the question rather than a button,
+    // so a repeated Enter or Space confirms nothing; Cancel or Escape closes it and returns focus.
+    function createConfirmPanel(trigger, confirmLabel, onConfirm) {
+        confirmPanelCount++;
+        const id = `confirm-panel-${confirmPanelCount}`;
+        const text = createElement('p', {className: 'confirm-panel-text', id: `${id}-text`});
+        const details = createClassElement('ul', 'confirm-panel-details');
+
+        const confirmButton = createElement('button', {
+            type: 'button',
+            className: 'reset-btn reset-all-btn confirm-panel-confirm',
+            textContent: confirmLabel,
+        });
+
+        const cancelButton = createElement('button', {
+            type: 'button',
+            className: 'reset-btn reset-providers-btn confirm-panel-cancel',
+            textContent: LangUtil.CANCEL_BUTTON,
+        });
+
+        const panel = createElement('div', {
+            id,
+            className: 'confirm-panel',
+            role: 'group',
+            tabIndex: -1,
+            hidden: true,
+            attributes: {'aria-labelledby': text.id},
+        }, text, details, createClassElement('div', 'confirm-panel-actions', confirmButton, cancelButton));
+
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-controls', id);
+
+        const close = () => {
+            panel.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.focus();
+        };
+
+        confirmButton.addEventListener('click', () => {
+            close();
+            onConfirm();
+        });
+
+        cancelButton.addEventListener('click', close);
+
+        panel.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                close();
+            }
+        });
+
+        const open = (message, detailLines = []) => {
+            text.textContent = message;
+            details.replaceChildren(...detailLines.map(line => createTextElement('li', 'confirm-panel-detail', line)));
+            details.hidden = detailLines.length === 0;
+            panel.hidden = false;
+            trigger.setAttribute('aria-expanded', 'true');
+            panel.focus();
+        };
+        return {panel, open};
+    }
+
     return Object.freeze({
         maxAPIKeyLength,
         createElement,
+        hostnameNodes,
+        createConfirmPanel,
         sanitizeMultiline,
         normalizeProviderName,
         normalizeApiKey,

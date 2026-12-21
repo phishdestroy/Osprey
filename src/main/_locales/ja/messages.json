@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "ja"
+  },
   "extensionName": {
     "message": "Osprey: ブラウザ保護"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey がこのウェブサイトへのアクセスをブロックしました。続行するのは安全ではありません。"
+  },
+  "precautionWarningTitle": {
+    "message": "このウェブサイトは危険な可能性があります"
+  },
+  "suspiciousRecommendation": {
+    "message": "保護プロバイダーがこのウェブサイトを疑わしいと判定しましたが、有害であることは確認されていません。"
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "このウェブサイトは最近登録されたもので、詐欺によく見られる特徴です。"
+  },
+  "dynamicDnsRecommendation": {
+    "message": "このウェブサイトはダイナミック DNS サービスを使用しています。詐欺師が使うことがあるサービスです。"
   },
   "supportContactLabel": {
     "message": "お困りですか？"
@@ -45,7 +60,24 @@
     "message": "このウェブサイトを安全として報告"
   },
   "allowWebsite": {
-    "message": "ウェブサイトを除外リストに追加"
+    "message": "このウェブサイトを常に許可"
+  },
+  "allowWebsiteConfirm": {
+    "message": "$host$ を常に許可しますか？Osprey はこのウェブサイトとそのサブドメインを今後チェックしません。設定の「$page$」で元に戻せます。",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "常に許可"
+  },
+  "cancelButton": {
+    "message": "キャンセル"
   },
   "backButton": {
     "message": "安全な場所に戻る"
@@ -90,10 +122,10 @@
     "message": "ダイナミック DNS ドメイン"
   },
   "clearAllowedWebsites": {
-    "message": "除外したウェブサイトをすべて消去"
+    "message": "すべての除外を消去"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "除外したウェブサイトをすべて消去しました。"
+    "message": "すべての除外を消去しました。"
   },
   "settingsTitle": {
     "message": "設定"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "保護プロバイダー"
   },
+  "providersThresholdNote": {
+    "message": "2 つのプロバイダーが検出するとウェブサイトはブロックされます。その脅威を確認するプロバイダーが 4 つ未満の場合は 1 つで十分です。"
+  },
   "resetDefaultProviders": {
     "message": "保護プロバイダーをリセット"
   },
   "resetAll": {
     "message": "すべてリセット"
+  },
+  "clearAllConfirm": {
+    "message": "除外したウェブサイトと無視した警告をすべて削除しますか？この操作は元に戻せません。"
+  },
+  "clearAllConfirmButton": {
+    "message": "すべて削除"
+  },
+  "resetAllConfirm": {
+    "message": "すべての設定を既定値にリセットしますか？保存されている API キーも削除されます。ほかの設定のコピーを残すには、先にエクスポートしてください。"
+  },
+  "resetAllConfirmButton": {
+    "message": "すべての設定をリセット"
+  },
+  "importConfirm": {
+    "message": "$FILE$ の設定をインポートしますか？ファイルに含まれる各プロバイダーとオプションについて、現在の選択が置き換えられます。現在の設定のコピーを残すには、先にエクスポートしてください。",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "設定をインポート"
+  },
+  "providerOptionsLabel": {
+    "message": "$PROVIDER$ のオプション",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API キー"
@@ -114,7 +182,7 @@
     "message": "ブロックしきい値を無視"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "有効にすると、このプロバイダーがフラグを付けたドメインは、2 つのプロバイダーのしきい値を回避して直ちにブロックされます。これにより誤検知が増える可能性があります。"
+    "message": "このプロバイダーが検出したウェブサイトは、他のプロバイダーが検出しなくてもブロックされます。誤検出が増える可能性があります。"
   },
   "blockNewlyRegistered": {
     "message": "最近登録されたドメインをブロック"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "適用"
   },
-  "officialPartnerTitle": {
-    "message": "公式パートナー"
+  "indicatorPartner": {
+    "message": "Osprey の公式パートナー。"
   },
-  "indicatorIpProtected": {
-    "message": "IP アドレス保護済み"
+  "indicatorIpHidden": {
+    "message": "Osprey のサーバー経由でチェックされるため、プロバイダーにはあなたの IP アドレスが見えません。"
   },
   "showApiKey": {
     "message": "API キーを表示"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "保存に失敗しました。"
   },
+  "toastDismissLabel": {
+    "message": "閉じる"
+  },
   "toastDefaultProvidersRestored": {
     "message": "保護プロバイダーを復元しました。"
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "プロバイダーの状態の更新に失敗しました。"
   },
-  "statusHeadingSecure": {
-    "message": "あなたは保護されています"
+  "statusHeadingOn": {
+    "message": "保護はオンです"
   },
   "statusHeadingNoProviders": {
     "message": "有効なプロバイダーがありません"
   },
   "statusIconAltProtected": {
     "message": "保護済み"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey はこのウェブサイトをチェックしています。"
+  },
+  "siteStatusExcluded": {
+    "message": "このウェブサイトは除外しているため、Osprey はチェックしません。"
+  },
+  "siteStatusAdminAllowed": {
+    "message": "組織がこのウェブサイトを許可しているため、Osprey はチェックしません。"
+  },
+  "siteStatusInternal": {
+    "message": "これはローカル ネットワークのアドレスのため、Osprey はプロバイダーに送信しません。"
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey がチェックするのはウェブサイトのみで、このページは対象外です。"
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey はこのウェブサイトをブロックしました。"
   },
   "providersEnabledCount": {
     "message": "$enabled$ / $total$ 個のプロバイダーが有効",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "ライト/ダークモードを切り替え"
   },
+  "welcomeButtonLabel": {
+    "message": "ようこそページを開く"
+  },
   "unknownOrigin": {
     "message": "不明"
   },
@@ -209,7 +301,7 @@
     "message": "プロバイダー"
   },
   "navProviders": {
-    "message": "プロバイダー"
+    "message": "保護"
   },
   "navExclusions": {
     "message": "除外リスト"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "除外したウェブサイト"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey はこれらのウェブサイトとそのサブドメインをチェックしません。"
+  },
   "bypassesLabel": {
     "message": "無視した警告"
+  },
+  "bypassesDescription": {
+    "message": "警告が表示されたにもかかわらずアクセスしたウェブサイトです。各項目は $DURATION$後に自動的に期限切れになります。",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "追加"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "除外したウェブサイトの管理は管理者によって無効にされています。"
+  },
+  "exclusionsDisabledNote": {
+    "message": "管理者が除外したウェブサイトを無効にしているため、以下のウェブサイトは引き続きチェックされます。"
   },
   "exclusionsLoadError": {
     "message": "除外したウェブサイトを読み込めませんでした。このページを開き直してください。"
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "情報"
+  },
+  "backupAndResetLabel": {
+    "message": "バックアップとリセット"
   },
   "aboutVersion": {
     "message": "バージョン $ver$",
@@ -332,48 +442,51 @@
     "message": "すべての保護プロバイダーを有効にしました。"
   },
   "welcomeTitle": {
-    "message": "Osprey へようこそ"
-  },
-  "welcomeIntro": {
-    "message": "Osprey の保護が有効になりました。他に何もする必要はありません。"
+    "message": "Osprey: ブラウザ保護へようこそ"
   },
   "welcomeWhyHeading": {
-    "message": "なぜ必要なの？"
+    "message": "Osprey は何をするの？"
   },
   "welcomeWhyBody": {
-    "message": "偽物のウェブサイトがあります。銀行や配送会社、Instagram のようなオンラインサービスになりすまして、パスワードや銀行情報、個人情報を盗もうとします。こうした偽サイトは本物そっくりに見えることがあります。Osprey はそのうち最大 99% を開く前にブロックし、安全に閲覧できるようにします。"
+    "message": "Osprey は、詐欺サイトやフィッシング攻撃などの危険なウェブサイトをブロックします。銀行や宅配業者になりすました偽サイトへのリンクが送られてきても、あなたが情報を入力する前に Osprey がブロックします。"
   },
   "welcomeHowHeading": {
     "message": "どうやって動くの？"
   },
-  "welcomeHowStep1": {
-    "message": "いつもと同じようにインターネットを使ってください。"
-  },
   "welcomeHowStep2": {
-    "message": "危険なサイトを開こうとすると、Osprey がそれをブロックして、代わりに警告ページを表示します。"
+    "message": "Osprey は、閲覧中に開くすべてのリンクを、有効にした保護プロバイダーで確認します。危険なサイトを開こうとすると、Osprey はそのサイトが開かないようにして、代わりに次のような警告ページを表示します："
   },
-  "welcomeHowStep3": {
-    "message": "「安全な場所に戻る」ボタンを押すと、危険なサイトが閉じます。"
+  "welcomePrivacyBody": {
+    "message": "Osprey が収集するのは、あなたを保護するために必要な最小限のデータだけです。データを販売することはなく、どのサイトもあなたと結び付けることはできません。すべてのリクエストは、あなたの IP アドレスではなく、Osprey のプロキシサーバーの IP アドレスから送信されます。"
   },
-  "welcomeSafeHeading": {
-    "message": "安全なサイトには影響しません"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey は危険と分かっているサイトにだけ介入します。それ以外はすべて普段どおりに動きます。"
+  "welcomePrivacyMore": {
+    "message": "詳しくは $LINK$ をご覧ください。",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "プライバシーポリシー"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Osprey はどこにあるの？"
+    "message": "動いているかどうかは、どうやってわかるの？"
   },
   "welcomeIconBody": {
-    "message": "Osprey はバックグラウンドで静かに動いています。アイコンはブラウザーの上の隅にあります（見当たらない場合はパズルピースのアイコンをクリックしてください）。クリックすると保護されていることを確認できます。"
+    "message": "このページが表示されているなら、Osprey はすでにバックグラウンドで静かに動いています。設定を変更したり、ウェブサイトを除外リストに追加したりするには、ブラウザ右上のパズルのピースのアイコンをクリックすると Osprey のアイコンが見つかります。"
   },
   "welcomeWarningPreviewAlt": {
     "message": "警告ページの例"
   },
   "welcomeDoneButton": {
-    "message": "わかりました"
+    "message": "このページを閉じる"
   },
-  "welcomeLearnMore": {
-    "message": "詳しくは公式サイトへ"
+  "policyWarningTitle": {
+    "message": "このサイトは組織のポリシーによってブロックされています"
+  },
+  "managedBlocklistName": {
+    "message": "あなたの組織"
+  },
+  "lookalike": {
+    "message": "類似ドメイン"
   }
 }

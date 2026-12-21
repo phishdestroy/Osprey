@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "nl"
+  },
   "extensionName": {
     "message": "Osprey: Browserbeveiliging"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey heeft de toegang tot deze website geblokkeerd. Het is niet veilig om door te gaan."
+  },
+  "precautionWarningTitle": {
+    "message": "Deze website is mogelijk riskant"
+  },
+  "suspiciousRecommendation": {
+    "message": "Een beveiligingsprovider heeft deze website als verdacht gemarkeerd, maar niet bevestigd als schadelijk."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Deze website is onlangs geregistreerd, wat vaak voorkomt bij oplichting."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Deze website gebruikt een dynamische DNS-dienst, die oplichters soms gebruiken."
   },
   "supportContactLabel": {
     "message": "Hulp nodig?"
@@ -45,7 +60,24 @@
     "message": "Deze website als veilig rapporteren"
   },
   "allowWebsite": {
-    "message": "Website toevoegen aan uitzonderingen"
+    "message": "Deze website altijd toestaan"
+  },
+  "allowWebsiteConfirm": {
+    "message": "$host$ altijd toestaan? Osprey controleert deze website en de subdomeinen ervan niet meer. Je kunt dit ongedaan maken onder $page$ in de instellingen.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Altijd toestaan"
+  },
+  "cancelButton": {
+    "message": "Annuleren"
   },
   "backButton": {
     "message": "Terug naar veiligheid"
@@ -90,10 +122,10 @@
     "message": "Dynamisch DNS-domein"
   },
   "clearAllowedWebsites": {
-    "message": "Alle uitgesloten websites wissen"
+    "message": "Alle uitzonderingen wissen"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Alle uitgesloten websites zijn gewist."
+    "message": "Alle uitzonderingen zijn gewist."
   },
   "settingsTitle": {
     "message": "Instellingen"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Beveiligingsproviders"
   },
+  "providersThresholdNote": {
+    "message": "Een website wordt geblokkeerd als twee van je providers hem markeren, of al één als minder dan vier van hen op die dreiging controleren."
+  },
   "resetDefaultProviders": {
     "message": "Beveiligingsproviders herstellen"
   },
   "resetAll": {
     "message": "Alles herstellen"
+  },
+  "clearAllConfirm": {
+    "message": "Alle uitgesloten websites en genegeerde waarschuwingen verwijderen? Dit kan niet ongedaan worden gemaakt."
+  },
+  "clearAllConfirmButton": {
+    "message": "Alles verwijderen"
+  },
+  "resetAllConfirm": {
+    "message": "Alle instellingen herstellen naar de standaardwaarden? Hiermee worden ook opgeslagen API-sleutels verwijderd. Exporteer je overige instellingen eerst als je er een kopie van wilt houden."
+  },
+  "resetAllConfirmButton": {
+    "message": "Alle instellingen herstellen"
+  },
+  "importConfirm": {
+    "message": "Instellingen uit $FILE$ importeren? Ze vervangen je huidige keuzes voor elke provider en optie die in het bestand staat. Exporteer je huidige instellingen eerst als je er een kopie van wilt houden.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Instellingen importeren"
+  },
+  "providerOptionsLabel": {
+    "message": "Opties voor $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API-sleutel"
@@ -114,7 +182,7 @@
     "message": "Blokkeerdrempel negeren"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Indien ingeschakeld wordt elk domein dat door deze provider wordt gemarkeerd onmiddellijk geblokkeerd, waarbij de drempel van twee providers wordt omzeild. Dit kan het aantal valse positieven verhogen."
+    "message": "Blokkeert elke website die deze provider markeert, ook als geen andere provider hem markeert. Dit kan meer fout-positieven geven."
   },
   "blockNewlyRegistered": {
     "message": "Recent geregistreerde domeinen blokkeren"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Toepassen"
   },
-  "officialPartnerTitle": {
-    "message": "Officiële partner"
+  "indicatorPartner": {
+    "message": "Officiële partner van Osprey."
   },
-  "indicatorIpProtected": {
-    "message": "IP-adres beschermd"
+  "indicatorIpHidden": {
+    "message": "Gecontroleerd via de server van Osprey, dus de provider ziet je IP-adres niet."
   },
   "showApiKey": {
     "message": "API-sleutel tonen"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "Opslaan mislukt."
   },
+  "toastDismissLabel": {
+    "message": "Sluiten"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Beveiligingsproviders hersteld."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "Bijwerken van de providerstatus mislukt."
   },
-  "statusHeadingSecure": {
-    "message": "Je bent beschermd"
+  "statusHeadingOn": {
+    "message": "Bescherming staat aan"
   },
   "statusHeadingNoProviders": {
     "message": "Geen providers ingeschakeld"
   },
   "statusIconAltProtected": {
     "message": "Beschermd"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey controleert deze website."
+  },
+  "siteStatusExcluded": {
+    "message": "Je hebt deze website uitgesloten, dus Osprey controleert hem niet."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Je organisatie staat deze website toe, dus Osprey controleert hem niet."
+  },
+  "siteStatusInternal": {
+    "message": "Dit is een adres in het lokale netwerk, dus Osprey stuurt het niet naar providers."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey controleert alleen websites, niet deze pagina."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey heeft deze website geblokkeerd."
   },
   "providersEnabledCount": {
     "message": "$enabled$ van $total$ providers ingeschakeld",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Lichte/donkere modus wisselen"
   },
+  "welcomeButtonLabel": {
+    "message": "Welkomstpagina openen"
+  },
   "unknownOrigin": {
     "message": "Onbekend"
   },
@@ -209,7 +301,7 @@
     "message": "Provider"
   },
   "navProviders": {
-    "message": "Providers"
+    "message": "Bescherming"
   },
   "navExclusions": {
     "message": "Uitzonderingen"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Uitgesloten websites"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey controleert deze websites en hun subdomeinen niet."
+  },
   "bypassesLabel": {
     "message": "Genegeerde waarschuwingen"
+  },
+  "bypassesDescription": {
+    "message": "Dit zijn websites die je ondanks een waarschuwing hebt bezocht. Elk item verloopt automatisch na $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Toevoegen"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Het beheer van uitgesloten websites is uitgeschakeld door je beheerder."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Je beheerder heeft uitgesloten websites uitgeschakeld, dus de websites hieronder worden nog steeds gecontroleerd."
   },
   "exclusionsLoadError": {
     "message": "Je uitgesloten websites konden niet worden geladen. Probeer deze pagina opnieuw te openen."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Over"
+  },
+  "backupAndResetLabel": {
+    "message": "Back-up en herstellen"
   },
   "aboutVersion": {
     "message": "Versie $ver$",
@@ -332,48 +442,51 @@
     "message": "Alle beveiligingsproviders ingeschakeld."
   },
   "welcomeTitle": {
-    "message": "Welkom bij Osprey"
-  },
-  "welcomeIntro": {
-    "message": "De bescherming van Osprey is ingeschakeld. U hoeft verder niets te doen."
+    "message": "Welkom bij Osprey: Browserbeveiliging"
   },
   "welcomeWhyHeading": {
-    "message": "Waarom heb ik dit nodig?"
+    "message": "Wat doet Osprey?"
   },
   "welcomeWhyBody": {
-    "message": "Sommige websites zijn nep. Ze doen zich voor als uw bank, een bezorgdienst of een online platform zoals Instagram om uw wachtwoorden, uw bankgegevens of uw persoonlijke gegevens te stelen. Deze nepwebsites kunnen er heel echt uitzien. Osprey blokkeert tot 99% ervan voordat ze openen, zodat u veilig blijft browsen."
+    "message": "Osprey blokkeert gevaarlijke websites, zoals oplichting en phishingaanvallen. Als iemand u een link stuurt naar een nepwebsite die zich voordoet als uw bank of een bezorgdienst, blokkeert Osprey die voordat u uw gegevens invult."
   },
   "welcomeHowHeading": {
     "message": "Hoe werkt het?"
   },
-  "welcomeHowStep1": {
-    "message": "Gebruik internet precies zoals u altijd doet."
-  },
   "welcomeHowStep2": {
-    "message": "Als u een gevaarlijke website probeert te openen, blokkeert Osprey die en toont in plaats daarvan een waarschuwingspagina."
+    "message": "Terwijl u surft, controleert Osprey elke link die u bezoekt bij de beschermingsproviders die u hebt ingeschakeld. Als u een gevaarlijke website bezoekt, voorkomt Osprey dat die wordt geopend en toont u in plaats daarvan een waarschuwingspagina:"
   },
-  "welcomeHowStep3": {
-    "message": "Druk op de knop 'Terug naar veiligheid' om de gevaarlijke website te sluiten."
+  "welcomePrivacyBody": {
+    "message": "Osprey verzamelt zo weinig mogelijk gegevens: alleen wat nodig is om u te beschermen. We verkopen uw gegevens niet en kunnen geen enkele website aan u koppelen. Elk verzoek komt van het IP-adres van onze proxyserver in plaats van het uwe."
   },
-  "welcomeSafeHeading": {
-    "message": "Veilige websites worden niet beïnvloed"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey grijpt alleen in als een website bekend staat als gevaarlijk. Al het andere werkt zoals normaal."
+  "welcomePrivacyMore": {
+    "message": "Zie ons $LINK$ voor meer informatie.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Privacybeleid"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Waar is Osprey?"
+    "message": "Hoe weet ik dat het werkt?"
   },
   "welcomeIconBody": {
-    "message": "Osprey werkt stil op de achtergrond. Het pictogram staat in de bovenhoek van uw browser (klik op het puzzelstukje als u het niet ziet). U kunt erop klikken om te zien dat u beschermd bent."
+    "message": "Als u dit leest, werkt Osprey al stil op de achtergrond. Wilt u uw instellingen wijzigen of een website aan uw uitzonderingen toevoegen? Klik dan op het puzzelstukje rechtsboven in uw browser om het pictogram van Osprey te vinden."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Voorbeeld van de waarschuwingspagina"
   },
   "welcomeDoneButton": {
-    "message": "Begrepen"
+    "message": "Deze pagina sluiten"
   },
-  "welcomeLearnMore": {
-    "message": "Meer informatie op onze website"
+  "policyWarningTitle": {
+    "message": "Deze site is geblokkeerd door het beleid van je organisatie"
+  },
+  "managedBlocklistName": {
+    "message": "Je organisatie"
+  },
+  "lookalike": {
+    "message": "Gelijkend domein"
   }
 }

@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "es"
+  },
   "extensionName": {
     "message": "Osprey: Protección del navegador"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey ha bloqueado el acceso a este sitio web. No es seguro continuar."
+  },
+  "precautionWarningTitle": {
+    "message": "Este sitio web puede ser arriesgado"
+  },
+  "suspiciousRecommendation": {
+    "message": "Un proveedor de protección marcó este sitio web como sospechoso, pero no se ha confirmado que sea dañino."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Este sitio web se registró hace poco, algo habitual en las estafas."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Este sitio web usa un servicio de DNS dinámico, que a veces usan los estafadores."
   },
   "supportContactLabel": {
     "message": "¿Necesitas ayuda?"
@@ -45,7 +60,24 @@
     "message": "Reportar este sitio web como seguro"
   },
   "allowWebsite": {
-    "message": "Añadir sitio web a las exclusiones"
+    "message": "Permitir siempre este sitio web"
+  },
+  "allowWebsiteConfirm": {
+    "message": "¿Permitir siempre $host$? Osprey no volverá a comprobar este sitio web ni sus subdominios. Puedes deshacerlo en $page$, en la configuración.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Permitir siempre"
+  },
+  "cancelButton": {
+    "message": "Cancelar"
   },
   "backButton": {
     "message": "Volver a la seguridad"
@@ -90,10 +122,10 @@
     "message": "Dominio de DNS dinámico"
   },
   "clearAllowedWebsites": {
-    "message": "Borrar todos los sitios web excluidos"
+    "message": "Borrar todas las exclusiones"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Se han borrado todos los sitios web excluidos."
+    "message": "Se han borrado todas las exclusiones."
   },
   "settingsTitle": {
     "message": "Configuración"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Proveedores de protección"
   },
+  "providersThresholdNote": {
+    "message": "Un sitio web se bloquea cuando dos de tus proveedores lo marcan, o solo uno si menos de cuatro comprueban esa amenaza."
+  },
   "resetDefaultProviders": {
     "message": "Restablecer proveedores de protección"
   },
   "resetAll": {
     "message": "Restablecer todo"
+  },
+  "clearAllConfirm": {
+    "message": "¿Quitar todos los sitios web excluidos y las advertencias ignoradas? No se puede deshacer."
+  },
+  "clearAllConfirmButton": {
+    "message": "Quitar todo"
+  },
+  "resetAllConfirm": {
+    "message": "¿Restablecer toda la configuración a sus valores predeterminados? También se eliminarán las claves de API guardadas. Para conservar una copia del resto de tu configuración, expórtala primero."
+  },
+  "resetAllConfirmButton": {
+    "message": "Restablecer toda la configuración"
+  },
+  "importConfirm": {
+    "message": "¿Importar la configuración de $FILE$? Reemplazará tus opciones actuales para cada proveedor y opción que incluya el archivo. Para conservar una copia de tu configuración actual, expórtala primero.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Importar configuración"
+  },
+  "providerOptionsLabel": {
+    "message": "Opciones de $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "Clave de API"
@@ -114,7 +182,7 @@
     "message": "Ignorar el umbral de bloqueo"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Cuando está activado, cualquier dominio marcado por este proveedor se bloqueará de inmediato, omitiendo el umbral de dos proveedores. Esto puede aumentar los falsos positivos."
+    "message": "Bloquea cualquier sitio web que marque este proveedor, aunque ningún otro proveedor lo marque. Esto puede causar más falsos positivos."
   },
   "blockNewlyRegistered": {
     "message": "Bloquear dominios registrados recientemente"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Aplicar"
   },
-  "officialPartnerTitle": {
-    "message": "Socio oficial"
+  "indicatorPartner": {
+    "message": "Socio oficial de Osprey."
   },
-  "indicatorIpProtected": {
-    "message": "Dirección IP protegida"
+  "indicatorIpHidden": {
+    "message": "Se comprueba a través del servidor de Osprey, así que el proveedor no ve tu dirección IP."
   },
   "showApiKey": {
     "message": "Mostrar clave de API"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "No se pudo guardar."
   },
+  "toastDismissLabel": {
+    "message": "Descartar"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Proveedores de protección restaurados."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "No se pudo actualizar el estado del proveedor."
   },
-  "statusHeadingSecure": {
-    "message": "Estás protegido"
+  "statusHeadingOn": {
+    "message": "La protección está activada"
   },
   "statusHeadingNoProviders": {
     "message": "Ningún proveedor activado"
   },
   "statusIconAltProtected": {
     "message": "Protegido"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey comprueba este sitio web."
+  },
+  "siteStatusExcluded": {
+    "message": "Excluiste este sitio web, así que Osprey no lo comprueba."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Tu organización permite este sitio web, así que Osprey no lo comprueba."
+  },
+  "siteStatusInternal": {
+    "message": "Esta es una dirección de red local, así que Osprey no la envía a los proveedores."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey solo comprueba sitios web, no esta página."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey bloqueó este sitio web."
   },
   "providersEnabledCount": {
     "message": "$enabled$ de $total$ proveedores activados",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Alternar modo claro/oscuro"
   },
+  "welcomeButtonLabel": {
+    "message": "Abrir la página de bienvenida"
+  },
   "unknownOrigin": {
     "message": "Desconocido"
   },
@@ -209,7 +301,7 @@
     "message": "Proveedor"
   },
   "navProviders": {
-    "message": "Proveedores"
+    "message": "Protección"
   },
   "navExclusions": {
     "message": "Exclusiones"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Sitios web excluidos"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey no comprobará estos sitios web ni sus subdominios."
+  },
   "bypassesLabel": {
     "message": "Advertencias ignoradas"
+  },
+  "bypassesDescription": {
+    "message": "Estos son sitios web que visitaste a pesar de una advertencia. Cada entrada caduca automáticamente después de $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Añadir"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "La gestión de los sitios web excluidos está desactivada por tu administrador."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Tu administrador desactivó los sitios web excluidos, por lo que los sitios web siguientes se siguen comprobando."
   },
   "exclusionsLoadError": {
     "message": "No se pudieron cargar tus sitios web excluidos. Prueba a volver a abrir esta página."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Acerca de"
+  },
+  "backupAndResetLabel": {
+    "message": "Copia de seguridad y restablecimiento"
   },
   "aboutVersion": {
     "message": "Versión $ver$",
@@ -332,48 +442,51 @@
     "message": "Todos los proveedores de protección activados."
   },
   "welcomeTitle": {
-    "message": "Bienvenido a Osprey"
-  },
-  "welcomeIntro": {
-    "message": "La protección de Osprey está activada. No necesita hacer nada más."
+    "message": "Bienvenido a Osprey: Protección del navegador"
   },
   "welcomeWhyHeading": {
-    "message": "¿Por qué necesito esto?"
+    "message": "¿Qué hace Osprey?"
   },
   "welcomeWhyBody": {
-    "message": "Algunos sitios web son falsos. Se hacen pasar por su banco, una empresa de reparto o una plataforma en línea como Instagram para robarle sus contraseñas, sus datos bancarios o su información personal. Estos sitios falsos pueden parecer muy reales. Osprey bloquea hasta el 99% de ellos antes de que se abran para que navegue con seguridad."
+    "message": "Osprey bloquea los sitios web peligrosos, como las estafas y los ataques de phishing. Si alguien le envía un enlace a un sitio web fraudulento que se hace pasar por su banco o por una empresa de mensajería, Osprey lo bloqueará antes de que les dé su información."
   },
   "welcomeHowHeading": {
     "message": "¿Cómo funciona?"
   },
-  "welcomeHowStep1": {
-    "message": "Use internet exactamente como siempre."
-  },
   "welcomeHowStep2": {
-    "message": "Si intenta abrir un sitio web peligroso, Osprey lo bloquea y muestra una página de aviso en su lugar."
+    "message": "Mientras navega, Osprey comprueba cada enlace que visita con los proveedores de protección que ha activado. Si visita un sitio web peligroso, Osprey impide que se abra y le muestra una página de aviso en su lugar:"
   },
-  "welcomeHowStep3": {
-    "message": "Pulse el botón 'Volver a un lugar seguro' para cerrar el sitio web peligroso."
+  "welcomePrivacyBody": {
+    "message": "Osprey recopila la mínima cantidad de datos que necesita para protegerle. No vendemos sus datos y no podemos vincular ningún sitio web con usted. Cada solicitud sale de la dirección IP de nuestro servidor proxy, no de la suya."
   },
-  "welcomeSafeHeading": {
-    "message": "Los sitios web seguros no se ven afectados"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey solo interviene cuando se sabe que un sitio web es peligroso. Todo lo demás funciona con normalidad."
+  "welcomePrivacyMore": {
+    "message": "Consulte nuestra $LINK$ para obtener más información.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Política de privacidad"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "¿Dónde está Osprey?"
+    "message": "¿Cómo sé que está funcionando?"
   },
   "welcomeIconBody": {
-    "message": "Osprey trabaja en silencio en segundo plano. El icono está en la esquina superior de su navegador (haga clic en el icono de la pieza de puzle si no lo ve). Puede hacer clic en él para ver que está protegido."
+    "message": "Si está leyendo esto, Osprey ya está funcionando en silencio en segundo plano. Si necesita cambiar su configuración o añadir un sitio web a sus exclusiones, encontrará el icono de Osprey haciendo clic en el icono de la pieza de rompecabezas, en la esquina superior derecha del navegador."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Ejemplo de la página de aviso"
   },
   "welcomeDoneButton": {
-    "message": "Entendido"
+    "message": "Cerrar esta página"
   },
-  "welcomeLearnMore": {
-    "message": "Más información en nuestro sitio web"
+  "policyWarningTitle": {
+    "message": "Este sitio está bloqueado por la política de tu organización"
+  },
+  "managedBlocklistName": {
+    "message": "Tu organización"
+  },
+  "lookalike": {
+    "message": "Dominio similar"
   }
 }

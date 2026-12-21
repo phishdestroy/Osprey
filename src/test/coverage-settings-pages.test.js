@@ -353,15 +353,131 @@ test('settings page does nothing when the controller is missing', () => {
 
 // --- about-page.js ---
 
-const createAbout = ({api, withContainer = true} = {}) => {
+const createAbout = ({api, withContainer = true, withBackup = false, resetAll} = {}) => {
     const document = createDocument();
     const container = withContainer ? addElement(document, 'div', 'aboutList') : null;
+    const storeCalls = [];
+    const shown = [];
     const {context, logs} = createBaseContext(document, {
         OspreyBrowserAPI: {api: api === undefined ? {runtime: {getManifest: () => ({version: '9.8.7'})}} : api},
+        OspreyProviderStateStore: {
+            resetAll: resetAll ?? (async () => {
+                storeCalls.push('resetAll');
+            }),
+        },
+        OspreyToast: {show: (message, isError = false) => shown.push([message, isError])},
     });
+
+    if (withBackup) {
+        load(context, 'pages/settings/ui/import-export-page.js');
+    }
     load(context, 'pages/settings/ui/about-page.js');
-    return {document, container, context, logs, about: context.OspreyAboutPage};
+    const settingsChanged = [];
+    document.addEventListener('osprey:settings-changed', event => settingsChanged.push(event));
+    return {document, container, context, logs, storeCalls, shown, settingsChanged, about: context.OspreyAboutPage};
 };
+
+// The section's own buttons; the confirmation panels' buttons have no id.
+const backupButtons = container => container.querySelectorAll('button').filter(button => button.id)
+    .map(button => [button.id, button.textContent, Boolean(button.disabled)]);
+
+// Clicks the confirm button of the confirmation that is open under root.
+const confirmOpenPanel = root => {
+    const open = root.querySelectorAll('.confirm-panel').filter(panel => !panel.hidden);
+    assert.equal(open.length, 1, 'exactly one confirmation is open');
+    open[0].querySelector('.confirm-panel-confirm').click();
+};
+
+test('about page holds export, import, and reset all in a backup and reset section', async () => {
+    const fixture = createAbout({withBackup: true});
+    const {container, about} = fixture;
+    about.render({effectiveState: {app: {}}});
+
+    // Settings-wide actions sit with the other settings-wide information, not after the provider list.
+    assert.deepEqual(texts(container, '.section-label'), ['ABOUT_LABEL', 'BACKUP_AND_RESET_LABEL']);
+    // Section labels are headings, so a screen reader's heading list reaches each section.
+    assert.deepEqual(container.querySelectorAll('.section-label').map(label => label.tagName), ['H2', 'H2']);
+    assert.deepEqual(backupButtons(container), [
+        ['exportSettingsBtn', 'EXPORT_SETTINGS', false],
+        ['importSettingsBtn', 'IMPORT_SETTINGS', false],
+        ['resetAllBtn', 'RESET_ALL', false],
+    ]);
+
+    // Reset All asks first: one click changes nothing.
+    container.querySelector('#resetAllBtn').click();
+    await settle();
+    assert.deepEqual(fixture.storeCalls, []);
+    const [panel] = container.querySelectorAll('.confirm-panel').filter(candidate => !candidate.hidden);
+    assert.ok(panel, 'a confirmation opens');
+    assert.equal(container.querySelector('#resetAllBtn').getAttribute('aria-controls'), panel.id);
+    assert.equal(panel.querySelector('.confirm-panel-text').textContent, 'RESET_ALL_CONFIRM');
+    assert.equal(panel.querySelector('.confirm-panel-confirm').textContent, 'RESET_ALL_CONFIRM_BUTTON');
+
+    // Confirmed, it restores every setting, says so, and lets the page render the new state.
+    panel.querySelector('.confirm-panel-confirm').click();
+    await settle();
+    assert.deepEqual(fixture.storeCalls, ['resetAll']);
+    assert.deepEqual(fixture.shown, [['TOAST_ALL_SETTINGS_RESTORED', false]]);
+    assert.equal(fixture.settingsChanged.length, 1);
+});
+
+test('the backup and reset section follows the settings policies', async () => {
+    // Before the runtime is known, or while a policy hides provider controls, the section is absent.
+    for (const runtime of [undefined, null, {effectiveState: {app: {hideProviderControls: true}}}]) {
+        const {container, about} = createAbout({withBackup: true});
+        about.render(runtime);
+        assert.deepEqual(texts(container, '.section-label'), ['ABOUT_LABEL']);
+        assert.equal(container.querySelectorAll('button').length, 0);
+    }
+
+    // Without the import and export page, About shows only itself.
+    const bare = createAbout();
+    bare.about.render({effectiveState: {app: {}}});
+    assert.deepEqual(texts(bare.container, '.section-label'), ['ABOUT_LABEL']);
+
+    // A lock keeps Export available and disables Import and Reset All, which then do nothing.
+    for (const app of [{lockProviderSettings: true}, {disableSettingsReset: true}]) {
+        const fixture = createAbout({withBackup: true});
+        fixture.about.render({effectiveState: {app}});
+        assert.deepEqual(backupButtons(fixture.container).map(([id, , disabled]) => [id, disabled]),
+            [['exportSettingsBtn', false], ['importSettingsBtn', true], ['resetAllBtn', true]]);
+        fixture.container.querySelector('#resetAllBtn').click();
+        await settle();
+        assert.deepEqual(fixture.storeCalls, []);
+    }
+});
+
+test('a failed reset all reports the error, and the focused control keeps focus across renders', async () => {
+    const fixture = createAbout({
+        withBackup: true,
+        resetAll: async () => {
+            throw new Error('nope');
+        },
+    });
+    const {container, about, document} = fixture;
+    const runtime = {effectiveState: {app: {}}};
+    about.render(runtime);
+
+    container.querySelector('#resetAllBtn').click();
+    confirmOpenPanel(container);
+    await settle();
+    assert.deepEqual(fixture.shown, [['TOAST_FAILED_TO_SAVE', true]]);
+    assert.equal(fixture.logs.error[0][0], 'ImportExportPage failed to reset all settings');
+    assert.equal(fixture.settingsChanged.length, 0);
+
+    // A reset or import renders the page again; the keyboard user stays on the same control.
+    container.querySelector('#importSettingsBtn').focus();
+    about.render(runtime);
+    assert.equal(document.activeElement, container.querySelector('#importSettingsBtn'));
+
+    // A control that is disabled after the render, and focus outside the page, are left alone.
+    about.render({effectiveState: {app: {lockProviderSettings: true}}});
+    assert.notEqual(document.activeElement, container.querySelector('#importSettingsBtn'));
+    const elsewhere = addElement(document, 'button', 'elsewhere');
+    elsewhere.focus();
+    about.render(runtime);
+    assert.equal(document.activeElement, elsewhere);
+});
 
 test('about page renders the app name, version, notices, and external links', () => {
     const {container, about} = createAbout();
@@ -476,13 +592,13 @@ test('toast falls back to the document element when there is no body', () => {
     assert.equal(container.parentNode, document.documentElement);
 });
 
-test('toast shows success and error messages, then hides them after five seconds', () => {
+test('toast shows success and error messages, and hides a success after five seconds', () => {
     const {toast, container, runFrames, timers} = createToast();
     toast.show('Saved');
     toast.show('Broken', true);
 
     const cards = container.children;
-    assert.deepEqual(cards.map(card => card.textContent), ['Saved', 'Broken']);
+    assert.deepEqual(cards.map(card => card.querySelector('.toast-message').textContent), ['Saved', 'Broken']);
     assert.ok(cards[0].classList.contains('toast-success'));
     assert.ok(cards[1].classList.contains('toast-error'));
     assert.ok(!cards[0].classList.contains('toast-visible'));
@@ -492,11 +608,48 @@ test('toast shows success and error messages, then hides them after five seconds
     assert.ok(cards[0].classList.contains('toast-visible'));
     assert.ok(cards[1].classList.contains('toast-visible'));
 
+    // Only the success has a timer; the error stays.
+    assert.equal(timers.size, 1);
     const [first] = timers.values();
     assert.equal(first.delay, 5000);
     first.callback();
     assert.ok(!cards[0].classList.contains('toast-visible'));
     assert.ok(cards[1].classList.contains('toast-visible'));
+});
+
+test('an error toast stays until it is dismissed, with a close button keyboards can reach', () => {
+    const {toast, container, runFrames, timers} = createToast();
+    toast.show('Failed to save', true);
+    runFrames();
+    const [card] = container.children;
+
+    // No timer hides it; it is still showing after any amount of time.
+    assert.equal(timers.size, 0);
+    assert.ok(card.classList.contains('toast-visible'));
+    assert.equal(card.querySelector('.toast-message').textContent, 'Failed to save');
+
+    const close = card.querySelector('button.toast-close');
+    assert.ok(close);
+    assert.equal(close.getAttribute('type'), 'button');
+    assert.equal(close.getAttribute('aria-label'), 'TOAST_DISMISS_LABEL');
+    close.click();
+    assert.ok(!card.classList.contains('toast-visible'));
+
+    // A success toast in the same slot has no close button and keeps its five-second timer.
+    toast.show('Saved');
+    assert.equal(card.querySelector('button.toast-close'), null);
+    assert.equal(card.querySelector('.toast-message').textContent, 'Saved');
+    assert.deepEqual([...timers.values()].map(timer => timer.delay), [5000]);
+});
+
+test('a later success clears error toasts it supersedes', () => {
+    const {toast, container, runFrames} = createToast();
+    toast.show('Failed to save', true);
+    toast.show('Saved');
+    runFrames();
+    const [error, success] = container.children;
+    assert.ok(!error.classList.contains('toast-visible'));
+    assert.ok(success.classList.contains('toast-visible'));
 });
 
 test('toast does not reveal a card that was dismissed before its animation frame', () => {
@@ -637,10 +790,14 @@ test('exclusions page lists trusted sites sorted by host and groups bypasses by 
     const {container} = fixture;
 
     assert.deepEqual(texts(container, '.excl-row-host'), ['', 'alpha.org', 'zeta.com']);
-    assert.equal(container.querySelectorAll('.excl-row-remove').length, 3);
+    // Each section label is a heading a screen reader can jump to.
+    assert.ok(container.querySelectorAll('.section-label').length >= 2);
+    assert.ok(container.querySelectorAll('.section-label').every(label => label.tagName === 'H2'));
+    // One Remove per trusted site (3) and per bypass entry (5).
+    assert.equal(container.querySelectorAll('.excl-row-remove').length, 8);
     assert.equal(container.querySelectorAll('.excl-add-input').length, 1);
     assert.equal(container.querySelectorAll('.excl-locked-note').length, 0);
-    assert.equal(container.querySelectorAll('.reset-all-btn').length, 1);
+    assert.equal(container.querySelectorAll('.excl-footer').length, 1);
 
     // Bypass cards are sorted by host; a lookup key without a scheme, or one that is not http(s), is a bare host.
     assert.deepEqual(texts(container, '.excl-item-host'),
@@ -656,12 +813,81 @@ test('exclusions page lists trusted sites sorted by host and groups bypasses by 
     assert.equal(alphaEntry.querySelector('img').src, 'icons/alpha@2x.png');
     assert.equal(betaEntry.querySelector('img'), null);
     assert.ok(betaEntry.querySelector('.excl-dot-provider'));
-    assert.equal(betaEntry.querySelector('.excl-remove').getAttribute('aria-label'),
+    assert.equal(betaEntry.querySelector('.excl-row-remove').getAttribute('aria-label'),
         'REMOVE_EXCLUSION_LABEL: beta - shop.example');
 
     // A provider with an empty id shows the fallback name.
     assert.deepEqual(texts(cards[1], '.excl-entry-name'), ['PROVIDER_NAME_FALLBACK']);
     assert.deepEqual(texts(cards[0], '.excl-entry-name'), ['gamma']);
+});
+
+test('a hostname on the exclusions page wraps only after a dot, never inside a label', async () => {
+    const fixture = createExclusions({
+        data: {
+            globalAllowPatterns: ['my-bank-portal.co.uk', 'localhost'],
+            providers: {alpha: [{lookupKey: 'https://login.my-bank-portal.co.uk/'}]},
+        },
+    });
+    await fixture.page.render(runtimeWith());
+    const parts = element => element.children.map(node => node.tagName ?? node.textContent);
+
+    const [local, bank] = fixture.container.querySelectorAll('.excl-row-host');
+    assert.equal(bank.textContent, 'my-bank-portal.co.uk');
+    assert.deepEqual(parts(bank), ['my-bank-portal.', 'WBR', 'co.', 'WBR', 'uk']);
+    assert.deepEqual(parts(local), ['localhost']);
+
+    const card = fixture.container.querySelector('.excl-item-host');
+    assert.equal(card.textContent, 'login.my-bank-portal.co.uk');
+    assert.deepEqual(parts(card), ['login.', 'WBR', 'my-bank-portal.', 'WBR', 'co.', 'WBR', 'uk']);
+});
+
+test('each exclusions section says what its entries do, with the real expiry of ignored warnings', async () => {
+    const descriptions = async (app, lang = 'en') => {
+        const fixture = createExclusions();
+        fixture.document.documentElement.lang = lang;
+        await fixture.page.render(runtimeWith(app));
+        return fixture.container.querySelectorAll('.excl-section').map(section => {
+            const description = section.querySelector('.excl-section-description');
+            return description ? description.textContent : null;
+        });
+    };
+
+    // 604800 seconds is the default (provider-state-store.js); the policy allows 60 to 2592000.
+    assert.deepEqual(await descriptions({cacheExpirationSeconds: 604800}),
+        ['TRUSTED_SITES_DESCRIPTION', 'bypassesDescription:7 days']);
+    assert.deepEqual((await descriptions({cacheExpirationSeconds: 86400}))[1], 'bypassesDescription:1 day');
+    assert.deepEqual((await descriptions({cacheExpirationSeconds: 7200}))[1], 'bypassesDescription:2 hours');
+    assert.deepEqual((await descriptions({cacheExpirationSeconds: 60}))[1], 'bypassesDescription:1 minute');
+    assert.deepEqual((await descriptions({cacheExpirationSeconds: 90}))[1], 'bypassesDescription:1.5 minutes');
+    // The number and unit follow the page's language.
+    assert.deepEqual((await descriptions({cacheExpirationSeconds: 604800}, 'de'))[1], 'bypassesDescription:7 Tage');
+    // A page with no language tag uses the browser's own locale.
+    const browserDays = new Intl.NumberFormat(undefined, {style: 'unit', unit: 'day', unitDisplay: 'long'}).format(7);
+    assert.deepEqual((await descriptions({cacheExpirationSeconds: 604800}, ''))[1], `bypassesDescription:${browserDays}`);
+    // The settings runtime always carries a normalized expiry; without one, no duration is guessed.
+    assert.deepEqual(await descriptions({}), ['TRUSTED_SITES_DESCRIPTION', null]);
+    // A locked list still applies, but a disabled one does not, so its sites are checked after all.
+    assert.deepEqual(await descriptions({lockUserAllowlist: true, cacheExpirationSeconds: 3600}),
+        ['TRUSTED_SITES_DESCRIPTION', 'bypassesDescription:1 hour']);
+    assert.deepEqual(await descriptions({disableUserAllowlist: true, cacheExpirationSeconds: 3600}),
+        [null, 'bypassesDescription:1 hour']);
+});
+
+test('exclusions page removes trusted sites and bypasses with the same labeled control', async () => {
+    const fixture = createExclusions({
+        data: {globalAllowPatterns: ['*.trusted.example'], providers: {alpha: [{lookupKey: 'https://shop.example/'}]}},
+    });
+    await fixture.page.render(runtimeWith());
+    const {container} = fixture;
+    const trustedRemove = container.querySelector('.excl-row').querySelector('button');
+    const bypassRemove = container.querySelector('.excl-entry').querySelector('button');
+
+    // Both say Remove on screen and look the same; each one's name says what it removes.
+    assert.equal(bypassRemove.textContent, 'REMOVE_EXCLUSION_LABEL');
+    assert.equal(bypassRemove.className, trustedRemove.className);
+    assert.equal(trustedRemove.textContent, 'REMOVE_EXCLUSION_LABEL');
+    assert.equal(trustedRemove.getAttribute('aria-label'), 'REMOVE_EXCLUSION_LABEL: trusted.example');
+    assert.equal(bypassRemove.getAttribute('aria-label'), 'REMOVE_EXCLUSION_LABEL: Alpha Intel - shop.example');
 });
 
 test('exclusions page shows empty states for missing or malformed data', async () => {
@@ -682,7 +908,6 @@ test('a locked allowlist is read-only and says so', async () => {
     assert.deepEqual(texts(container, '.excl-locked-note'), ['EXCLUSIONS_LOCKED_NOTE']);
     assert.equal(container.querySelectorAll('.excl-add-input').length, 0);
     assert.equal(container.querySelectorAll('.excl-row-remove').length, 0);
-    assert.equal(container.querySelectorAll('.excl-remove').length, 0);
     assert.equal(container.querySelectorAll('.reset-providers-btn').length, 0);
     assert.equal(container.querySelectorAll('.reset-all-btn').length, 0);
     assert.deepEqual(texts(container, '.excl-row-host'), ['a.com']);
@@ -694,7 +919,7 @@ test('a disabled allowlist hides adding but still allows removing, and wins over
     assert.deepEqual(texts(fixture.container, '.excl-locked-note'), ['EXCLUSIONS_DISABLED_NOTE']);
     assert.equal(fixture.container.querySelectorAll('.excl-add-input').length, 0);
     assert.equal(fixture.container.querySelectorAll('.excl-row-remove').length, 1);
-    assert.equal(fixture.container.querySelectorAll('.reset-all-btn').length, 1);
+    assert.equal(fixture.container.querySelectorAll('.excl-footer').length, 1);
 
     await fixture.page.render(runtimeWith({disableUserAllowlist: true, lockUserAllowlist: true}));
     assert.deepEqual(texts(fixture.container, '.excl-locked-note'), ['EXCLUSIONS_DISABLED_NOTE']);
@@ -842,6 +1067,7 @@ test('a second action while one is running is ignored', async () => {
     await settle();
     assert.equal(fixture.sentOf('REMOVE_GLOBAL_EXCLUSION').length, 1);
     assert.equal(fixture.sentOf('CLEAR_ALLOWED_WEBSITES').length, 0);
+    assert.equal(fixture.container.querySelector('.confirm-panel').hidden, true, 'clear all does not ask while busy');
     release();
     await settle();
     assert.deepEqual(fixture.shown, [['TOAST_EXCLUSION_REMOVED', false]]);
@@ -891,9 +1117,80 @@ test('clearing all allowed websites reports success or failure and re-renders', 
         fixture.handler = message => (message.messageType === 'GET_EXCLUSIONS' ? {ok: true, data: {}} : response);
         fixture.container.querySelector('.reset-all-btn').click();
         await settle();
+        confirmOpenPanel(fixture.container);
+        await settle();
         assert.equal(fixture.sentOf('CLEAR_ALLOWED_WEBSITES').length, 1);
         assert.deepEqual(fixture.shown, [toast]);
-        assert.equal(fixture.sentOf('GET_EXCLUSIONS').length, 2);
+        // One read for the first render, one to count what the question names, one after clearing.
+        assert.equal(fixture.sentOf('GET_EXCLUSIONS').length, 3);
+    }
+});
+
+test('clear all asks first, counts both lists it removes, and clears only on confirm', async () => {
+    const fixture = createExclusions({data: {globalAllowPatterns: ['a.com', 'b.com'], providers: bypassData().providers}});
+    await fixture.page.render(runtimeWith());
+    const clear = fixture.container.querySelector('.reset-all-btn');
+
+    // A website excluded in another tab after this page rendered is cleared too, so it is counted.
+    fixture.data = {globalAllowPatterns: ['a.com', 'b.com', 'c.com'], providers: bypassData().providers};
+    clear.click();
+    await settle();
+    assert.equal(fixture.sentOf('CLEAR_ALLOWED_WEBSITES').length, 0, 'one click clears nothing');
+    const panel = fixture.container.querySelector('.confirm-panel');
+    assert.ok(panel, 'a confirmation opens');
+    assert.equal(panel.hidden, false);
+    assert.equal(panel.querySelector('.confirm-panel-text').textContent, 'CLEAR_ALL_CONFIRM');
+    assert.deepEqual(texts(panel, '.confirm-panel-detail'), ['TRUSTED_SITES_LABEL: 3', 'BYPASSES_LABEL: 1']);
+    assert.equal(fixture.document.activeElement, panel);
+    assert.equal(clear.getAttribute('aria-expanded'), 'true');
+
+    // Cancel and Escape close it without clearing and return focus to the button.
+    panel.querySelector('.confirm-panel-cancel').click();
+    assert.equal(panel.hidden, true);
+    assert.equal(clear.getAttribute('aria-expanded'), 'false');
+    assert.equal(fixture.document.activeElement, clear);
+    clear.click();
+    await settle();
+    const escape = panel.dispatchEvent({type: 'keydown', key: 'Escape'});
+    assert.ok(escape.defaultPrevented);
+    assert.equal(panel.hidden, true);
+    panel.dispatchEvent({type: 'keydown', key: 'Enter'});
+    assert.equal(fixture.sentOf('CLEAR_ALLOWED_WEBSITES').length, 0);
+
+    // The confirm button repeats the action, and clears.
+    clear.click();
+    await settle();
+    const confirm = panel.querySelector('.confirm-panel-confirm');
+    assert.equal(confirm.textContent, 'CLEAR_ALL_CONFIRM_BUTTON');
+    confirm.click();
+    await settle();
+    assert.equal(fixture.sentOf('CLEAR_ALLOWED_WEBSITES').length, 1);
+    assert.deepEqual(fixture.shown, [['CLEAR_ALLOWED_WEBSITES_MESSAGE', false]]);
+});
+
+test('clear all still asks when the lists cannot be counted, without numbers', async () => {
+    for (const failure of [{ok: false}, 'reject']) {
+        const fixture = createExclusions();
+        await fixture.page.render(runtimeWith());
+        fixture.handler = message => {
+            if (message.messageType !== 'GET_EXCLUSIONS') {
+                return {ok: true};
+            }
+
+            if (failure === 'reject') {
+                throw new Error('lost');
+            }
+            return failure;
+        };
+        fixture.container.querySelector('.reset-all-btn').click();
+        await settle();
+        const panel = fixture.container.querySelector('.confirm-panel');
+        assert.equal(panel.hidden, false);
+        assert.equal(panel.querySelector('.confirm-panel-text').textContent, 'CLEAR_ALL_CONFIRM');
+        assert.deepEqual(texts(panel, '.confirm-panel-detail'), []);
+        assert.equal(panel.querySelector('.confirm-panel-details').hidden, true);
+        assert.equal(fixture.logs.error.length, failure === 'reject' ? 1 : 0);
+        assert.equal(fixture.sentOf('CLEAR_ALLOWED_WEBSITES').length, 0);
     }
 });
 
@@ -909,14 +1206,14 @@ test('removing one bypass sends only that entry; remove-all sends every entry fo
     const fixture = createExclusions({data: bypassData()});
     await fixture.page.render(runtimeWith());
     const card = fixture.container.querySelector('.excl-item');
-    card.querySelector('.excl-remove').click();
+    card.querySelector('.excl-row-remove').click();
     await settle();
     assert.deepEqual(fixture.sentOf('REMOVE_PROVIDER_EXCLUSION').map(({providerId, lookupKey}) => [providerId, lookupKey]),
         [['alpha', 'https://site.example/a']]);
     assert.deepEqual(fixture.shown, [['TOAST_EXCLUSION_REMOVED', false]]);
 
     fixture.sent.length = 0;
-    fixture.container.querySelector('.excl-item').querySelector('.reset-providers-btn').click();
+    fixture.container.querySelector('.excl-item').querySelector('.excl-remove-all').click();
     await settle();
     assert.deepEqual(fixture.sentOf('REMOVE_PROVIDER_EXCLUSION').map(({providerId}) => providerId).sort(),
         ['alpha', 'beta']);
@@ -945,7 +1242,7 @@ test('a partly failed bypass removal reports the failure and still re-renders', 
             }
             return response;
         };
-        fixture.container.querySelector('.excl-item').querySelector('.reset-providers-btn').click();
+        fixture.container.querySelector('.excl-item').querySelector('.excl-remove-all').click();
         await settle();
         assert.deepEqual(fixture.shown, [toast]);
         assert.equal(fixture.sentOf('GET_EXCLUSIONS').length, 2);
@@ -1147,10 +1444,88 @@ test('importing an envelope or a bare state applies it and announces the change'
         fixture.chooseFile(jsonFile(content));
         assert.equal(fixture.fileInput.value, '', 'the input is cleared so the same file can be chosen again');
         await settle();
+        confirmOpenPanel(fixture.document.body);
+        await settle();
         assert.deepEqual(JSON.parse(JSON.stringify(fixture.imported)), [expected]);
         assert.deepEqual(fixture.shown, [['TOAST_SETTINGS_IMPORTED', false]]);
         assert.equal(fixture.settingsChanged.length, 1);
     }
+});
+
+test('import asks first, naming the chosen file, and applies it only on confirm', async () => {
+    const fixture = createImportExport();
+    fixture.build();
+    fixture.chooseFile({...jsonFile({app: {theme: 'light'}, providers: {}}), name: 'osprey-settings-2026-12-01.json'});
+    await settle();
+    assert.deepEqual(fixture.imported, [], 'choosing a file changes nothing yet');
+    const panel = fixture.document.body.querySelector('.confirm-panel');
+    assert.ok(panel, 'a confirmation opens');
+    assert.equal(panel.hidden, false);
+    assert.equal(panel.querySelector('.confirm-panel-text').textContent, 'importConfirm:osprey-settings-2026-12-01.json');
+    assert.equal(panel.querySelector('.confirm-panel-confirm').textContent, 'IMPORT_CONFIRM_BUTTON');
+
+    panel.querySelector('.confirm-panel-confirm').click();
+    await settle();
+    assert.equal(fixture.imported.length, 1);
+    assert.deepEqual(fixture.shown, [['TOAST_SETTINGS_IMPORTED', false]]);
+});
+
+test('an import file that cannot be read shows a save error and asks nothing', async () => {
+    const fixture = createImportExport();
+    fixture.build();
+    fixture.chooseFile({size: 10, text: async () => {
+        throw new Error('gone');
+    }});
+    await settle();
+    assert.deepEqual(fixture.imported, []);
+    assert.deepEqual(fixture.shown, [['TOAST_FAILED_TO_SAVE', true]]);
+    assert.equal(fixture.logs.error[0][0], 'ImportExportPage failed to read the import file');
+    assert.ok(fixture.document.body.querySelectorAll('.confirm-panel').every(panel => panel.hidden));
+});
+
+test('an import confirmed while an export runs is refused', async () => {
+    let release;
+    const fixture = createImportExport({
+        state: () => new Promise(resolve => {
+            release = () => resolve({version: 3, app: {}, providers: {}});
+        }),
+    });
+    fixture.build();
+    fixture.chooseFile(jsonFile({app: {}, providers: {}}));
+    await settle();
+    const exporting = fixture.exportButton.listeners.get('click')[0]();
+    confirmOpenPanel(fixture.document.body);
+    await settle();
+    assert.deepEqual(fixture.imported, []);
+    assert.deepEqual(fixture.shown, [['TOAST_FAILED_TO_SAVE', true]]);
+    release();
+    await exporting;
+});
+
+test('a reset all confirmed after a lock arrived does nothing', async () => {
+    const fixture = createAbout({withBackup: true});
+    const runtime = {effectiveState: {app: {}}};
+    fixture.about.render(runtime);
+    fixture.container.querySelector('#resetAllBtn').click();
+    runtime.effectiveState.app.disableSettingsReset = true;
+    confirmOpenPanel(fixture.container);
+    await settle();
+    assert.deepEqual(fixture.storeCalls, []);
+    assert.deepEqual(fixture.shown, []);
+});
+
+test('an import confirmed after a lock arrived is refused', async () => {
+    const fixture = createImportExport();
+    const runtime = {effectiveState: {app: {}}};
+    fixture.build(runtime);
+    fixture.chooseFile(jsonFile({app: {}, providers: {}}));
+    await settle();
+    runtime.effectiveState.app.lockProviderSettings = true;
+    confirmOpenPanel(fixture.document.body);
+    await settle();
+    assert.deepEqual(fixture.imported, []);
+    assert.deepEqual(fixture.shown, [['TOAST_FAILED_TO_SAVE', true]]);
+    assert.equal(fixture.settingsChanged.length, 0);
 });
 
 test('invalid, oversized, or unrecognized import files are rejected without importing', async () => {
@@ -1179,12 +1554,16 @@ test('invalid, oversized, or unrecognized import files are rejected without impo
         assert.deepEqual(fixture.imported, []);
         assert.deepEqual(fixture.shown, [['TOAST_IMPORT_INVALID', true]]);
         assert.equal(fixture.settingsChanged.length, 0);
+        // A rejected file asks nothing.
+        assert.ok(fixture.document.body.querySelectorAll('.confirm-panel').every(panel => panel.hidden));
     }
 
     // Exactly the size limit is still read.
     const fixture = createImportExport();
     fixture.build();
     fixture.chooseFile(jsonFile({app: {}, providers: {}}, 1024 * 1024));
+    await settle();
+    confirmOpenPanel(fixture.document.body);
     await settle();
     assert.equal(fixture.imported.length, 1);
 });
@@ -1217,11 +1596,15 @@ test('a failed import shows a save error and allows a retry', async () => {
     fixture.build();
     fixture.chooseFile(jsonFile({app: {}, providers: {}}));
     await settle();
+    confirmOpenPanel(fixture.document.body);
+    await settle();
     assert.deepEqual(fixture.shown, [['TOAST_FAILED_TO_SAVE', true]]);
     assert.equal(fixture.settingsChanged.length, 0);
     assert.equal(fixture.logs.error.length, 1);
 
     fixture.chooseFile(jsonFile({app: {}, providers: {}}));
+    await settle();
+    confirmOpenPanel(fixture.document.body);
     await settle();
     assert.equal(attempts, 2);
 });
@@ -1230,6 +1613,7 @@ test('a failed import shows a save error and allows a retry', async () => {
 
 const createController = ({
     withNav = true, withFooter = true, api, createRuntime, preset, withExclusions = true, withAbout = true, browser = {},
+    hash = '',
 } = {}) => {
     const document = createDocument();
     const nav = withNav ? addElement(document, 'nav', 'settingsNav') : null;
@@ -1240,14 +1624,24 @@ const createController = ({
         pages[page].dataset.page = page;
     }
 
+    const windowListeners = [];
+
     if (withFooter) {
         addElement(document, 'span', 'version');
+        // Models layout: a hidden heading has no width, and its text needs textWidth pixels.
+        const heading = addElement(document, 'h1', null, 'banner-heading');
+        heading.availableWidth = 400;
+        heading.textWidth = 200;
+        Object.defineProperty(heading, 'clientWidth', {
+            get: () => heading.hidden ? 0 : Math.min(heading.availableWidth, heading.textWidth),
+        });
+        Object.defineProperty(heading, 'scrollWidth', {get: () => heading.hidden ? 0 : heading.textWidth});
         addElement(document, 'span', null, 'bannerText');
         addElement(document, 'button', 'welcomeButton');
         addElement(document, 'button', 'themeToggle');
     }
 
-    const calls = {providers: [], exclusions: [], about: 0};
+    const calls = {providers: [], exclusions: [], about: 0, aboutRuntimes: []};
     const runtimes = [];
     const fixture = {document, nav, pages, calls, runtimes};
     fixture.createRuntime = createRuntime ?? (async () => {
@@ -1255,7 +1649,28 @@ const createController = ({
         runtimes.push(runtime);
         return runtime;
     });
+    // The address bar: replaceState swaps the URL without a history entry, the way the page keeps its tab.
+    const location = {pathname: '/pages/settings/settings-page.html', search: '', hash};
+    const replacedUrls = [];
+    fixture.location = location;
+    fixture.replacedUrls = replacedUrls;
     const extra = {
+        location,
+        history: {
+            state: null,
+            replaceState: (state, unused, url) => {
+                replacedUrls.push(url);
+                location.hash = url.startsWith('#') ? url : '';
+            },
+        },
+        addEventListener: (type, listener) => windowListeners.push({type, listener}),
+        removeEventListener: (type, listener) => {
+            const index = windowListeners.findIndex(entry => entry.type === type && entry.listener === listener);
+
+            if (index !== -1) {
+                windowListeners.splice(index, 1);
+            }
+        },
         OspreyBrowserAPI: {api: api === undefined ? {runtime: {getManifest: () => ({version: '1.2.3'})}} : api, ...browser},
         OspreyProviderList: {render: (state, runtime) => calls.providers.push([state, runtime])},
         OspreyProviderRuntimeFactory: {createRuntime: options => fixture.createRuntime(options)},
@@ -1271,8 +1686,9 @@ const createController = ({
 
     if (withAbout) {
         extra.OspreyAboutPage = {
-            render: () => {
+            render: runtime => {
                 calls.about++;
+                calls.aboutRuntimes.push(runtime);
             },
         };
     }
@@ -1282,7 +1698,7 @@ const createController = ({
     }
     const {context, logs} = createBaseContext(document, extra);
     load(context, 'pages/settings/ui/settings-controller.js');
-    Object.assign(fixture, {context, logs, controller: context.SettingsSingleton});
+    Object.assign(fixture, {context, logs, windowListeners, controller: context.SettingsSingleton});
     fixture.navButton = page => nav.querySelectorAll('.nav-item').find(button => button.dataset.page === page);
     fixture.visiblePages = () => Object.keys(pages).filter(page => !pages[page].hidden);
     return fixture;
@@ -1302,7 +1718,9 @@ test('initializing builds the navigation, shows the providers page, and fills th
     const buttons = fixture.nav.querySelectorAll('.nav-item');
     assert.deepEqual(buttons.map(button => [button.dataset.page, button.textContent]),
         [['providers', 'NAV_PROVIDERS'], ['exclusions', 'NAV_EXCLUSIONS'], ['about', 'NAV_ABOUT']]);
-    assert.deepEqual(buttons.map(button => button.getAttribute('aria-pressed')), ['true', 'false', 'false']);
+    // The open tab is the current page of the settings navigation, not a pressed toggle; "false" is not exposed.
+    assert.deepEqual(buttons.map(button => button.getAttribute('aria-current')), ['page', 'false', 'false']);
+    assert.deepEqual(buttons.map(button => button.getAttribute('aria-pressed')), [null, null, null]);
     assert.ok(buttons[0].classList.contains('active'));
     assert.deepEqual(fixture.visiblePages(), ['providers']);
 
@@ -1322,6 +1740,35 @@ test('initializing builds the navigation, shows the providers page, and fills th
     await settle();
     assert.equal(fixture.nav.querySelectorAll('.nav-item').length, 3);
     assert.equal(fixture.runtimes.length, 1);
+});
+
+test('the header title is hidden while it does not fit on one line, and comes back when it does', async () => {
+    const fixture = createController();
+    const heading = fixture.document.querySelector('.banner-heading');
+    const resize = () => fixture.windowListeners.filter(entry => entry.type === 'resize')
+        .forEach(entry => entry.listener());
+
+    // A narrow phone: the title needs more room than the header leaves between the logo and buttons.
+    heading.availableWidth = 120;
+    fixture.controller.initialize();
+    await settle();
+    assert.equal(heading.hidden, true);
+
+    // The window widens enough for the title.
+    heading.availableWidth = 400;
+    resize();
+    assert.equal(heading.hidden, false);
+
+    // And narrows again.
+    heading.availableWidth = 150;
+    resize();
+    assert.equal(heading.hidden, true);
+
+    // Initializing again after a dispose does not add a second resize listener.
+    fixture.controller.dispose();
+    fixture.controller.initialize();
+    await settle();
+    assert.equal(fixture.windowListeners.filter(entry => entry.type === 'resize').length, 1);
 });
 
 test('the help button reopens the welcome page in a new tab', async () => {
@@ -1416,12 +1863,14 @@ test('navigation switches pages and renders each with the current runtime', asyn
     await settle();
     assert.deepEqual(fixture.visiblePages(), ['exclusions']);
     assert.deepEqual(fixture.calls.exclusions, [fixture.runtimes[0]]);
-    assert.equal(fixture.navButton('exclusions').getAttribute('aria-pressed'), 'true');
-    assert.equal(fixture.navButton('providers').getAttribute('aria-pressed'), 'false');
+    assert.equal(fixture.navButton('exclusions').getAttribute('aria-current'), 'page');
+    assert.equal(fixture.navButton('providers').getAttribute('aria-current'), 'false');
 
     fixture.navButton('about').click();
     assert.deepEqual(fixture.visiblePages(), ['about']);
     assert.equal(fixture.calls.about, 1);
+    // About gets the runtime, which decides its Backup and reset section.
+    assert.deepEqual(fixture.calls.aboutRuntimes, [fixture.runtimes[0]]);
 
     fixture.navButton('providers').click();
     assert.deepEqual(fixture.visiblePages(), ['providers']);
@@ -1432,6 +1881,55 @@ test('navigation switches pages and renders each with the current runtime', asyn
     fixture.document.dispatchEvent(new FakeCustomEvent('osprey:settings-changed'));
     await settle();
     assert.equal(fixture.calls.exclusions.at(-1), fixture.runtimes[1]);
+});
+
+test('the open tab is kept in the address, so a reload or a link comes back to it', async () => {
+    // A reload of settings-page.html#exclusions opens Exclusions, not Protection.
+    const fixture = createController({hash: '#exclusions'});
+    fixture.controller.initialize();
+    await settle();
+    assert.deepEqual(fixture.visiblePages(), ['exclusions']);
+    assert.equal(fixture.navButton('exclusions').getAttribute('aria-current'), 'page');
+    assert.deepEqual(fixture.calls.exclusions, [fixture.runtimes[0]]);
+    assert.equal(fixture.calls.providers.length, 0);
+    assert.deepEqual(fixture.replacedUrls, []);
+
+    // Switching tabs updates the address without adding history entries; Protection is the plain URL.
+    fixture.navButton('about').click();
+    assert.equal(fixture.location.hash, '#about');
+    fixture.navButton('providers').click();
+    assert.equal(fixture.location.hash, '');
+    assert.deepEqual(fixture.replacedUrls, ['#about', '/pages/settings/settings-page.html']);
+
+    // Editing the address (or following a link) to another tab opens it.
+    fixture.location.hash = '#exclusions';
+    fixture.windowListeners.filter(entry => entry.type === 'hashchange').forEach(entry => entry.listener());
+    assert.deepEqual(fixture.visiblePages(), ['exclusions']);
+
+    // After dispose, address changes no longer drive the page.
+    fixture.controller.dispose();
+    assert.equal(fixture.windowListeners.filter(entry => entry.type === 'hashchange').length, 0);
+});
+
+test('an unknown tab in the address opens Protection, and a refused tab puts the address back', async () => {
+    const unknown = createController({hash: '#nowhere'});
+    unknown.controller.initialize();
+    await settle();
+    assert.deepEqual(unknown.visiblePages(), ['providers']);
+    assert.equal(unknown.location.hash, '');
+
+    // Policy hides Protection: a link to it lands on Exclusions, and the address says so.
+    const hidden = createController({hash: '#providers'});
+    hidden.nextRuntime = {effectiveState: {app: {hideProviderControls: true}}};
+    hidden.controller.initialize();
+    await settle();
+    assert.deepEqual(hidden.visiblePages(), ['exclusions']);
+    assert.equal(hidden.location.hash, '#exclusions');
+
+    hidden.location.hash = '#providers';
+    hidden.windowListeners.filter(entry => entry.type === 'hashchange').forEach(entry => entry.listener());
+    assert.deepEqual(hidden.visiblePages(), ['exclusions']);
+    assert.equal(hidden.location.hash, '#exclusions');
 });
 
 test('pages that need a runtime wait for it, while About renders at once', async () => {
@@ -1454,6 +1952,22 @@ test('pages that need a runtime wait for it, while About renders at once', async
     resolveRuntime(runtime);
     await settle();
     assert.deepEqual(fixture.calls.exclusions, [runtime]);
+
+    // About rendered first without a runtime (no Backup and reset yet), then with it once known.
+    fixture.navButton('about').click();
+    assert.deepEqual(fixture.calls.aboutRuntimes, [null, runtime]);
+});
+
+test('a settings change while About is open renders it again with the new runtime', async () => {
+    const fixture = createController();
+    fixture.controller.initialize();
+    await settle();
+    fixture.navButton('about').click();
+
+    // An import or Reset All on About dispatches a settings change.
+    fixture.document.dispatchEvent(new FakeCustomEvent('osprey:settings-changed'));
+    await settle();
+    assert.deepEqual(fixture.calls.aboutRuntimes, [fixture.runtimes[0], fixture.runtimes[1]]);
 });
 
 test('missing exclusions and about pages are skipped without errors', async () => {
@@ -1472,7 +1986,7 @@ test('hiding provider controls moves to Exclusions and blocks the Providers page
     await settle();
     assert.equal(fixture.navButton('providers').hidden, true);
     assert.deepEqual(fixture.visiblePages(), ['exclusions']);
-    assert.equal(fixture.navButton('exclusions').getAttribute('aria-pressed'), 'true');
+    assert.equal(fixture.navButton('exclusions').getAttribute('aria-current'), 'page');
     assert.deepEqual(fixture.calls.providers, []);
     assert.equal(fixture.calls.exclusions.length, 1);
 

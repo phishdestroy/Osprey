@@ -126,7 +126,7 @@ test('browser-api passes the right number of arguments to tabs, action, and runt
         return Promise.resolve(name);
     };
     const chrome = {
-        tabs: {update: record('update'), create: record('create')},
+        tabs: {update: record('update'), create: record('create'), query: record('query')},
         action: {
             setBadgeText: record('setBadgeText'),
             setBadgeBackgroundColor: record('setBadgeBackgroundColor'),
@@ -142,6 +142,10 @@ test('browser-api passes the right number of arguments to tabs, action, and runt
 
     assert.equal(await api.tabsCreate({url: 'x'}), 'create');
     assert.deepEqual(seen.create.args, [{url: 'x'}]);
+
+    assert.equal(await api.tabsQuery({active: true, currentWindow: true}), 'query');
+    assert.deepEqual(seen.query.args, [{active: true, currentWindow: true}]);
+    assert.equal(seen.query.self, chrome.tabs);
 
     assert.equal(await api.actionSetBadgeText({text: '1'}), 'setBadgeText');
     assert.equal(await api.actionSetBadgeBackgroundColor({color: '#000'}), 'setBadgeBackgroundColor');
@@ -400,6 +404,23 @@ test('lang-util returns keys unchanged when no i18n API is available', () => {
 
     assert.equal(langUtil.TITLE, 'extensionName');
     assert.equal(langUtil.translate('anything', ['sub']), 'anything');
+});
+
+test('lang-util leaves the page language alone when the translation names no valid language', () => {
+    for (const getMessage of [() => '', key => (key === 'languageCode' ? 'not a tag' : `T:${key}`)]) {
+        const documentElement = {lang: 'en', dir: ''};
+        const context = vm.createContext({
+            console, document: {documentElement},
+            OspreyBrowserAPI: {api: {i18n: {getMessage}}},
+        });
+        load(context, 'shared/lang-util.js');
+        assert.deepEqual({...documentElement}, {lang: 'en', dir: ''});
+    }
+});
+
+test('lang-util loads without a document, as in the background service worker', () => {
+    const {langUtil} = loadLangUtil(key => (key === 'languageCode' ? 'ar' : `T:${key}`));
+    assert.equal(langUtil.TITLE, 'T:extensionName');
 });
 
 test('lang-util applies the logo alt text and manages the warning-message override', () => {

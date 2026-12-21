@@ -28,6 +28,23 @@
         }
     };
 
+    // "See our $LINK$ for more information." in the page's language, with the Privacy Policy link
+    // where $LINK$ falls, since word order around it differs by language. A translation that lost
+    // the placeholder still ends with the link.
+    const placePrivacyLink = () => {
+        const sentence = document.getElementById('welcomePrivacyMore');
+        const link = document.getElementById('welcomePrivacyLink');
+
+        if (sentence === null || link === null) {
+            return;
+        }
+
+        const marker = '\u0001';
+        const [before, ...rest] = LangUtil.format('welcomePrivacyMore', [marker]).split(marker);
+        const after = rest.join('');
+        sentence.replaceChildren(document.createTextNode(before), link, ...(after ? [document.createTextNode(after)] : []));
+    };
+
     const closeTab = () => {
         const tabs = browserAPI?.api?.tabs;
 
@@ -51,23 +68,19 @@
     };
 
     const initialize = () => {
+        // The h1 around the logo carries the page title as text, so the logo images keep an empty alt
+        // (welcome-page.html); a second name on them would be read as part of the heading.
         document.title = LangUtil.translate('welcomeTitle');
-        LangUtil.applyLogoAlt(document.getElementById('logo'));
-        LangUtil.applyLogoAlt(document.getElementById('logoLight'));
+        setText('welcomeTitleText', document.title);
 
         const translatedIds = [
-            'welcomeTitle',
-            'welcomeIntro',
             'welcomeWhyHeading',
             'welcomeWhyBody',
             'welcomeHowHeading',
-            'welcomeHowStep1',
             'welcomeHowStep2',
-            'welcomeHowStep3',
-            'welcomeSafeHeading',
-            'welcomeSafeBody',
             'welcomeIconHeading',
             'welcomeIconBody',
+            'welcomePrivacyBody',
         ];
 
         for (const id of translatedIds) {
@@ -78,7 +91,8 @@
         setText('previewText', LangUtil.RECOMMENDATION);
         setText('previewBack', LangUtil.BACK_BUTTON);
         setText('doneButton', LangUtil.translate('welcomeDoneButton'));
-        setText('learnMoreLink', LangUtil.translate('welcomeLearnMore'));
+        setText('welcomePrivacyLink', LangUtil.translate('aboutPrivacy'));
+        placePrivacyLink();
 
         const preview = document.getElementById('warningPreview');
 

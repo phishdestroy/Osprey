@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "ca"
+  },
   "extensionName": {
     "message": "Osprey: protecció del navegador"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey ha bloquejat l'accés a aquest lloc web. No és segur continuar."
+  },
+  "precautionWarningTitle": {
+    "message": "Aquest lloc web pot ser arriscat"
+  },
+  "suspiciousRecommendation": {
+    "message": "Un proveïdor de protecció ha marcat aquest lloc web com a sospitós, però no s'ha confirmat que sigui perjudicial."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Aquest lloc web s'ha registrat fa poc, cosa habitual en les estafes."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Aquest lloc web utilitza un servei de DNS dinàmic, que els estafadors de vegades fan servir."
   },
   "supportContactLabel": {
     "message": "Necessites ajuda?"
@@ -45,7 +60,24 @@
     "message": "Reporta aquest lloc web com a segur"
   },
   "allowWebsite": {
-    "message": "Afegeix el lloc web a les exclusions"
+    "message": "Permet sempre aquest lloc web"
+  },
+  "allowWebsiteConfirm": {
+    "message": "Vols permetre sempre $host$? Osprey no tornarà a comprovar aquest lloc web ni els seus subdominis. Pots desfer-ho a $page$, a la configuració.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Permet sempre"
+  },
+  "cancelButton": {
+    "message": "Cancel·la"
   },
   "backButton": {
     "message": "Torna a la seguretat"
@@ -90,10 +122,10 @@
     "message": "Domini de DNS dinàmic"
   },
   "clearAllowedWebsites": {
-    "message": "Esborra tots els llocs web exclosos"
+    "message": "Esborra totes les exclusions"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "S'han esborrat tots els llocs web exclosos."
+    "message": "S'han esborrat totes les exclusions."
   },
   "settingsTitle": {
     "message": "Configuració"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Proveïdors de protecció"
   },
+  "providersThresholdNote": {
+    "message": "Un lloc web es bloqueja quan dos dels vostres proveïdors el marquen, o només un si menys de quatre comproven aquesta amenaça."
+  },
   "resetDefaultProviders": {
     "message": "Restableix els proveïdors de protecció"
   },
   "resetAll": {
     "message": "Restableix-ho tot"
+  },
+  "clearAllConfirm": {
+    "message": "Vols eliminar tots els llocs web exclosos i els advertiments ignorats? No es pot desfer."
+  },
+  "clearAllConfirmButton": {
+    "message": "Elimina-ho tot"
+  },
+  "resetAllConfirm": {
+    "message": "Vols restablir tota la configuració als valors predeterminats? També se suprimiran les claus API desades. Per conservar una còpia de la resta de la configuració, exporta-la primer."
+  },
+  "resetAllConfirmButton": {
+    "message": "Restableix tota la configuració"
+  },
+  "importConfirm": {
+    "message": "Vols importar la configuració de $FILE$? Substituirà les teves opcions actuals per a cada proveïdor i opció que inclogui el fitxer. Per conservar una còpia de la configuració actual, exporta-la primer.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Importa la configuració"
+  },
+  "providerOptionsLabel": {
+    "message": "Opcions de $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "Clau API"
@@ -114,7 +182,7 @@
     "message": "Ignora el llindar de bloqueig"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Quan s'activa, qualsevol domini marcat per aquest proveïdor es bloquejarà immediatament, ometent el llindar de dos proveïdors. Això pot augmentar els falsos positius."
+    "message": "Bloqueja qualsevol lloc web que marqui aquest proveïdor, encara que cap altre proveïdor el marqui. Això pot provocar més falsos positius."
   },
   "blockNewlyRegistered": {
     "message": "Bloqueja els dominis registrats recentment"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Aplica"
   },
-  "officialPartnerTitle": {
-    "message": "Soci oficial"
+  "indicatorPartner": {
+    "message": "Soci oficial d'Osprey."
   },
-  "indicatorIpProtected": {
-    "message": "Adreça IP protegida"
+  "indicatorIpHidden": {
+    "message": "Es comprova a través del servidor d'Osprey, així que el proveïdor no veu la teva adreça IP."
   },
   "showApiKey": {
     "message": "Mostra la clau API"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "No s'ha pogut desar."
   },
+  "toastDismissLabel": {
+    "message": "Descarta"
+  },
   "toastDefaultProvidersRestored": {
     "message": "S'han restaurat els proveïdors de protecció."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "No s'ha pogut actualitzar l'estat del proveïdor."
   },
-  "statusHeadingSecure": {
-    "message": "Estàs protegit"
+  "statusHeadingOn": {
+    "message": "La protecció està activada"
   },
   "statusHeadingNoProviders": {
     "message": "Cap proveïdor activat"
   },
   "statusIconAltProtected": {
     "message": "Protegit"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey comprova aquest lloc web."
+  },
+  "siteStatusExcluded": {
+    "message": "Has exclòs aquest lloc web, així que Osprey no el comprova."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "La teva organització permet aquest lloc web, així que Osprey no el comprova."
+  },
+  "siteStatusInternal": {
+    "message": "Aquesta és una adreça de xarxa local, així que Osprey no l'envia als proveïdors."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey només comprova llocs web, no aquesta pàgina."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey ha bloquejat aquest lloc web."
   },
   "providersEnabledCount": {
     "message": "$enabled$ de $total$ proveïdors activats",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Canvia el mode clar/fosc"
   },
+  "welcomeButtonLabel": {
+    "message": "Obre la pàgina de benvinguda"
+  },
   "unknownOrigin": {
     "message": "Desconegut"
   },
@@ -209,7 +301,7 @@
     "message": "Proveïdor"
   },
   "navProviders": {
-    "message": "Proveïdors"
+    "message": "Protecció"
   },
   "navExclusions": {
     "message": "Exclusions"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Llocs web exclosos"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey no comprovarà aquests llocs web ni els seus subdominis."
+  },
   "bypassesLabel": {
     "message": "Advertiments ignorats"
+  },
+  "bypassesDescription": {
+    "message": "Aquests són llocs web que heu visitat malgrat un advertiment. Cada entrada caduca automàticament al cap de $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Afegeix"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "La gestió dels llocs web exclosos està desactivada per l'administrador."
+  },
+  "exclusionsDisabledNote": {
+    "message": "L'administrador ha desactivat els llocs web exclosos, de manera que els llocs web següents encara es comproven."
   },
   "exclusionsLoadError": {
     "message": "No s'han pogut carregar els llocs web exclosos. Prova de tornar a obrir aquesta pàgina."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Quant a"
+  },
+  "backupAndResetLabel": {
+    "message": "Còpia de seguretat i restabliment"
   },
   "aboutVersion": {
     "message": "Versió $ver$",
@@ -332,48 +442,51 @@
     "message": "Tots els proveïdors de protecció activats."
   },
   "welcomeTitle": {
-    "message": "Benvingut a Osprey"
-  },
-  "welcomeIntro": {
-    "message": "La protecció d'Osprey està activada. No cal que feu res més."
+    "message": "Benvingut a Osprey: protecció del navegador"
   },
   "welcomeWhyHeading": {
-    "message": "Per què ho necessito?"
+    "message": "Què fa Osprey?"
   },
   "welcomeWhyBody": {
-    "message": "Alguns llocs web són falsos. Es fan passar pel vostre banc, una empresa de repartiment o una plataforma en línia com Instagram per robar-vos les contrasenyes, les dades bancàries o la informació personal. Aquests llocs falsos poden semblar molt reals. Osprey en bloqueja fins a un 99% abans que s'obrin per mantenir la vostra navegació segura."
+    "message": "Osprey bloqueja els llocs web perillosos, com les estafes i els atacs de pesca (phishing). Si algú us envia un enllaç a un lloc web fraudulent que es fa passar pel vostre banc o per una empresa de missatgeria, Osprey el bloquejarà abans que els doneu la vostra informació."
   },
   "welcomeHowHeading": {
     "message": "Com funciona?"
   },
-  "welcomeHowStep1": {
-    "message": "Utilitzeu Internet exactament com sempre."
-  },
   "welcomeHowStep2": {
-    "message": "Si intenteu obrir un lloc web perillós, Osprey el bloqueja i mostra una pàgina d'avís en el seu lloc."
+    "message": "Mentre navegueu, Osprey comprova cada enllaç que visiteu amb els proveïdors de protecció que heu activat. Si visiteu un lloc web perillós, Osprey impedeix que s'obri i us mostra una pàgina d'avís en el seu lloc:"
   },
-  "welcomeHowStep3": {
-    "message": "Premeu el botó 'Tornar a un lloc segur' per tancar el lloc web perillós."
+  "welcomePrivacyBody": {
+    "message": "Osprey recull la mínima quantitat de dades que necessita per protegir-vos. No venem les vostres dades i no podem vincular cap lloc web amb vosaltres. Cada sol·licitud surt de l'adreça IP del nostre servidor intermediari, no de la vostra."
   },
-  "welcomeSafeHeading": {
-    "message": "Els llocs web segurs no es veuen afectats"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey només intervé quan se sap que un lloc web és perillós. Tota la resta funciona amb normalitat."
+  "welcomePrivacyMore": {
+    "message": "Consulteu la nostra $LINK$ per a més informació.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Política de privadesa"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "On és Osprey?"
+    "message": "Com sé que funciona?"
   },
   "welcomeIconBody": {
-    "message": "Osprey treballa en silenci en segon pla. La icona és a la cantonada superior del navegador (feu clic a la icona de la peça de trencaclosques si no la veieu). Podeu fer-hi clic per veure que esteu protegit."
+    "message": "Si esteu llegint això, Osprey ja està funcionant en silenci en segon pla. Si necessiteu canviar la configuració o afegir un lloc web a les exclusions, trobareu la icona d'Osprey fent clic a la icona de la peça de trencaclosques a l'extrem superior dret del navegador."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Exemple de la pàgina d'avís"
   },
   "welcomeDoneButton": {
-    "message": "Entesos"
+    "message": "Tanca aquesta pàgina"
   },
-  "welcomeLearnMore": {
-    "message": "Més informació al nostre lloc web"
+  "policyWarningTitle": {
+    "message": "Aquest lloc està bloquejat per la política de la vostra organització"
+  },
+  "managedBlocklistName": {
+    "message": "La vostra organització"
+  },
+  "lookalike": {
+    "message": "Domini semblant"
   }
 }

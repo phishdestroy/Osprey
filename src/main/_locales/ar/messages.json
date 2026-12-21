@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "ar"
+  },
   "extensionName": {
     "message": "Osprey: حماية المتصفح"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "قام Osprey بحظر الوصول إلى هذا الموقع. من غير الآمن المتابعة."
+  },
+  "precautionWarningTitle": {
+    "message": "قد يكون هذا الموقع خطيرًا"
+  },
+  "suspiciousRecommendation": {
+    "message": "أبلغ أحد مزوّدي الحماية أن هذا الموقع مشبوه، لكن لم يتأكد أنه ضار."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "سُجّل هذا الموقع مؤخرًا، وهذا شائع في عمليات الاحتيال."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "يستخدم هذا الموقع خدمة DNS ديناميكية، وهي خدمة يستخدمها المحتالون أحيانًا."
   },
   "supportContactLabel": {
     "message": "هل تحتاج مساعدة؟"
@@ -45,7 +60,24 @@
     "message": "الإبلاغ عن هذا الموقع كآمن"
   },
   "allowWebsite": {
-    "message": "إضافة الموقع إلى الاستثناءات"
+    "message": "السماح دائمًا بهذا الموقع"
+  },
+  "allowWebsiteConfirm": {
+    "message": "هل تريد السماح دائمًا بـ $host$؟ لن يفحص Osprey هذا الموقع أو نطاقاته الفرعية مرة أخرى. يمكنك التراجع عن ذلك من $page$ في الإعدادات.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "السماح دائمًا"
+  },
+  "cancelButton": {
+    "message": "إلغاء"
   },
   "backButton": {
     "message": "العودة إلى الأمان"
@@ -90,10 +122,10 @@
     "message": "نطاق DNS ديناميكي"
   },
   "clearAllowedWebsites": {
-    "message": "مسح جميع المواقع المستثناة"
+    "message": "مسح جميع الاستثناءات"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "تم مسح جميع المواقع المستثناة."
+    "message": "تم مسح جميع الاستثناءات."
   },
   "settingsTitle": {
     "message": "الإعدادات"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "مزوّدو الحماية"
   },
+  "providersThresholdNote": {
+    "message": "يُحظر الموقع عندما يُبلغ عنه اثنان من مزوّديك، أو واحد فقط إذا كان أقل من أربعة منهم يتحققون من هذا التهديد."
+  },
   "resetDefaultProviders": {
     "message": "إعادة تعيين مزوّدي الحماية"
   },
   "resetAll": {
     "message": "إعادة تعيين الكل"
+  },
+  "clearAllConfirm": {
+    "message": "هل تريد إزالة كل المواقع المستثناة والتحذيرات المتجاهَلة؟ لا يمكن التراجع عن ذلك."
+  },
+  "clearAllConfirmButton": {
+    "message": "إزالة الكل"
+  },
+  "resetAllConfirm": {
+    "message": "هل تريد إعادة تعيين كل الإعدادات إلى قيمها الافتراضية؟ سيؤدي ذلك أيضًا إلى حذف أي مفاتيح API محفوظة. للاحتفاظ بنسخة من إعداداتك الأخرى، صدّرها أولًا."
+  },
+  "resetAllConfirmButton": {
+    "message": "إعادة تعيين كل الإعدادات"
+  },
+  "importConfirm": {
+    "message": "هل تريد استيراد الإعدادات من $FILE$؟ ستحل محل اختياراتك الحالية لكل مزوّد وخيار يذكره الملف. للاحتفاظ بنسخة من إعداداتك الحالية، صدّرها أولًا.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "استيراد الإعدادات"
+  },
+  "providerOptionsLabel": {
+    "message": "خيارات $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "مفتاح API"
@@ -114,7 +182,7 @@
     "message": "تجاهل حد الحظر"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "عند التفعيل، سيتم حظر أي نطاق يشير إليه هذا المزوّد على الفور، متجاوزًا حد المزوّدَين. قد يؤدي ذلك إلى زيادة النتائج الإيجابية الخاطئة."
+    "message": "يحظر أي موقع يُبلغ عنه هذا المزوّد، حتى لو لم يُبلغ عنه أي مزوّد آخر. قد يزيد هذا من النتائج الإيجابية الخاطئة."
   },
   "blockNewlyRegistered": {
     "message": "حظر النطاقات المسجّلة حديثًا"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "تطبيق"
   },
-  "officialPartnerTitle": {
-    "message": "شريك رسمي"
+  "indicatorPartner": {
+    "message": "شريك رسمي لـ Osprey."
   },
-  "indicatorIpProtected": {
-    "message": "عنوان IP محمي"
+  "indicatorIpHidden": {
+    "message": "يُفحص عبر خادم Osprey، لذا لا يرى المزوّد عنوان IP الخاص بك."
   },
   "showApiKey": {
     "message": "إظهار مفتاح API"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "فشل الحفظ."
   },
+  "toastDismissLabel": {
+    "message": "إغلاق"
+  },
   "toastDefaultProvidersRestored": {
     "message": "تمت استعادة مزوّدي الحماية."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "فشل تحديث حالة المزوّد."
   },
-  "statusHeadingSecure": {
-    "message": "أنت محمي"
+  "statusHeadingOn": {
+    "message": "الحماية مفعّلة"
   },
   "statusHeadingNoProviders": {
     "message": "لا يوجد مزوّدون مفعّلون"
   },
   "statusIconAltProtected": {
     "message": "محمي"
+  },
+  "siteStatusChecked": {
+    "message": "يفحص Osprey هذا الموقع."
+  },
+  "siteStatusExcluded": {
+    "message": "لقد استثنيت هذا الموقع، لذا لا يفحصه Osprey."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "تسمح مؤسستك بهذا الموقع، لذا لا يفحصه Osprey."
+  },
+  "siteStatusInternal": {
+    "message": "هذا عنوان شبكة محلية، لذا لا يرسله Osprey إلى المزوّدين."
+  },
+  "siteStatusUnsupported": {
+    "message": "يفحص Osprey المواقع فقط، وليس هذه الصفحة."
+  },
+  "siteStatusBlocked": {
+    "message": "حظر Osprey هذا الموقع."
   },
   "providersEnabledCount": {
     "message": "$enabled$ من $total$ مزوّدين مفعّلين",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "تبديل الوضع الفاتح/الداكن"
   },
+  "welcomeButtonLabel": {
+    "message": "فتح صفحة الترحيب"
+  },
   "unknownOrigin": {
     "message": "غير معروف"
   },
@@ -209,7 +301,7 @@
     "message": "مزوّد"
   },
   "navProviders": {
-    "message": "المزوّدون"
+    "message": "الحماية"
   },
   "navExclusions": {
     "message": "الاستثناءات"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "المواقع المستثناة"
   },
+  "trustedSitesDescription": {
+    "message": "لن يفحص Osprey هذه المواقع أو نطاقاتها الفرعية."
+  },
   "bypassesLabel": {
     "message": "التحذيرات المتجاهَلة"
+  },
+  "bypassesDescription": {
+    "message": "هذه مواقع زرتها رغم التحذير. تنتهي صلاحية كل إدخال تلقائيًا بعد $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "إضافة"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "إدارة المواقع المستثناة معطَّلة من قِبل المسؤول."
+  },
+  "exclusionsDisabledNote": {
+    "message": "أوقف المسؤول ميزة المواقع المستثناة، لذلك لا تزال المواقع أدناه تُفحص."
   },
   "exclusionsLoadError": {
     "message": "تعذّر تحميل المواقع المستثناة. حاول إعادة فتح هذه الصفحة."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "حول"
+  },
+  "backupAndResetLabel": {
+    "message": "النسخ الاحتياطي وإعادة التعيين"
   },
   "aboutVersion": {
     "message": "الإصدار $ver$",
@@ -332,48 +442,51 @@
     "message": "تم تفعيل جميع مزوّدي الحماية."
   },
   "welcomeTitle": {
-    "message": "مرحبًا بك في Osprey"
-  },
-  "welcomeIntro": {
-    "message": "حماية Osprey مفعّلة الآن. لا تحتاج إلى فعل أي شيء آخر."
+    "message": "مرحبًا بك في Osprey: حماية المتصفح"
   },
   "welcomeWhyHeading": {
-    "message": "لماذا أحتاج إلى هذا؟"
+    "message": "ماذا يفعل Osprey؟"
   },
   "welcomeWhyBody": {
-    "message": "بعض المواقع مزيفة. تتظاهر بأنها بنكك أو شركة توصيل أو منصة إلكترونية مثل Instagram حتى تسرق كلمات مرورك أو بياناتك المصرفية أو معلوماتك الشخصية. قد تبدو هذه المواقع المزيفة حقيقية للغاية. يحظر Osprey ما يصل إلى 99% منها قبل أن تفتح للحفاظ على أمان تصفحك."
+    "message": "يحظر Osprey المواقع الخطيرة، مثل مواقع الاحتيال وهجمات التصيّد. إذا أرسل إليك أحدهم رابطًا لموقع مزيّف ينتحل صفة البنك الذي تتعامل معه أو شركة توصيل، فسيحظره Osprey قبل أن تعطيهم معلوماتك."
   },
   "welcomeHowHeading": {
     "message": "كيف يعمل؟"
   },
-  "welcomeHowStep1": {
-    "message": "استخدم الإنترنت تمامًا كما تفعل دائمًا."
-  },
   "welcomeHowStep2": {
-    "message": "إذا حاولت فتح موقع خطير، يحظره Osprey ويعرض صفحة تحذير بدلًا منه."
+    "message": "أثناء تصفحك، يتحقق Osprey من كل رابط تزوره لدى موفري الحماية الذين فعّلتهم. إذا زرت موقعًا خطيرًا، يمنع Osprey فتحه ويعرض لك صفحة تحذير بدلًا منه:"
   },
-  "welcomeHowStep3": {
-    "message": "اضغط على زر 'العودة إلى الأمان' لإغلاق الموقع الخطير."
+  "welcomePrivacyBody": {
+    "message": "يجمع Osprey أقل قدر من البيانات يحتاجه لحمايتك. نحن لا نبيع بياناتك، ولا يمكننا ربط أي موقع إلكتروني بك. تصدر كل الطلبات من عنوان IP لخادم الوكيل الخاص بنا بدلًا من عنوانك."
   },
-  "welcomeSafeHeading": {
-    "message": "المواقع الآمنة لا تتأثر"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey يتدخل فقط عندما يكون الموقع معروفًا بأنه خطير. كل شيء آخر يعمل كالمعتاد."
+  "welcomePrivacyMore": {
+    "message": "راجع $LINK$ لمزيد من المعلومات.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "سياسة الخصوصية"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "أين Osprey؟"
+    "message": "كيف أعرف أنه يعمل؟"
   },
   "welcomeIconBody": {
-    "message": "Osprey يعمل بهدوء في الخلفية. الأيقونة في الزاوية العلوية من متصفحك (انقر على أيقونة قطعة الأحجية إذا لم ترها). يمكنك النقر عليها لترى أنك محمي."
+    "message": "إذا كنت تقرأ هذا، فإن Osprey يعمل بالفعل بصمت في الخلفية. إذا احتجت إلى تغيير إعداداتك أو إضافة موقع إلى الاستثناءات، يمكنك العثور على أيقونة Osprey بالنقر على أيقونة قطعة الأحجية في أعلى المتصفح بجوار شريط العنوان."
   },
   "welcomeWarningPreviewAlt": {
     "message": "مثال على صفحة التحذير"
   },
   "welcomeDoneButton": {
-    "message": "فهمت"
+    "message": "إغلاق هذه الصفحة"
   },
-  "welcomeLearnMore": {
-    "message": "اعرف المزيد على موقعنا"
+  "policyWarningTitle": {
+    "message": "هذا الموقع محظور بموجب سياسة مؤسستك"
+  },
+  "managedBlocklistName": {
+    "message": "مؤسستك"
+  },
+  "lookalike": {
+    "message": "نطاق مشابه"
   }
 }

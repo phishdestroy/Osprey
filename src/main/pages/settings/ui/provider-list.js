@@ -57,12 +57,6 @@ globalThis.OspreyProviderList = (() => {
                 LangUtil.TOAST_DEFAULT_PROVIDERS_RESTORED,
                 'ProviderList failed to reset default providers',
             );
-        } else if (target.id === 'resetAllBtn') {
-            runStoreAction(
-                providerStateStore.resetAll(),
-                LangUtil.TOAST_ALL_SETTINGS_RESTORED,
-                'ProviderList failed to reset all settings',
-            );
         }
     }
 
@@ -120,15 +114,24 @@ globalThis.OspreyProviderList = (() => {
         return row;
     }
 
-    function createSection(title, items, extraHeaderControl = null) {
+    function createSection(title, description, items, extraHeaderControl = null, legend = null) {
         const section = formHelpers.createElement('div', {
             className: 'provider-section',
         });
 
-        section.appendChild(extraHeaderControl || formHelpers.createElement('p', {
+        section.appendChild(extraHeaderControl || formHelpers.createElement('h2', {
             className: 'section-label providers-label',
             textContent: title,
         }));
+
+        section.appendChild(formHelpers.createElement('p', {
+            className: 'section-description',
+            textContent: description,
+        }));
+
+        if (legend) {
+            section.appendChild(legend);
+        }
 
         const inner = formHelpers.createElement('div', {
             className: 'provider-list-inner',
@@ -146,10 +149,38 @@ globalThis.OspreyProviderList = (() => {
         };
     }
 
-    function createResetFooter(runtime = null) {
+    // Says what the shield and star badges mean without hovering or focusing one (touch has neither),
+    // in the same words as their tooltips (provider-card.js buildIndicators). Only badges a card shows.
+    const legendBadges = [
+        {tag: 'proxy', className: 'proxy-badge', text: () => LangUtil.INDICATOR_IP_HIDDEN},
+        {tag: 'partner', className: 'partner-badge', text: () => LangUtil.INDICATOR_PARTNER},
+    ];
+
+    function createBadgeLegend(definitions) {
+        const items = [];
+
+        for (const badge of legendBadges) {
+            if (definitions.some(def => Array.isArray(def.tags) && def.tags.includes(badge.tag))) {
+                items.push(formHelpers.createElement('p', {className: 'badge-legend-item'},
+                    formHelpers.createElement('span', {
+                        className: `legend-icon ${badge.className}`,
+                        attributes: {'aria-hidden': 'true'},
+                    }),
+                    formHelpers.createElement('span', {textContent: badge.text()})));
+            }
+        }
+        return items.length > 0 ? formHelpers.createElement('div', {className: 'badge-legend'}, items) : null;
+    }
+
+    // The disable-all switch and the reset that belongs to this tab. Turning off every provider is
+    // rare and costly, so it comes after the list rather than as the first control on the page.
+    // Export, Import, and Reset All act on every setting, so they live on the About tab (about-page.js).
+    function createResetFooter(state, runtime = null) {
         const footer = formHelpers.createElement('div', {
             className: 'reset-footer',
         });
+
+        footer.appendChild(createMasterDisableRow(state, runtime));
 
         const appState = runtime?.effectiveState?.app;
         const resetProvidersDisabled = Boolean(appState?.disableSettingsReset || appState?.lockProviderSettings);
@@ -166,22 +197,8 @@ globalThis.OspreyProviderList = (() => {
             disabled: resetProvidersDisabled,
         });
 
-        const resetAllButton = formHelpers.createElement('button', {
-            id: 'resetAllBtn',
-            type: 'button',
-            className: 'reset-btn reset-all-btn',
-            textContent: LangUtil.RESET_ALL,
-            disabled: resetProvidersDisabled,
-        });
-
-        resetRow.append(resetProvidersButton, resetAllButton);
+        resetRow.append(resetProvidersButton);
         footer.append(resetRow);
-
-        const importExportPage = globalThis.OspreyImportExportPage;
-
-        if (importExportPage) {
-            footer.append(importExportPage.buildControls(runtime));
-        }
         return footer;
     }
 
@@ -248,7 +265,7 @@ globalThis.OspreyProviderList = (() => {
         if (document.activeElement !== target && focus.id !== null) {
             const expandButton = scope.querySelector('.expand-arrow');
 
-            if (expandButton && !expandButton.hidden) {
+            if (expandButton && !expandButton.disabled) {
                 expandButton.focus();
             }
         }
@@ -259,7 +276,7 @@ globalThis.OspreyProviderList = (() => {
             const expandButton = item.querySelector('.expand-arrow');
 
             // A card the new state no longer lets expand (disable-all, commercial disable) stays closed.
-            if (expandedIds.has(item.dataset.id) && expandButton && !expandButton.hidden) {
+            if (expandedIds.has(item.dataset.id) && expandButton && !expandButton.disabled) {
                 item.classList.add('expanded');
                 expandButton.setAttribute('aria-expanded', 'true');
             }
@@ -305,8 +322,6 @@ globalThis.OspreyProviderList = (() => {
         const fragment = document.createDocumentFragment();
         const masterDisabled = Boolean(state.app?.disableAllProviders);
 
-        fragment.appendChild(createMasterDisableRow(state, runtime));
-
         const builtInLength = builtIns.length;
         const builtInItems = Array.from({length: builtInLength});
 
@@ -318,7 +333,11 @@ globalThis.OspreyProviderList = (() => {
 
         const builtInSection = createSection(
             LangUtil.PROVIDERS_SECTION,
+            // blocking-service.js getBlockingThreshold: two flags, or one when fewer than four enabled providers check that threat.
+            LangUtil.PROVIDERS_THRESHOLD_NOTE,
             builtInItems,
+            null,
+            createBadgeLegend(builtIns),
         );
 
         if (masterDisabled) {
@@ -327,7 +346,7 @@ globalThis.OspreyProviderList = (() => {
 
         fragment.appendChild(builtInSection.section);
 
-        fragment.appendChild(createResetFooter(runtime));
+        fragment.appendChild(createResetFooter(state, runtime));
 
         const viewState = captureViewState(container);
         container.replaceChildren(fragment);

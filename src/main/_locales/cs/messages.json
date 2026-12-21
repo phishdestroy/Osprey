@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "cs"
+  },
   "extensionName": {
     "message": "Osprey: Ochrana prohlížeče"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey zablokoval přístup na tento web. Není bezpečné pokračovat."
+  },
+  "precautionWarningTitle": {
+    "message": "Tento web může být rizikový"
+  },
+  "suspiciousRecommendation": {
+    "message": "Poskytovatel ochrany označil tento web jako podezřelý, ale není potvrzeno, že je škodlivý."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Tento web byl zaregistrován nedávno, což je u podvodů běžné."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Tento web používá službu dynamické DNS, kterou podvodníci někdy využívají."
   },
   "supportContactLabel": {
     "message": "Potřebujete pomoc?"
@@ -45,7 +60,24 @@
     "message": "Nahlásit tento web jako bezpečný"
   },
   "allowWebsite": {
-    "message": "Přidat web mezi výjimky"
+    "message": "Vždy povolit tento web"
+  },
+  "allowWebsiteConfirm": {
+    "message": "Vždy povolit $host$? Osprey už tento web ani jeho subdomény nebude kontrolovat. Vrátit to můžete v nastavení v části $page$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Vždy povolit"
+  },
+  "cancelButton": {
+    "message": "Zrušit"
   },
   "backButton": {
     "message": "Zpět do bezpečí"
@@ -90,10 +122,10 @@
     "message": "Doména dynamické DNS"
   },
   "clearAllowedWebsites": {
-    "message": "Vymazat všechny vyloučené weby"
+    "message": "Vymazat všechny výjimky"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Všechny vyloučené weby byly vymazány."
+    "message": "Všechny výjimky byly vymazány."
   },
   "settingsTitle": {
     "message": "Nastavení"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Poskytovatelé ochrany"
   },
+  "providersThresholdNote": {
+    "message": "Web se zablokuje, když ho označí dva z vašich poskytovatelů, nebo jen jeden, pokud tuto hrozbu kontrolují méně než čtyři z nich."
+  },
   "resetDefaultProviders": {
     "message": "Obnovit poskytovatele ochrany"
   },
   "resetAll": {
     "message": "Obnovit vše"
+  },
+  "clearAllConfirm": {
+    "message": "Odebrat všechny vyloučené weby a ignorovaná varování? Tuto akci nelze vrátit zpět."
+  },
+  "clearAllConfirmButton": {
+    "message": "Odebrat vše"
+  },
+  "resetAllConfirm": {
+    "message": "Obnovit všechna nastavení na výchozí hodnoty? Smažou se také všechny uložené klíče API. Chcete-li si ponechat kopii ostatních nastavení, nejprve je exportujte."
+  },
+  "resetAllConfirmButton": {
+    "message": "Obnovit všechna nastavení"
+  },
+  "importConfirm": {
+    "message": "Importovat nastavení ze souboru $FILE$? Nahradí vaše současné volby u každého poskytovatele a možnosti, které soubor obsahuje. Chcete-li si ponechat kopii současného nastavení, nejprve ho exportujte.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Importovat nastavení"
+  },
+  "providerOptionsLabel": {
+    "message": "Možnosti služby $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "Klíč API"
@@ -114,7 +182,7 @@
     "message": "Ignorovat práh blokování"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Když je zapnuto, každá doména označená tímto poskytovatelem bude okamžitě zablokována, čímž se obejde práh dvou poskytovatelů. To může zvýšit počet falešně pozitivních výsledků."
+    "message": "Blokuje každý web, který tento poskytovatel označí, i když ho žádný jiný poskytovatel neoznačí. Může to vést k více falešně pozitivním výsledkům."
   },
   "blockNewlyRegistered": {
     "message": "Blokovat nedávno zaregistrované domény"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Použít"
   },
-  "officialPartnerTitle": {
-    "message": "Oficiální partner"
+  "indicatorPartner": {
+    "message": "Oficiální partner Osprey."
   },
-  "indicatorIpProtected": {
-    "message": "IP adresa chráněna"
+  "indicatorIpHidden": {
+    "message": "Kontroluje se přes server Osprey, takže poskytovatel nevidí vaši IP adresu."
   },
   "showApiKey": {
     "message": "Zobrazit klíč API"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "Uložení se nezdařilo."
   },
+  "toastDismissLabel": {
+    "message": "Zavřít"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Poskytovatelé ochrany byli obnoveni."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "Nepodařilo se aktualizovat stav poskytovatele."
   },
-  "statusHeadingSecure": {
-    "message": "Jste v bezpečí"
+  "statusHeadingOn": {
+    "message": "Ochrana je zapnutá"
   },
   "statusHeadingNoProviders": {
     "message": "Žádní poskytovatelé nejsou zapnuti"
   },
   "statusIconAltProtected": {
     "message": "Chráněno"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey tento web kontroluje."
+  },
+  "siteStatusExcluded": {
+    "message": "Tento web jste vyloučili, takže ho Osprey nekontroluje."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Vaše organizace tento web povoluje, takže ho Osprey nekontroluje."
+  },
+  "siteStatusInternal": {
+    "message": "Toto je adresa místní sítě, takže ji Osprey neposílá poskytovatelům."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey kontroluje jen weby, ne tuto stránku."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey tento web zablokoval."
   },
   "providersEnabledCount": {
     "message": "$enabled$ z $total$ poskytovatelů zapnuto",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Přepnout světlý/tmavý režim"
   },
+  "welcomeButtonLabel": {
+    "message": "Otevřít uvítací stránku"
+  },
   "unknownOrigin": {
     "message": "Neznámé"
   },
@@ -209,7 +301,7 @@
     "message": "Poskytovatel"
   },
   "navProviders": {
-    "message": "Poskytovatelé"
+    "message": "Ochrana"
   },
   "navExclusions": {
     "message": "Výjimky"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Vyloučené weby"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey tyto weby ani jejich subdomény nebude kontrolovat."
+  },
   "bypassesLabel": {
     "message": "Ignorovaná varování"
+  },
+  "bypassesDescription": {
+    "message": "Toto jsou weby, které jste navštívili navzdory varování. Platnost každé položky automaticky vyprší za $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Přidat"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Správu vyloučených webů vypnul váš správce."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Správce vypnul vyloučené weby, takže níže uvedené weby se stále kontrolují."
   },
   "exclusionsLoadError": {
     "message": "Vyloučené weby se nepodařilo načíst. Zkuste tuto stránku znovu otevřít."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "O aplikaci"
+  },
+  "backupAndResetLabel": {
+    "message": "Záloha a obnovení"
   },
   "aboutVersion": {
     "message": "Verze $ver$",
@@ -332,48 +442,51 @@
     "message": "Všichni poskytovatelé ochrany povoleni."
   },
   "welcomeTitle": {
-    "message": "Vítejte v Osprey"
-  },
-  "welcomeIntro": {
-    "message": "Ochrana Osprey je aktivována. Nemusíte dělat nic dalšího."
+    "message": "Vítejte v Osprey: Ochrana prohlížeče"
   },
   "welcomeWhyHeading": {
-    "message": "Proč to potřebuji?"
+    "message": "Co Osprey dělá?"
   },
   "welcomeWhyBody": {
-    "message": "Některé webové stránky jsou falešné. Vydávají se za vaši banku, doručovací službu nebo online platformu jako Instagram, aby vám ukradly hesla, bankovní údaje nebo osobní informace. Tyto falešné stránky mohou vypadat velmi věrohodně. Osprey jich až 99 % zablokuje dříve, než se otevřou, aby bylo vaše prohlížení bezpečné."
+    "message": "Osprey blokuje nebezpečné weby, například podvody a phishingové útoky. Pokud vám někdo pošle odkaz na podvodný web, který se vydává za vaši banku nebo doručovací společnost, Osprey ho zablokuje dřív, než podvodníkům prozradíte své údaje."
   },
   "welcomeHowHeading": {
     "message": "Jak to funguje?"
   },
-  "welcomeHowStep1": {
-    "message": "Používejte internet přesně tak, jak jste zvyklí."
-  },
   "welcomeHowStep2": {
-    "message": "Pokud se pokusíte otevřít nebezpečnou stránku, Osprey ji zablokuje a místo ní zobrazí varovnou stránku."
+    "message": "Během prohlížení Osprey ověřuje každý odkaz, který navštívíte, u poskytovatelů ochrany, které máte zapnuté. Pokud navštívíte nebezpečný web, Osprey zabrání jeho otevření a místo něj vám zobrazí varovnou stránku:"
   },
-  "welcomeHowStep3": {
-    "message": "Stiskněte tlačítko 'Zpět do bezpečí' a nebezpečná stránka se zavře."
+  "welcomePrivacyBody": {
+    "message": "Osprey shromažďuje jen tolik dat, kolik potřebuje k vaší ochraně. Vaše data neprodáváme a žádný web nedokážeme spojit s vámi. Každý požadavek přichází z IP adresy našeho proxy serveru, nikoli z vaší."
   },
-  "welcomeSafeHeading": {
-    "message": "Bezpečné stránky nejsou ovlivněny"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey zasáhne pouze tehdy, když je stránka známá jako nebezpečná. Vše ostatní funguje jako obvykle."
+  "welcomePrivacyMore": {
+    "message": "Další informace obsahují naše $LINK$.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Zásady ochrany osobních údajů"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Kde je Osprey?"
+    "message": "Jak poznám, že funguje?"
   },
   "welcomeIconBody": {
-    "message": "Osprey pracuje tiše na pozadí. Ikona je v horním rohu prohlížeče (pokud ji nevidíte, klikněte na ikonu dílku puzzle). Kliknutím na ni uvidíte, že jste chráněni."
+    "message": "Pokud čtete tento text, Osprey už tiše pracuje na pozadí. Pokud potřebujete změnit nastavení nebo přidat web mezi výjimky, ikonu Osprey najdete po kliknutí na ikonu dílku skládačky v pravém horním rohu prohlížeče."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Ukázka varovné stránky"
   },
   "welcomeDoneButton": {
-    "message": "Rozumím"
+    "message": "Zavřít tuto stránku"
   },
-  "welcomeLearnMore": {
-    "message": "Více informací na našem webu"
+  "policyWarningTitle": {
+    "message": "Tento web je blokován zásadami vaší organizace"
+  },
+  "managedBlocklistName": {
+    "message": "Vaše organizace"
+  },
+  "lookalike": {
+    "message": "Podobná doména"
   }
 }

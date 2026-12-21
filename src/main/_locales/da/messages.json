@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "da"
+  },
   "extensionName": {
     "message": "Osprey: Browserbeskyttelse"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey har blokeret adgangen til dette websted. Det er ikke sikkert at fortsætte."
+  },
+  "precautionWarningTitle": {
+    "message": "Dette websted kan være risikabelt"
+  },
+  "suspiciousRecommendation": {
+    "message": "En beskyttelsesudbyder har markeret dette websted som mistænkeligt, men det er ikke bekræftet som skadeligt."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Dette websted blev registreret for nylig, hvilket er almindeligt for svindel."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Dette websted bruger en dynamisk DNS-tjeneste, som svindlere nogle gange bruger."
   },
   "supportContactLabel": {
     "message": "Brug for hjælp?"
@@ -45,7 +60,24 @@
     "message": "Rapportér dette websted som sikkert"
   },
   "allowWebsite": {
-    "message": "Føj websted til undtagelser"
+    "message": "Tillad altid dette websted"
+  },
+  "allowWebsiteConfirm": {
+    "message": "Tillad altid $host$? Osprey kontrollerer ikke dette websted eller dets underdomæner igen. Du kan fortryde det under $page$ i indstillingerne.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Tillad altid"
+  },
+  "cancelButton": {
+    "message": "Annuller"
   },
   "backButton": {
     "message": "Tilbage til sikkerhed"
@@ -90,10 +122,10 @@
     "message": "Dynamisk DNS-domæne"
   },
   "clearAllowedWebsites": {
-    "message": "Ryd alle udelukkede websteder"
+    "message": "Ryd alle udelukkelser"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Alle udelukkede websteder er blevet ryddet."
+    "message": "Alle udelukkelser er blevet ryddet."
   },
   "settingsTitle": {
     "message": "Indstillinger"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Beskyttelsesudbydere"
   },
+  "providersThresholdNote": {
+    "message": "Et websted blokeres, når to af dine udbydere markerer det, eller kun én, hvis færre end fire af dem tjekker for den trussel."
+  },
   "resetDefaultProviders": {
     "message": "Nulstil beskyttelsesudbydere"
   },
   "resetAll": {
     "message": "Nulstil alt"
+  },
+  "clearAllConfirm": {
+    "message": "Vil du fjerne alle udelukkede websteder og ignorerede advarsler? Det kan ikke fortrydes."
+  },
+  "clearAllConfirmButton": {
+    "message": "Fjern alle"
+  },
+  "resetAllConfirm": {
+    "message": "Vil du nulstille alle indstillinger til standard? Det sletter også alle gemte API-nøgler. Eksportér dine øvrige indstillinger først, hvis du vil beholde en kopi."
+  },
+  "resetAllConfirmButton": {
+    "message": "Nulstil alle indstillinger"
+  },
+  "importConfirm": {
+    "message": "Vil du importere indstillingerne i $FILE$? De erstatter dine nuværende valg for hver udbyder og indstilling, som filen indeholder. Eksportér dine nuværende indstillinger først, hvis du vil beholde en kopi.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Importér indstillinger"
+  },
+  "providerOptionsLabel": {
+    "message": "Indstillinger for $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API-nøgle"
@@ -114,7 +182,7 @@
     "message": "Ignorér blokeringstærskel"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Når dette er aktiveret, blokeres ethvert domæne, som denne udbyder markerer, med det samme, hvorved tærsklen på to udbydere omgås. Dette kan øge antallet af falske positiver."
+    "message": "Blokerer ethvert websted, som denne udbyder markerer, selv hvis ingen anden udbyder markerer det. Dette kan give flere falske positiver."
   },
   "blockNewlyRegistered": {
     "message": "Bloker nyligt registrerede domæner"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Anvend"
   },
-  "officialPartnerTitle": {
-    "message": "Officiel partner"
+  "indicatorPartner": {
+    "message": "Officiel Osprey-partner."
   },
-  "indicatorIpProtected": {
-    "message": "IP-adresse beskyttet"
+  "indicatorIpHidden": {
+    "message": "Tjekkes via Ospreys server, så udbyderen ikke ser din IP-adresse."
   },
   "showApiKey": {
     "message": "Vis API-nøgle"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "Kunne ikke gemme."
   },
+  "toastDismissLabel": {
+    "message": "Luk"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Beskyttelsesudbydere er gendannet."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "Kunne ikke opdatere udbyderens status."
   },
-  "statusHeadingSecure": {
-    "message": "Du er beskyttet"
+  "statusHeadingOn": {
+    "message": "Beskyttelse er slået til"
   },
   "statusHeadingNoProviders": {
     "message": "Ingen udbydere aktiveret"
   },
   "statusIconAltProtected": {
     "message": "Beskyttet"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey tjekker dette websted."
+  },
+  "siteStatusExcluded": {
+    "message": "Du har udelukket dette websted, så Osprey tjekker det ikke."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Din organisation tillader dette websted, så Osprey tjekker det ikke."
+  },
+  "siteStatusInternal": {
+    "message": "Dette er en adresse på det lokale netværk, så Osprey sender den ikke til udbydere."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey tjekker kun websteder, ikke denne side."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey har blokeret dette websted."
   },
   "providersEnabledCount": {
     "message": "$enabled$ af $total$ udbydere aktiveret",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Skift lys/mørk tilstand"
   },
+  "welcomeButtonLabel": {
+    "message": "Åbn velkomstsiden"
+  },
   "unknownOrigin": {
     "message": "Ukendt"
   },
@@ -209,7 +301,7 @@
     "message": "Udbyder"
   },
   "navProviders": {
-    "message": "Udbydere"
+    "message": "Beskyttelse"
   },
   "navExclusions": {
     "message": "Undtagelser"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Udelukkede websteder"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey tjekker ikke disse websteder eller deres underdomæner."
+  },
   "bypassesLabel": {
     "message": "Ignorerede advarsler"
+  },
+  "bypassesDescription": {
+    "message": "Dette er websteder, du har besøgt trods en advarsel. Hver post udløber automatisk efter $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Tilføj"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Administration af udelukkede websteder er slået fra af din administrator."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Din administrator har slået udelukkede websteder fra, så webstederne nedenfor tjekkes stadig."
   },
   "exclusionsLoadError": {
     "message": "Dine udelukkede websteder kunne ikke indlæses. Prøv at åbne denne side igen."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Om"
+  },
+  "backupAndResetLabel": {
+    "message": "Sikkerhedskopi og nulstilling"
   },
   "aboutVersion": {
     "message": "Version $ver$",
@@ -332,48 +442,51 @@
     "message": "Alle beskyttelsesudbydere aktiveret."
   },
   "welcomeTitle": {
-    "message": "Velkommen til Osprey"
-  },
-  "welcomeIntro": {
-    "message": "Ospreys beskyttelse er aktiveret. Du behøver ikke at gøre mere."
+    "message": "Velkommen til Osprey: Browserbeskyttelse"
   },
   "welcomeWhyHeading": {
-    "message": "Hvorfor har jeg brug for dette?"
+    "message": "Hvad gør Osprey?"
   },
   "welcomeWhyBody": {
-    "message": "Nogle websteder er falske. De udgiver sig for at være din bank, et pakkefirma eller en onlineplatform som Instagram, så de kan stjæle dine adgangskoder, dine bankoplysninger eller dine personlige oplysninger. Disse falske websteder kan se meget ægte ud. Osprey blokerer op til 99 % af dem, før de åbner, så du kan browse sikkert."
+    "message": "Osprey blokerer farlige websteder, f.eks. svindel og phishingangreb. Hvis nogen sender dig et link til et falsk websted, der udgiver sig for at være din bank eller et fragtfirma, blokerer Osprey det, før du giver dem dine oplysninger."
   },
   "welcomeHowHeading": {
     "message": "Hvordan virker det?"
   },
-  "welcomeHowStep1": {
-    "message": "Brug internettet præcis som du plejer."
-  },
   "welcomeHowStep2": {
-    "message": "Hvis du prøver at åbne et farligt websted, blokerer Osprey det og viser en advarselsside i stedet."
+    "message": "Mens du browser, tjekker Osprey hvert link, du besøger, hos de beskyttelsesudbydere, du har slået til. Hvis du besøger et farligt websted, forhindrer Osprey det i at åbne og viser dig i stedet en advarselsside:"
   },
-  "welcomeHowStep3": {
-    "message": "Tryk på knappen 'Tilbage til sikkerhed' for at lukke det farlige websted."
+  "welcomePrivacyBody": {
+    "message": "Osprey indsamler kun de data, den har brug for for at beskytte dig. Vi sælger ikke dine data og kan ikke forbinde noget websted med dig. Alle forespørgsler kommer fra vores proxyservers IP-adresse i stedet for din."
   },
-  "welcomeSafeHeading": {
-    "message": "Sikre websteder påvirkes ikke"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey griber kun ind, når et websted er kendt for at være farligt. Alt andet virker som normalt."
+  "welcomePrivacyMore": {
+    "message": "Se vores $LINK$ for at få flere oplysninger.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Privatlivspolitik"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Hvor er Osprey?"
+    "message": "Hvordan ved jeg, at det virker?"
   },
   "welcomeIconBody": {
-    "message": "Osprey arbejder stille i baggrunden. Ikonet sidder i det øverste hjørne af din browser (klik på puslespilsikonet, hvis du ikke kan se det). Du kan klikke på det for at se, at du er beskyttet."
+    "message": "Hvis du læser dette, arbejder Osprey allerede lydløst i baggrunden. Hvis du vil ændre dine indstillinger eller føje et websted til dine undtagelser, kan du finde Ospreys ikon ved at klikke på puslespilsbrikken i øverste højre hjørne af din browser."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Eksempel på advarselssiden"
   },
   "welcomeDoneButton": {
-    "message": "Forstået"
+    "message": "Luk denne side"
   },
-  "welcomeLearnMore": {
-    "message": "Læs mere på vores websted"
+  "policyWarningTitle": {
+    "message": "Dette websted er blokeret af din organisations politik"
+  },
+  "managedBlocklistName": {
+    "message": "Din organisation"
+  },
+  "lookalike": {
+    "message": "Lignende domæne"
   }
 }

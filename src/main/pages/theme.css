@@ -41,7 +41,8 @@
     --text-muted-soft: #bdc1c3;
     --text-label: #b1b5b8;
     --text-detail-label: #bababa;
-    --text-faint: #787878;
+    /* The quietest text tone, still 4.5:1 on every surface, the hover and raised ones included. */
+    --text-faint: #a6a6a6;
     --text-icon: #c8c8c8;
     --input-text-disabled: #414141;
 
@@ -96,6 +97,12 @@
     --reset-all-hover-bg: #502828;
     --reset-all-hover-text: #ffadad;
 
+    /* Solid gray button (welcome page close button) */
+    --neutral-btn-bg: #464646;
+    --neutral-btn-text: #ffffff;
+    --neutral-btn-hover-bg: #525252;
+    --neutral-btn-active-bg: #5e5e5e;
+
     /* Shadows and shared effects */
     --shadow-toast: 0 4px 16px rgba(0, 0, 0, 0.4);
     --shadow-tooltip: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -130,7 +137,7 @@ html[data-theme="light"] {
     --text-muted-soft: #505358;
     --text-label: #55595E;
     --text-detail-label: #4C4F52;
-    --text-faint: #8b8b8d;
+    --text-faint: #68686b;
     --text-icon: #565656;
     --input-text-disabled: #a0a0a0;
 
@@ -170,12 +177,32 @@ html[data-theme="light"] {
     --reset-all-hover-bg: #f0d0d0;
     --reset-all-hover-text: #8a2020;
 
+    /* Solid gray button (welcome page close button) */
+    --neutral-btn-bg: #d4d4d8;
+    --neutral-btn-text: #282828;
+    --neutral-btn-hover-bg: #c4c4c8;
+    --neutral-btn-active-bg: #b4b4b8;
+
     /* Shadows and shared effects */
     --shadow-toast: 0 4px 16px rgba(0, 0, 0, 0.18);
     --shadow-tooltip: 0 4px 12px rgba(0, 0, 0, 0.15);
     --banner-text-shadow: none;
 
     color-scheme: light;
+}
+
+/* --------------------------------------------------
+   Page header in right-to-left languages
+
+   The header keeps its left-to-right layout (logo on the left, buttons on the
+   right) in every language; only the centered title reads right to left.
+-------------------------------------------------- */
+html[dir="rtl"] .banner {
+    direction: ltr;
+}
+
+html[dir="rtl"] .banner-text-group {
+    direction: rtl;
 }
 
 /* --------------------------------------------------

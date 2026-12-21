@@ -7,7 +7,7 @@
 // Behavior tests for the extension pages (warning, popup, welcome) and the shared theme controller.
 
 const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
+const {readFileSync, readdirSync} = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
@@ -93,8 +93,17 @@ const makeElement = (tagName = 'div') => {
             this.children.push(child);
             return child;
         },
+        // Like the DOM: the element's text becomes the joined text of its new nodes.
+        replaceChildren(...nodes) {
+            text = nodes.map(node => node.textContent).join('');
+            this.children = nodes;
+        },
         fire: (name, event) => Promise.all((listeners.get(name) || []).map(fn => fn(event))),
         listeners,
+        focusCount: 0,
+        focus() {
+            this.focusCount++;
+        },
     };
 };
 
@@ -113,7 +122,7 @@ const makeLang = (overrides = {}) => {
         setWarningMessageOverride: value => {
             warningOverride = value;
         },
-        getWarningMessage: () => warningOverride || 'Default recommendation',
+        getWarningMessage: defaultMessage => warningOverride || defaultMessage || 'Default recommendation',
         format: (key, value) => `${key}(${value})`,
         translate: key => `t:${key}`,
         ...overrides,
@@ -135,6 +144,9 @@ const memoryStorage = initial => {
         getItem: key => map.has(key) ? map.get(key) : null,
         setItem: (key, value) => {
             map.set(key, String(value));
+        },
+        removeItem: key => {
+            map.delete(key);
         },
         map,
     };
@@ -175,7 +187,7 @@ const loadTheme = (options = {}) => {
         globals.localStorage = options.localStorage ?? memoryStorage(options.mirror);
     }
 
-    for (const key of ['chrome', 'browser', 'OspreyTheme']) {
+    for (const key of ['chrome', 'browser', 'OspreyTheme', 'matchMedia']) {
         if (Object.hasOwn(options, key)) {
             globals[key] = options[key];
         }
@@ -192,6 +204,52 @@ const loadTheme = (options = {}) => {
         click: target => listeners.filter(entry => entry.name === 'click').forEach(entry => entry.fn({target})),
     };
 };
+
+// A system color scheme the test can switch, like prefers-color-scheme in a browser.
+const systemScheme = dark => {
+    const listeners = [];
+    return {
+        matchMedia: query => ({
+            media: query,
+            get matches() {
+                return query === '(prefers-color-scheme: dark)' && dark;
+            },
+            addEventListener: (type, fn) => type === 'change' && listeners.push(fn),
+        }),
+        set: next => {
+            dark = next;
+            listeners.forEach(fn => fn({matches: next}));
+        },
+    };
+};
+
+test('with no saved choice, the theme follows the system color scheme, also when it changes', async () => {
+    const system = systemScheme(false);
+    const fixture = loadTheme({chrome: fakeStorageApi({get: () => Promise.resolve({})}), matchMedia: system.matchMedia});
+
+    // A light system theme gets light pages from the first paint and after storage answers.
+    assert.equal(fixture.document.documentElement.dataset.theme, 'light');
+    await settle();
+    assert.equal(fixture.document.documentElement.dataset.theme, 'light');
+    // Nothing is pinned, so a later change of the system theme still applies on the next page.
+    assert.equal(fixture.mirror(), undefined);
+
+    system.set(true);
+    assert.equal(fixture.document.documentElement.dataset.theme, 'dark');
+});
+
+test('a saved theme choice wins over the system color scheme', async () => {
+    const system = systemScheme(true);
+    const fixture = loadTheme({
+        mirror: '0', chrome: fakeStorageApi({get: () => Promise.resolve({darkMode: false})}), matchMedia: system.matchMedia,
+    });
+    await settle();
+    assert.equal(fixture.document.documentElement.dataset.theme, 'light');
+
+    system.set(false);
+    system.set(true);
+    assert.equal(fixture.document.documentElement.dataset.theme, 'light');
+});
 
 test('theme starts from the local mirror, then follows the stored preference and refreshes the mirror', async () => {
     const stored = deferred();
@@ -258,11 +316,82 @@ test('theme falls back to dark when the mirror and storage both fail', async () 
     await settle();
     assert.equal(thrown.document.documentElement.dataset.theme, 'dark');
 
-    // A stored value that is not a boolean is ignored in favor of the default.
+    // A stored value that is not a boolean is no choice: the default applies and nothing is mirrored.
     const invalid = loadTheme({mirror: '0', chrome: fakeStorageApi({get: () => Promise.resolve({darkMode: 'yes'})})});
     await settle();
     assert.equal(invalid.document.documentElement.dataset.theme, 'dark');
-    assert.equal(invalid.mirror(), '1');
+    assert.equal(invalid.mirror(), undefined);
+
+    // A failed read keeps the mirrored choice rather than replacing it with the default.
+    const unreadable = loadTheme({mirror: '0', chrome: fakeStorageApi({get: () => Promise.reject(new Error('no access'))})});
+    await settle();
+    assert.equal(unreadable.document.documentElement.dataset.theme, 'light');
+    assert.equal(unreadable.mirror(), '0');
+});
+
+test('theme stays dark when the system color scheme cannot be read, and a removed choice follows the system again', async () => {
+    const throwingMedia = loadTheme({
+        matchMedia: () => {
+            throw new Error('unsupported');
+        },
+    });
+    assert.equal(throwingMedia.document.documentElement.dataset.theme, 'dark');
+
+    // A media query list without change events, or whose events cannot be subscribed, still gives the initial scheme.
+    const noEvents = loadTheme({matchMedia: () => ({matches: false})});
+    assert.equal(noEvents.document.documentElement.dataset.theme, 'light');
+    const throwingEvents = loadTheme({
+        matchMedia: () => ({
+            matches: false, addEventListener: () => {
+                throw new Error('unsupported');
+            },
+        }),
+    });
+    assert.equal(throwingEvents.document.documentElement.dataset.theme, 'light');
+
+    // Without localStorage, a saved choice and no choice both still apply; only the mirror is skipped.
+    for (const [saved, expected] of [[{darkMode: false}, 'light'], [{}, 'light']]) {
+        const noMirror = loadTheme({
+            localStorage: null, chrome: fakeStorageApi({get: () => Promise.resolve(saved)}), matchMedia: () => ({matches: false}),
+        });
+        await settle();
+        assert.equal(noMirror.document.documentElement.dataset.theme, expected);
+        assert.deepEqual(noMirror.errors, []);
+
+        // A localStorage that refuses every write or removal is ignored the same way.
+        const refusing = loadTheme({
+            localStorage: {
+                getItem: () => null,
+                setItem: () => {
+                    throw new Error('quota');
+                },
+                removeItem: () => {
+                    throw new Error('disabled');
+                },
+            },
+            chrome: fakeStorageApi({get: () => Promise.resolve(saved)}), matchMedia: () => ({matches: false}),
+        });
+        await settle();
+        assert.equal(refusing.document.documentElement.dataset.theme, expected);
+        assert.deepEqual(refusing.errors, []);
+    }
+
+    const system = systemScheme(false);
+    const api = fakeStorageApi({get: () => Promise.resolve({darkMode: true})});
+    const fixture = loadTheme({chrome: api, matchMedia: system.matchMedia});
+    await settle();
+    assert.equal(fixture.document.documentElement.dataset.theme, 'dark');
+
+    // Another page removed the saved choice: follow the light system scheme and drop the mirror.
+    api.emit({darkMode: {}}, 'local');
+    assert.equal(fixture.document.documentElement.dataset.theme, 'light');
+    assert.equal(fixture.mirror(), undefined);
+
+    // A toggle saves a choice, which then holds against system changes.
+    fixture.theme.toggle();
+    assert.equal(fixture.document.documentElement.dataset.theme, 'dark');
+    system.set(false);
+    assert.equal(fixture.document.documentElement.dataset.theme, 'dark');
 });
 
 test('theme toggle buttons flip the theme and persist it, reporting storage failures', async () => {
@@ -371,10 +500,14 @@ const loadWelcome = (options = {}) => {
             return elements.get(id);
         },
         addEventListener: (name, fn, opts) => documentListeners.push({name, fn, opts}),
+        createTextNode: text => ({textContent: text}),
     };
     const globals = {
         document,
-        LangUtil: makeLang({WARNING_TITLE: 'Warning title', RECOMMENDATION: 'Recommendation', BACK_BUTTON: 'Back'}),
+        LangUtil: makeLang({
+            WARNING_TITLE: 'Warning title', RECOMMENDATION: 'Recommendation', BACK_BUTTON: 'Back',
+            ...(options.format ? {format: options.format} : {}),
+        }),
         console: {error: (...args) => errors.push(args)},
         close: () => {
             closed++;
@@ -393,6 +526,28 @@ const loadWelcome = (options = {}) => {
     return {document, elements, documentListeners, errors, closed: () => closed};
 };
 
+test('welcome page has one h1, the logo, named by the page title', () => {
+    const html = readFileSync(path.join(__dirname, '..', 'main', 'pages', 'welcome', 'welcome-page.html'), 'utf8');
+    const headings = [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)];
+    assert.deepEqual(headings.map(match => match[1]), ['1', '2', '2', '2'], 'an h1 comes first, before the h2 sections');
+    const h1 = headings[0][2];
+    // Both logo images sit in it with an empty alt, so the heading is named once, by the title text.
+    assert.equal([...h1.matchAll(/<img\b[^>]*\balt=""[^>]*>/g)].length, 2);
+    assert.match(h1, /id="logo"/);
+    assert.match(h1, /id="logoLight"/);
+    assert.match(h1, /id="welcomeTitleText"/);
+
+    // The sample warning has no visible caption; screen readers get its name from aria-label.
+    const preview = html.match(/<div class="preview"[^>]*id="warningPreview">([\s\S]*?)<\/div>/)[1];
+    assert.doesNotMatch(preview, /previewCaption|preview-caption/);
+
+    // Right after the sample, the page says where addresses go and links the privacy policy.
+    const afterPreview = html.slice(html.indexOf('id="warningPreview"'), html.indexOf('id="welcomeIconHeading"'));
+    assert.match(afterPreview, /<p class="privacy-note">\s*<span id="welcomePrivacyBody">/);
+    // The link sits inside the closing sentence ("See our Privacy Policy for more information.").
+    assert.match(afterPreview, /<span id="welcomePrivacyMore">\s*<a id="welcomePrivacyLink" href="https:\/\/osprey\.ac\/privacy" target="_blank" rel="noopener noreferrer"/);
+});
+
 test('welcome page translates its text and closes its own tab when done', async () => {
     const removed = [];
     const fixture = loadWelcome({
@@ -406,21 +561,36 @@ test('welcome page translates its text and closes its own tab when done', async 
     const text = id => fixture.elements.get(id).textContent;
 
     assert.equal(fixture.document.title, 't:welcomeTitle');
-    assert.equal(text('welcomeIntro'), 't:welcomeIntro');
+    assert.equal(text('welcomeWhyBody'), 't:welcomeWhyBody');
+    assert.equal(text('welcomeHowStep2'), 't:welcomeHowStep2');
     assert.equal(text('welcomeIconBody'), 't:welcomeIconBody');
     assert.equal(text('previewTitle'), 'Warning title');
     assert.equal(text('previewText'), 'Recommendation');
     assert.equal(text('previewBack'), 'Back');
     assert.equal(text('doneButton'), 't:welcomeDoneButton');
-    assert.equal(text('learnMoreLink'), 't:welcomeLearnMore');
     assert.equal(fixture.elements.get('warningPreview').getAttribute('aria-label'), 't:welcomeWarningPreviewAlt');
-    assert.equal(fixture.elements.get('logo').alt, 'logo-alt');
-    assert.equal(fixture.elements.get('logoLight').alt, 'logo-alt');
+    assert.equal(fixture.elements.has('previewCaption'), false);
+    assert.equal(text('welcomePrivacyBody'), 't:welcomePrivacyBody');
+    assert.equal(text('welcomePrivacyLink'), 't:aboutPrivacy');
+    // The closing sentence holds the link where its translation places it.
+    const more = fixture.elements.get('welcomePrivacyMore');
+    assert.equal(more.textContent, 'welcomePrivacyMore(t:aboutPrivacy)');
+    assert.equal(more.children[1], fixture.elements.get('welcomePrivacyLink'));
+    // The h1 around the logo reads the page title, and the script no longer names the logo images.
+    assert.equal(text('welcomeTitleText'), 't:welcomeTitle');
+    assert.equal(fixture.elements.has('logo'), false);
 
     fixture.elements.get('doneButton').onclick();
     await settle();
     assert.deepEqual(removed, [7]);
     assert.equal(fixture.closed(), 0);
+});
+
+test('a privacy sentence translated without the link placeholder still ends with the link', () => {
+    const fixture = loadWelcome({format: () => 'See the policy.'});
+    const more = fixture.elements.get('welcomePrivacyMore');
+    assert.equal(more.textContent, 'See the policy.t:aboutPrivacy');
+    assert.equal(more.children.at(-1), fixture.elements.get('welcomePrivacyLink'));
 });
 
 test('welcome page falls back to window.close when it has no tab to remove', async () => {
@@ -464,6 +634,8 @@ const loadPopup = (options = {}) => {
     const documentListeners = [];
     const logs = {warn: [], error: []};
     const counted = [];
+    const queries = [];
+    const sentMessages = [];
     let openedOptions = 0;
     let closed = 0;
     const element = id => {
@@ -493,6 +665,14 @@ const loadPopup = (options = {}) => {
                 openedOptions++;
                 return options.openOptions ? options.openOptions() : Promise.resolve();
             },
+            tabsQuery: query => {
+                queries.push({...query});
+                return options.tabsQuery ? options.tabsQuery(query) : Promise.resolve([{url: 'https://news.example/'}]);
+            },
+            runtimeSendMessage: message => {
+                sentMessages.push({...message});
+                return options.sendMessage ? options.sendMessage(message) : Promise.resolve({ok: true, status: 'checked'});
+            },
         },
         OspreyProviderStateStore: {
             getState: options.getState ?? (async () => options.state),
@@ -512,12 +692,87 @@ const loadPopup = (options = {}) => {
     }
 
     const context = vm.createContext(globals);
+    load(context, 'platform/message-bus.js');
     load(context, 'pages/popup/popup-page.js');
     return {
-        context, document, elements, documentListeners, logs, counted,
+        context, document, elements, documentListeners, logs, counted, queries, sentMessages,
         openedOptions: () => openedOptions, closed: () => closed,
     };
 };
+
+test('popup heading says protection is on, not that the user is secure, in every locale', () => {
+    const localesDir = path.join(__dirname, '..', 'main', '_locales');
+
+    for (const locale of readdirSync(localesDir)) {
+        const messages = JSON.parse(readFileSync(path.join(localesDir, locale, 'messages.json'), 'utf8'));
+        assert.equal(messages.statusHeadingSecure, undefined, locale);
+        assert.equal(typeof messages.statusHeadingOn?.message, 'string', locale);
+    }
+
+    const english = JSON.parse(readFileSync(path.join(localesDir, 'en', 'messages.json'), 'utf8'));
+    assert.equal(english.statusHeadingOn.message, 'Protection is on');
+});
+
+test('popup says how Osprey treats the site in the current tab', async () => {
+    const fixture = loadPopup();
+    await settle();
+    const line = fixture.elements.get('siteStatus');
+    assert.deepEqual(fixture.queries, [{active: true, currentWindow: true}]);
+    assert.deepEqual(fixture.sentMessages, [{messageType: 'getSiteStatus', url: 'https://news.example/'}]);
+    assert.equal(line.textContent, 'SITE_STATUS_CHECKED');
+    assert.equal(line.hidden, false);
+
+    for (const [status, text] of [
+        ['excluded', 'SITE_STATUS_EXCLUDED'],
+        ['admin-allowed', 'SITE_STATUS_ADMIN_ALLOWED'],
+        ['internal', 'SITE_STATUS_INTERNAL'],
+        ['unsupported', 'SITE_STATUS_UNSUPPORTED'],
+        ['blocked', 'SITE_STATUS_BLOCKED'],
+    ]) {
+        const other = loadPopup({sendMessage: async () => ({ok: true, status})});
+        await settle();
+        assert.equal(other.elements.get('siteStatus').textContent, text, status);
+        assert.equal(other.elements.get('siteStatus').hidden, false, status);
+    }
+});
+
+test('popup leaves the site line hidden when it cannot tell', async () => {
+    const cases = [
+        {sendMessage: async () => ({ok: false})},
+        {sendMessage: async () => ({ok: true, status: 'unknown'})},
+        {sendMessage: async () => undefined},
+        {sendMessage: async () => {
+            throw new Error('no receiver');
+        }},
+        {tabsQuery: async () => []},
+        {tabsQuery: async () => [{}]},
+        {tabsQuery: async () => {
+            throw new Error('no tabs');
+        }},
+    ];
+
+    for (const [index, options] of cases.entries()) {
+        const fixture = loadPopup(options);
+        await settle();
+        const line = fixture.elements.get('siteStatus');
+        assert.equal(line.hidden, true, String(index));
+        assert.equal(line.textContent, '', String(index));
+    }
+
+    const noTabUrl = loadPopup({tabsQuery: async () => [{}]});
+    await settle();
+    assert.deepEqual(noTabUrl.sentMessages, []);
+    const disabled = loadPopup({enabled: 0});
+    await settle();
+    // With no provider on, the heading already says nothing is checked, so the line is never shown.
+    assert.deepEqual(disabled.queries, []);
+    assert.equal(disabled.elements.has('siteStatus'), false);
+
+    // A popup without the line asks nothing.
+    const noLine = loadPopup({noElements: true});
+    await settle();
+    assert.deepEqual(noLine.queries, []);
+});
 
 test('popup shows protection status, organization branding, and opens settings', async () => {
     const fixture = loadPopup({
@@ -539,14 +794,24 @@ test('popup shows protection status, organization branding, and opens settings',
     assert.equal(get('bannerLink').getAttribute('href'), 'https://help.acme.example/support');
     assert.equal(get('statusIcon').src, '../../assets/misc/checkmark.avif');
     assert.equal(get('statusIcon').alt, 'STATUS_ICON_ALT_PROTECTED');
-    assert.equal(get('statusHeading').textContent, 'STATUS_HEADING_SECURE');
+    assert.equal(get('statusHeading').textContent, 'STATUS_HEADING_ON');
     assert.equal(get('providerCount').textContent, 'providersEnabledCount(3,20)');
     assert.equal(get('settingsButton').textContent, 'OPEN_SETTINGS');
 
     get('settingsButton').onclick();
     await settle();
     assert.equal(fixture.openedOptions(), 1);
+    // Firefox leaves the popup open over the new settings tab unless the popup closes itself.
+    assert.equal(fixture.closed(), 1);
     assert.deepEqual(fixture.logs.error, []);
+
+    // Without window.close the settings page still opens and nothing throws.
+    const noClose = loadPopup({close: null, state: {}});
+    await settle();
+    noClose.elements.get('settingsButton').onclick();
+    await settle();
+    assert.equal(noClose.openedOptions(), 1);
+    assert.deepEqual(noClose.logs.error, []);
 
     // A second initialization (for example a late fallback) does not redraw the popup.
     fixture.context.PopupSingleton.initialize({app: {brandName: 'Other'}});
@@ -574,6 +839,8 @@ test('popup warns when no providers are enabled and ignores unsafe branding valu
     get('settingsButton').onclick();
     await settle();
     assert.equal(fixture.logs.error[0][0], 'PopupSingleton failed to open the settings page');
+    // The popup stays open when no settings page opened.
+    assert.equal(fixture.closed(), 0);
 });
 
 test('popup rejects logo and support URLs that are not http(s) or do not parse', async () => {
@@ -616,7 +883,7 @@ test('popup falls back to defaults when settings cannot be loaded', async () => 
     assert.equal(fixture.logs.warn.length, 1);
     assert.match(fixture.logs.warn[0][0], /fallback boot path/);
     assert.deepEqual(fixture.counted, [null]);
-    assert.equal(fixture.elements.get('statusHeading').textContent, 'STATUS_HEADING_SECURE');
+    assert.equal(fixture.elements.get('statusHeading').textContent, 'STATUS_HEADING_ON');
 
     // A null state from storage also renders the default popup.
     const nullState = loadPopup({state: null});
@@ -701,6 +968,27 @@ const loadWarning = (options = {}) => {
         return elements.get(id);
     };
 
+    // Models header layout: a hidden title has no width, and its text needs 10px per character.
+    if (options.bannerAvailableWidth !== undefined) {
+        const title = makeElement();
+        title.availableWidth = options.bannerAvailableWidth;
+        const textWidth = () => title.hidden ? 0 : String(title.textContent).length * 10;
+        Object.defineProperty(title, 'clientWidth', {get: () => Math.min(title.availableWidth, textWidth())});
+        Object.defineProperty(title, 'scrollWidth', {get: textWidth});
+        elements.set('.bannerText', title);
+    }
+
+    // Models a wrapped heading under the page's 1.25 zoom: its box is 300 CSS px wide, and each
+    // line's [left, right] extent is in viewport px.
+    if (options.warningTitleLines !== undefined) {
+        const heading = makeElement('h1');
+        heading.style = {width: ''};
+        heading.lines = options.warningTitleLines;
+        heading.clientWidth = 300;
+        heading.getBoundingClientRect = () => ({width: heading.clientWidth * 1.25});
+        elements.set('warningTitle', heading);
+    }
+
     const document = {
         URL: options.url ?? warningUrl(options),
         title: options.title ?? '',
@@ -713,6 +1001,18 @@ const loadWarning = (options = {}) => {
         createTextNode: text => ({textContent: text}),
         addEventListener: (name, fn, opts) => documentListeners.push({name, fn, opts}),
     };
+
+    if (options.warningTitleLines !== undefined) {
+        document.createRange = () => {
+            let node = null;
+            return {
+                selectNodeContents: target => {
+                    node = target;
+                },
+                getClientRects: () => node.lines.map(([left, right]) => ({left, right})),
+            };
+        };
+    }
 
     const createPort = () => {
         const port = {
@@ -787,6 +1087,7 @@ const loadWarning = (options = {}) => {
 
     const context = vm.createContext(globals);
     load(context, 'platform/protection-result.js');
+    load(context, 'platform/url-service.js');
     load(context, 'pages/warning/warning-page.js');
 
     const get = id => elements.get(id);
@@ -845,7 +1146,8 @@ test('warning page renders a provider block with its report link, provider ident
         },
     };
     await fixture.click('reportWebsite', event);
-    await fixture.click('allowWebsite', event);
+    await fixture.click('allowWebsite');
+    await fixture.click('allowConfirmButton', event);
     await fixture.click('backButton', event);
     assert.equal(prevented, 3);
     const action = {blockedUrl: 'https://bad.example/path', origin: 'provider'};
@@ -864,6 +1166,43 @@ test('warning page renders a provider block with its report link, provider ident
     // A failed provider logo is hidden.
     await logo.fire('error');
     assert.equal(logo.hidden, true);
+});
+
+test('warning page asks before always allowing a website, naming the site and where to undo it', async () => {
+    const fixture = loadWarning({blockedUrl: 'https://www.Bad.example./path/'});
+    await settle();
+    const {get} = fixture;
+
+    // The first click only asks: nothing is allowed yet.
+    await fixture.click('allowWebsite');
+    assert.deepEqual(fixture.sent, []);
+    assert.equal(fixture.isShown('allowConfirm'), true);
+    assert.equal(get('allowWebsite').getAttribute('aria-expanded'), 'true');
+    // The host is the one the allowlist entry covers: lowercase, no www., no trailing dot.
+    assert.equal(get('allowConfirmText').textContent, 'allowWebsiteConfirm(bad.example,NAV_EXCLUSIONS)');
+    assert.equal(get('allowConfirmButton').textContent, 'ALLOW_WEBSITE_CONFIRM_BUTTON');
+    assert.equal(get('allowCancelButton').textContent, 'CANCEL_BUTTON');
+    // Focus moves to the question, not to a button, so a repeated Enter allows nothing.
+    assert.equal(get('allowConfirm').focusCount, 1);
+
+    // Cancel closes the question and returns focus to the action.
+    await fixture.click('allowCancelButton');
+    assert.deepEqual(fixture.sent, []);
+    assert.equal(get('allowConfirm').hidden, true);
+    assert.equal(get('allowWebsite').getAttribute('aria-expanded'), 'false');
+    assert.equal(get('allowWebsite').focusCount, 1);
+
+    // Confirming sends the allow action.
+    await fixture.click('allowWebsite');
+    await fixture.click('allowConfirmButton');
+    assert.deepEqual(fixture.sent, [{messageType: 'allow-website', blockedUrl: 'https://www.bad.example./path', origin: 'provider'}]);
+
+    // When allowing stops being possible (a managed block arrives), the open question closes with it.
+    await fixture.click('allowWebsite');
+    fixture.pong({known: true, count: 1, systems: ['managed-blocklist']});
+    assert.equal(get('allowWebsite').hidden, true);
+    assert.equal(get('allowConfirm').hidden, true);
+    assert.equal(get('allowConfirmButton').disabled, true);
 });
 
 test('warning page lists the other providers that blocked the URL and counts the remaining blocks', async () => {
@@ -912,6 +1251,52 @@ test('warning page hides proceed actions once the managed blocklist is among the
     assert.equal(fixture.get('reportedBySuffix').title, 'Also reported by: MANAGED_BLOCKLIST_NAME');
 });
 
+test('precautionary blocks get a milder title and a lead that says why, unlike confirmed threats', async () => {
+    const leads = {
+        suspicious: 'SUSPICIOUS_RECOMMENDATION',
+        newly_registered: 'NEWLY_REGISTERED_RECOMMENDATION',
+        dynamic_dns: 'DYNAMIC_DNS_RECOMMENDATION',
+    };
+
+    for (const [result, lead] of Object.entries(leads)) {
+        const fixture = loadWarning({result});
+        await settle();
+        assert.equal(fixture.get('warningTitle').textContent, 'PRECAUTION_WARNING_TITLE', result);
+        assert.equal(fixture.get('recommendation').textContent, lead, result);
+        // The tab title says the same, since it is what shows when the tab is in the background.
+        assert.equal(fixture.document.title, 'PRECAUTION_WARNING_TITLE', result);
+    }
+
+    for (const result of ['phishing', 'malicious', 'lookalike']) {
+        const fixture = loadWarning({result});
+        await settle();
+        assert.equal(fixture.document.title, 'WARNING_PROSE', result);
+        assert.equal(fixture.get('warningTitle').textContent, 'WARNING_TITLE', result);
+        assert.equal(fixture.get('recommendation').textContent, 'Default recommendation', result);
+    }
+
+    // The wording follows the primary result when the background reports another provider's.
+    const switched = loadWarning({result: 'newly_registered'});
+    await settle();
+    switched.pong({known: true, primaryOrigin: 'other', primaryResult: 'phishing'});
+    assert.equal(switched.document.title, 'WARNING_PROSE');
+    assert.equal(switched.get('warningTitle').textContent, 'WARNING_TITLE');
+    assert.equal(switched.get('recommendation').textContent, 'Default recommendation');
+
+    // A managed block keeps the policy title and the default lead, since it cannot be continued past.
+    const managed = loadWarning({result: 'dynamic_dns'});
+    await settle();
+    managed.pong({known: true, count: 1, systems: ['managed-blocklist']});
+    assert.equal(managed.get('warningTitle').textContent, 'POLICY_WARNING_TITLE');
+    assert.equal(managed.get('recommendation').textContent, 'Default recommendation');
+
+    // An organization's custom warning message still replaces the lead.
+    const custom = loadWarning({result: 'suspicious', app: {customWarningMessage: 'Call the help desk.'}});
+    await settle();
+    assert.equal(custom.get('warningTitle').textContent, 'PRECAUTION_WARNING_TITLE');
+    assert.equal(custom.get('recommendation').textContent, 'Call the help desk.');
+});
+
 test('warning page disables Continue while the background does not know the blocked context', async () => {
     const fixture = loadWarning();
     await settle();
@@ -940,6 +1325,41 @@ test('warning page adopts the authoritative blocked URL from the background', as
 
     await fixture.click('backButton');
     assert.equal(fixture.sent[0].blockedUrl, 'https://bad.example/real?next=/');
+});
+
+test('warning page sets the blocked hostname apart from the rest of the address', async () => {
+    const parts = element => element.children.map(node => [node.tagName ?? '#text', node.textContent]);
+
+    const fixture = loadWarning({blockedUrl: 'https://secure-login.paypa1-account-verify.com/signin'});
+    await settle();
+    const url = fixture.get('url');
+    assert.equal(url.textContent, 'https://secure-login.paypa1-account-verify.com/signin');
+    assert.deepEqual(parts(url), [
+        ['#text', 'https://'],
+        ['strong', 'secure-login.paypa1-account-verify.com'],
+        ['#text', '/signin'],
+    ]);
+    // A narrow screen wraps the hostname only after a dot, never inside a label people read to judge it.
+    assert.deepEqual(parts(url.children[1]), [
+        ['#text', 'secure-login.'], ['wbr', ''], ['#text', 'paypa1-account-verify.'], ['wbr', ''], ['#text', 'com'],
+    ]);
+
+    // A look-alike in the user name part is not the host; the port stays plain.
+    fixture.pong({known: true, blockedUrl: 'https://bank.example@evil.example:8443/x?y=1'});
+    assert.deepEqual(parts(url), [
+        ['#text', 'https://bank.example@'],
+        ['strong', 'evil.example'],
+        ['#text', ':8443/x?y=1'],
+    ]);
+
+    fixture.pong({known: true, blockedUrl: 'http://[2001:db8::1]/'});
+    assert.deepEqual(parts(url), [['#text', 'http://'], ['strong', '[2001:db8::1]'], ['#text', '/']]);
+    assert.deepEqual(parts(url.children[1]), [['#text', '[2001:db8::1]']]);
+
+    const unavailable = loadWarning({blockedUrl: null});
+    await settle();
+    assert.equal(unavailable.get('url').textContent, 'URL_UNAVAILABLE');
+    assert.deepEqual(unavailable.get('url').children, []);
 });
 
 test('warning page switches its primary provider when the background reports a different one', async () => {
@@ -1028,7 +1448,7 @@ test('warning page actions ignore repeat clicks and handle message failures', as
     await settle();
 
     const first = fixture.click('backButton', undefined);
-    const second = fixture.click('allowWebsite');
+    const second = fixture.click('allowConfirmButton');
     pending.resolve({ok: true, navigated: true});
     await Promise.all([first, second]);
     assert.deepEqual(fixture.sent.map(message => message.messageType), ['continue-to-safety']);
@@ -1051,7 +1471,7 @@ test('warning page actions ignore repeat clicks and handle message failures', as
     // Actions run again after a failure.
     reply = () => ({ok: true});
     const before = fixture.sent.length;
-    await fixture.click('allowWebsite');
+    await fixture.click('allowConfirmButton');
     assert.equal(fixture.sent.length, before + 1);
 });
 
@@ -1451,6 +1871,58 @@ test('warning page tolerates counter ports that fail or are unavailable', async 
     }
 });
 
+test('warning page hides the header title while it does not fit on one line', async () => {
+    // A narrow phone: the default title fits, but the organization's longer name does not.
+    const fixture = loadWarning({bannerAvailableWidth: 120, app: {brandName: 'Acme Security Operations'}});
+    const title = fixture.get('.bannerText');
+    await settle();
+    assert.equal(title.textContent, 'Acme Security Operations');
+    assert.equal(title.hidden, true);
+
+    // The window widens enough for the title.
+    title.availableWidth = 300;
+    fixture.fireWindow('resize');
+    assert.equal(title.hidden, false);
+
+    // And narrows again.
+    title.availableWidth = 200;
+    fixture.fireWindow('resize');
+    assert.equal(title.hidden, true);
+    // One resize listener for the header title (set twice) and one for the warning heading.
+    assert.equal(fixture.windowListeners.filter(entry => entry.name === 'resize').length, 2);
+
+    // The default title is short enough to show at the same width.
+    const unbranded = loadWarning({bannerAvailableWidth: 120});
+    await settle();
+    assert.equal(unbranded.get('.bannerText').textContent, 'TITLE');
+    assert.equal(unbranded.get('.bannerText').hidden, false);
+});
+
+test('warning page narrows a wrapped heading to its longest line so the icon beside it stays centered', async () => {
+    // Two lines: the longest runs 150 viewport px, which is 120 CSS px under the zoom, plus 1px
+    // so rounding cannot wrap it again.
+    const fixture = loadWarning({warningTitleLines: [[10, 160], [10, 100]]});
+    const heading = fixture.get('warningTitle');
+    await settle();
+    assert.equal(heading.textContent, 'WARNING_TITLE');
+    assert.equal(heading.style.width, '121px');
+
+    // The window widens and the heading fits on one line: its box keeps its natural width.
+    heading.lines = [[10, 200]];
+    fixture.fireWindow('resize');
+    assert.equal(heading.style.width, '');
+
+    // And narrows again.
+    heading.lines = [[10, 135], [10, 60]];
+    fixture.fireWindow('resize');
+    assert.equal(heading.style.width, '101px');
+
+    // A heading that is not laid out (no width) is left alone.
+    heading.clientWidth = 0;
+    fixture.fireWindow('resize');
+    assert.equal(heading.style.width, '');
+});
+
 test('warning page works when optional elements are missing', async () => {
     const fixture = loadWarning({
         missing: ['reportedByLink', 'reportedByLogo', 'reportedBy', 'continueButton', 'supportContact', '.bannerText', 'logo',
@@ -1472,6 +1944,17 @@ test('warning page works when optional elements are missing', async () => {
     withRow.pong({known: true, count: 1, systems: ['other']});
     withRow.pong({known: true, count: 0, systems: []});
     assert.equal(withRow.get('reportedByLink').textContent, 'Provider');
+
+    // Without the question, Always allow allows nothing rather than skipping the confirmation.
+    const noConfirm = loadWarning({missing: ['allowConfirm', 'allowConfirmButton', 'allowCancelButton']});
+    await settle();
+    await noConfirm.click('allowWebsite');
+    assert.deepEqual(noConfirm.sent, []);
+
+    // Without the Always allow button, a policy that hides it still closes the question.
+    const noAllow = loadWarning({missing: ['allowWebsite'], app: {hideWarningProceedButton: true}});
+    await settle();
+    assert.equal(noAllow.get('allowConfirm').hidden, true);
 });
 
 test('warning page initializes once, after the DOM loads', async () => {

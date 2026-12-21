@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "sv"
+  },
   "extensionName": {
     "message": "Osprey: Webbläsarskydd"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey har blockerat åtkomsten till denna webbplats. Det är inte säkert att fortsätta."
+  },
+  "precautionWarningTitle": {
+    "message": "Den här webbplatsen kan vara riskabel"
+  },
+  "suspiciousRecommendation": {
+    "message": "En skyddsleverantör har flaggat den här webbplatsen som misstänkt, men den är inte bekräftad som skadlig."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Den här webbplatsen registrerades nyligen, vilket är vanligt för bedrägerier."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Den här webbplatsen använder en dynamisk DNS-tjänst, som bedragare ibland använder."
   },
   "supportContactLabel": {
     "message": "Behöver du hjälp?"
@@ -45,7 +60,24 @@
     "message": "Rapportera denna webbplats som säker"
   },
   "allowWebsite": {
-    "message": "Lägg till webbplats i undantag"
+    "message": "Tillåt alltid den här webbplatsen"
+  },
+  "allowWebsiteConfirm": {
+    "message": "Tillåta $host$ alltid? Osprey kontrollerar inte längre den här webbplatsen eller dess underdomäner. Du kan ångra det under $page$ i inställningarna.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Tillåt alltid"
+  },
+  "cancelButton": {
+    "message": "Avbryt"
   },
   "backButton": {
     "message": "Tillbaka till säkerhet"
@@ -90,10 +122,10 @@
     "message": "Dynamisk DNS-domän"
   },
   "clearAllowedWebsites": {
-    "message": "Rensa alla undantagna webbplatser"
+    "message": "Rensa alla undantag"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Alla undantagna webbplatser har rensats."
+    "message": "Alla undantag har rensats."
   },
   "settingsTitle": {
     "message": "Inställningar"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Skyddsleverantörer"
   },
+  "providersThresholdNote": {
+    "message": "En webbplats blockeras när två av dina leverantörer flaggar den, eller bara en om färre än fyra av dem kontrollerar det hotet."
+  },
   "resetDefaultProviders": {
     "message": "Återställ skyddsleverantörer"
   },
   "resetAll": {
     "message": "Återställ allt"
+  },
+  "clearAllConfirm": {
+    "message": "Vill du ta bort alla undantagna webbplatser och ignorerade varningar? Det går inte att ångra."
+  },
+  "clearAllConfirmButton": {
+    "message": "Ta bort alla"
+  },
+  "resetAllConfirm": {
+    "message": "Vill du återställa alla inställningar till standard? Det tar även bort sparade API-nycklar. Exportera dina övriga inställningar först om du vill behålla en kopia."
+  },
+  "resetAllConfirmButton": {
+    "message": "Återställ alla inställningar"
+  },
+  "importConfirm": {
+    "message": "Vill du importera inställningarna i $FILE$? De ersätter dina nuvarande val för varje leverantör och alternativ som filen anger. Exportera dina nuvarande inställningar först om du vill behålla en kopia.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Importera inställningar"
+  },
+  "providerOptionsLabel": {
+    "message": "Alternativ för $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API-nyckel"
@@ -114,7 +182,7 @@
     "message": "Ignorera blockeringströskel"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "När detta är aktiverat blockeras alla domäner som denna leverantör flaggar omedelbart, vilket kringgår tröskeln på två leverantörer. Detta kan öka antalet falska positiva."
+    "message": "Blockerar alla webbplatser som den här leverantören flaggar, även om ingen annan leverantör flaggar dem. Det kan ge fler falsklarm."
   },
   "blockNewlyRegistered": {
     "message": "Blockera nyligen registrerade domäner"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Tillämpa"
   },
-  "officialPartnerTitle": {
-    "message": "Officiell partner"
+  "indicatorPartner": {
+    "message": "Officiell Osprey-partner."
   },
-  "indicatorIpProtected": {
-    "message": "IP-adress skyddad"
+  "indicatorIpHidden": {
+    "message": "Kontrolleras via Ospreys server, så leverantören ser inte din IP-adress."
   },
   "showApiKey": {
     "message": "Visa API-nyckel"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "Det gick inte att spara."
   },
+  "toastDismissLabel": {
+    "message": "Stäng"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Skyddsleverantörer återställda."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "Det gick inte att uppdatera leverantörens status."
   },
-  "statusHeadingSecure": {
-    "message": "Du är skyddad"
+  "statusHeadingOn": {
+    "message": "Skyddet är på"
   },
   "statusHeadingNoProviders": {
     "message": "Inga leverantörer aktiverade"
   },
   "statusIconAltProtected": {
     "message": "Skyddad"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey kontrollerar den här webbplatsen."
+  },
+  "siteStatusExcluded": {
+    "message": "Du har undantagit den här webbplatsen, så Osprey kontrollerar den inte."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Din organisation tillåter den här webbplatsen, så Osprey kontrollerar den inte."
+  },
+  "siteStatusInternal": {
+    "message": "Det här är en adress i det lokala nätverket, så Osprey skickar den inte till leverantörer."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey kontrollerar bara webbplatser, inte den här sidan."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey blockerade den här webbplatsen."
   },
   "providersEnabledCount": {
     "message": "$enabled$ av $total$ leverantörer aktiverade",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Växla ljust/mörkt läge"
   },
+  "welcomeButtonLabel": {
+    "message": "Öppna välkomstsidan"
+  },
   "unknownOrigin": {
     "message": "Okänd"
   },
@@ -209,7 +301,7 @@
     "message": "Leverantör"
   },
   "navProviders": {
-    "message": "Leverantörer"
+    "message": "Skydd"
   },
   "navExclusions": {
     "message": "Undantag"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Undantagna webbplatser"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey kontrollerar inte de här webbplatserna eller deras underdomäner."
+  },
   "bypassesLabel": {
     "message": "Ignorerade varningar"
+  },
+  "bypassesDescription": {
+    "message": "Det här är webbplatser du besökte trots en varning. Varje post upphör automatiskt efter $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Lägg till"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Hantering av undantagna webbplatser har inaktiverats av din administratör."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Din administratör har stängt av undantagna webbplatser, så webbplatserna nedan kontrolleras fortfarande."
   },
   "exclusionsLoadError": {
     "message": "Det gick inte att läsa in dina undantagna webbplatser. Försök att öppna den här sidan igen."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Om"
+  },
+  "backupAndResetLabel": {
+    "message": "Säkerhetskopiering och återställning"
   },
   "aboutVersion": {
     "message": "Version $ver$",
@@ -332,48 +442,51 @@
     "message": "Alla skyddsleverantörer aktiverade."
   },
   "welcomeTitle": {
-    "message": "Välkommen till Osprey"
-  },
-  "welcomeIntro": {
-    "message": "Ospreys skydd är aktiverat. Du behöver inte göra något mer."
+    "message": "Välkommen till Osprey: Webbläsarskydd"
   },
   "welcomeWhyHeading": {
-    "message": "Varför behöver jag detta?"
+    "message": "Vad gör Osprey?"
   },
   "welcomeWhyBody": {
-    "message": "Vissa webbplatser är falska. De låtsas vara din bank, ett leveransföretag eller en onlineplattform som Instagram för att stjäla dina lösenord, dina bankuppgifter eller dina personuppgifter. Dessa falska webbplatser kan se mycket äkta ut. Osprey blockerar upp till 99 % av dem innan de öppnas så att du kan surfa säkert."
+    "message": "Osprey blockerar farliga webbplatser, som bedrägerier och nätfiskeattacker. Om någon skickar en länk till dig till en bedräglig webbplats som utger sig för att vara din bank eller ett leveransföretag, blockerar Osprey den innan du lämnar ut dina uppgifter."
   },
   "welcomeHowHeading": {
     "message": "Hur fungerar det?"
   },
-  "welcomeHowStep1": {
-    "message": "Använd internet precis som du alltid gör."
-  },
   "welcomeHowStep2": {
-    "message": "Om du försöker öppna en farlig webbplats blockerar Osprey den och visar en varningssida i stället."
+    "message": "Medan du surfar kontrollerar Osprey varje länk du besöker hos de skyddsleverantörer du har aktiverat. Om du besöker en farlig webbplats hindrar Osprey den från att öppnas och visar en varningssida i stället:"
   },
-  "welcomeHowStep3": {
-    "message": "Tryck på knappen 'Tillbaka till säkerhet' för att stänga den farliga webbplatsen."
+  "welcomePrivacyBody": {
+    "message": "Osprey samlar bara in de data som behövs för att skydda dig. Vi säljer inte dina data och kan inte koppla någon webbplats till dig. Varje förfrågan kommer från vår proxyservers IP-adress i stället för din."
   },
-  "welcomeSafeHeading": {
-    "message": "Säkra webbplatser påverkas inte"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey ingriper bara när en webbplats är känd för att vara farlig. Allt annat fungerar som vanligt."
+  "welcomePrivacyMore": {
+    "message": "Läs vår $LINK$ för mer information.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Integritetspolicy"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Var finns Osprey?"
+    "message": "Hur vet jag att det fungerar?"
   },
   "welcomeIconBody": {
-    "message": "Osprey arbetar tyst i bakgrunden. Ikonen finns i webbläsarens övre hörn (klicka på pusselbitsikonen om du inte ser den). Du kan klicka på den för att se att du är skyddad."
+    "message": "Om du läser det här arbetar Osprey redan tyst i bakgrunden. Om du vill ändra dina inställningar eller lägga till en webbplats i dina undantag hittar du Ospreys ikon genom att klicka på pusselbitsikonen i webbläsarens övre högra hörn."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Exempel på varningssidan"
   },
   "welcomeDoneButton": {
-    "message": "Jag förstår"
+    "message": "Stäng den här sidan"
   },
-  "welcomeLearnMore": {
-    "message": "Läs mer på vår webbplats"
+  "policyWarningTitle": {
+    "message": "Den här webbplatsen blockeras av organisationens policy"
+  },
+  "managedBlocklistName": {
+    "message": "Din organisation"
+  },
+  "lookalike": {
+    "message": "Liknande domän"
   }
 }

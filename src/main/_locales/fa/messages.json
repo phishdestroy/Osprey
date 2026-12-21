@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "fa"
+  },
   "extensionName": {
     "message": "Osprey: محافظت مرورگر"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey دسترسی به این وب‌سایت را مسدود کرده است. ادامه دادن ایمن نیست."
+  },
+  "precautionWarningTitle": {
+    "message": "این وب‌سایت ممکن است پرخطر باشد"
+  },
+  "suspiciousRecommendation": {
+    "message": "یک ارائه‌دهنده محافظت این وب‌سایت را مشکوک علامت زده است، اما مخرب بودن آن تأیید نشده است."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "این وب‌سایت به‌تازگی ثبت شده است که در کلاهبرداری‌ها رایج است."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "این وب‌سایت از سرویس DNS پویا استفاده می‌کند که کلاهبرداران گاهی از آن استفاده می‌کنند."
   },
   "supportContactLabel": {
     "message": "به کمک نیاز دارید؟"
@@ -45,7 +60,24 @@
     "message": "گزارش این وب‌سایت به‌عنوان ایمن"
   },
   "allowWebsite": {
-    "message": "افزودن وب‌سایت به استثناها"
+    "message": "همیشه این وب‌سایت مجاز باشد"
+  },
+  "allowWebsiteConfirm": {
+    "message": "همیشه $host$ مجاز باشد؟ Osprey دیگر این وب‌سایت یا زیردامنه‌های آن را بررسی نمی‌کند. می‌توانید این کار را از بخش $page$ در تنظیمات لغو کنید.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "همیشه مجاز باشد"
+  },
+  "cancelButton": {
+    "message": "لغو"
   },
   "backButton": {
     "message": "بازگشت به ایمنی"
@@ -90,10 +122,10 @@
     "message": "دامنه DNS پویا"
   },
   "clearAllowedWebsites": {
-    "message": "پاک کردن همه وب‌سایت‌های مستثنا"
+    "message": "پاک کردن همه استثناها"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "همه وب‌سایت‌های مستثنا پاک شدند."
+    "message": "همه استثناها پاک شدند."
   },
   "settingsTitle": {
     "message": "تنظیمات"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "ارائه‌دهندگان محافظت"
   },
+  "providersThresholdNote": {
+    "message": "وب‌سایت وقتی مسدود می‌شود که دو ارائه‌دهنده شما آن را علامت بزنند، یا فقط یکی اگر کمتر از چهار ارائه‌دهنده این تهدید را بررسی کنند."
+  },
   "resetDefaultProviders": {
     "message": "بازنشانی ارائه‌دهندگان محافظت"
   },
   "resetAll": {
     "message": "بازنشانی همه"
+  },
+  "clearAllConfirm": {
+    "message": "همه وب‌سایت‌های مستثنا و هشدارهای نادیده‌گرفته‌شده حذف شوند؟ این کار قابل بازگشت نیست."
+  },
+  "clearAllConfirmButton": {
+    "message": "حذف همه"
+  },
+  "resetAllConfirm": {
+    "message": "همه تنظیمات به پیش‌فرض بازنشانی شوند؟ این کار کلیدهای API ذخیره‌شده را هم حذف می‌کند. برای نگه داشتن نسخه‌ای از دیگر تنظیمات، ابتدا آن‌ها را صادر کنید."
+  },
+  "resetAllConfirmButton": {
+    "message": "بازنشانی همه تنظیمات"
+  },
+  "importConfirm": {
+    "message": "تنظیمات موجود در $FILE$ وارد شود؟ این تنظیمات جایگزین انتخاب‌های فعلی شما برای هر ارائه‌دهنده و گزینه‌ای می‌شوند که در فایل آمده است. برای نگه داشتن نسخه‌ای از تنظیمات فعلی، ابتدا آن‌ها را صادر کنید.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "وارد کردن تنظیمات"
+  },
+  "providerOptionsLabel": {
+    "message": "گزینه‌های $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "کلید API"
@@ -114,7 +182,7 @@
     "message": "نادیده گرفتن آستانه مسدودسازی"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "وقتی فعال باشد، هر دامنه‌ای که این ارائه‌دهنده علامت‌گذاری کند بلافاصله مسدود می‌شود و آستانه دو ارائه‌دهنده نادیده گرفته می‌شود. این ممکن است مثبت‌های کاذب را افزایش دهد."
+    "message": "هر وب‌سایتی را که این ارائه‌دهنده علامت بزند مسدود می‌کند، حتی اگر هیچ ارائه‌دهنده دیگری آن را علامت نزند. این ممکن است مثبت کاذب بیشتری ایجاد کند."
   },
   "blockNewlyRegistered": {
     "message": "مسدود کردن دامنه‌های تازه ثبت‌شده"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "اعمال"
   },
-  "officialPartnerTitle": {
-    "message": "شریک رسمی"
+  "indicatorPartner": {
+    "message": "شریک رسمی Osprey."
   },
-  "indicatorIpProtected": {
-    "message": "نشانی IP محافظت‌شده"
+  "indicatorIpHidden": {
+    "message": "از طریق سرور Osprey بررسی می‌شود، بنابراین ارائه‌دهنده نشانی IP شما را نمی‌بیند."
   },
   "showApiKey": {
     "message": "نمایش کلید API"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "ذخیره ناموفق بود."
   },
+  "toastDismissLabel": {
+    "message": "بستن"
+  },
   "toastDefaultProvidersRestored": {
     "message": "ارائه‌دهندگان محافظت بازیابی شدند."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "به‌روزرسانی وضعیت ارائه‌دهنده ناموفق بود."
   },
-  "statusHeadingSecure": {
-    "message": "شما ایمن هستید"
+  "statusHeadingOn": {
+    "message": "محافظت روشن است"
   },
   "statusHeadingNoProviders": {
     "message": "هیچ ارائه‌دهنده‌ای فعال نیست"
   },
   "statusIconAltProtected": {
     "message": "محافظت‌شده"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey این وب‌سایت را بررسی می‌کند."
+  },
+  "siteStatusExcluded": {
+    "message": "شما این وب‌سایت را مستثنا کرده‌اید، پس Osprey آن را بررسی نمی‌کند."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "سازمان شما این وب‌سایت را مجاز کرده است، پس Osprey آن را بررسی نمی‌کند."
+  },
+  "siteStatusInternal": {
+    "message": "این یک نشانی شبکه محلی است، پس Osprey آن را برای ارائه‌دهندگان نمی‌فرستد."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey فقط وب‌سایت‌ها را بررسی می‌کند، نه این صفحه را."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey این وب‌سایت را مسدود کرد."
   },
   "providersEnabledCount": {
     "message": "$enabled$ از $total$ ارائه‌دهنده فعال",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "تغییر حالت روشن/تاریک"
   },
+  "welcomeButtonLabel": {
+    "message": "باز کردن صفحه خوش‌آمدگویی"
+  },
   "unknownOrigin": {
     "message": "نامشخص"
   },
@@ -209,7 +301,7 @@
     "message": "ارائه‌دهنده"
   },
   "navProviders": {
-    "message": "ارائه‌دهندگان"
+    "message": "محافظت"
   },
   "navExclusions": {
     "message": "استثناها"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "وب‌سایت‌های مستثنا"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey این وب‌سایت‌ها و زیردامنه‌های آن‌ها را بررسی نمی‌کند."
+  },
   "bypassesLabel": {
     "message": "هشدارهای نادیده‌گرفته‌شده"
+  },
+  "bypassesDescription": {
+    "message": "این‌ها وب‌سایت‌هایی هستند که با وجود هشدار از آن‌ها بازدید کردید. هر مورد پس از $DURATION$ به‌طور خودکار منقضی می‌شود.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "افزودن"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "مدیریت وب‌سایت‌های مستثنا توسط مدیر شما غیرفعال شده است."
+  },
+  "exclusionsDisabledNote": {
+    "message": "مدیر شما وب‌سایت‌های مستثنا را خاموش کرده است، بنابراین وب‌سایت‌های زیر همچنان بررسی می‌شوند."
   },
   "exclusionsLoadError": {
     "message": "بارگیری وب‌سایت‌های مستثنای شما ممکن نشد. این صفحه را دوباره باز کنید."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "درباره"
+  },
+  "backupAndResetLabel": {
+    "message": "پشتیبان‌گیری و بازنشانی"
   },
   "aboutVersion": {
     "message": "نسخهٔ $ver$",
@@ -332,48 +442,51 @@
     "message": "همه ارائه‌دهندگان محافظت فعال شدند."
   },
   "welcomeTitle": {
-    "message": "به Osprey خوش آمدید"
-  },
-  "welcomeIntro": {
-    "message": "محافظت Osprey فعال شده است. لازم نیست کار دیگری انجام دهید."
+    "message": "به Osprey: محافظت مرورگر خوش آمدید"
   },
   "welcomeWhyHeading": {
-    "message": "چرا به این نیاز دارم؟"
+    "message": "Osprey چه کاری انجام می‌دهد؟"
   },
   "welcomeWhyBody": {
-    "message": "برخی وب‌سایت‌ها جعلی هستند. آن‌ها وانمود می‌کنند که بانک شما، یک شرکت پستی یا یک پلتفرم آنلاین مانند Instagram هستند تا رمزهای عبور، اطلاعات بانکی یا اطلاعات شخصی شما را بدزدند. این وب‌سایت‌های جعلی می‌توانند بسیار واقعی به نظر برسند. Osprey تا 99٪ آن‌ها را پیش از باز شدن مسدود می‌کند تا مرور شما امن بماند."
+    "message": "Osprey وب‌سایت‌های خطرناک، مانند کلاهبرداری‌ها و حملات فیشینگ، را مسدود می‌کند. اگر کسی پیوندی به یک وب‌سایت جعلی برایتان بفرستد که خود را جای بانک شما یا یک شرکت پستی جا زده است، Osprey پیش از آنکه اطلاعاتتان را به آن‌ها بدهید، آن را مسدود می‌کند."
   },
   "welcomeHowHeading": {
     "message": "چگونه کار می‌کند؟"
   },
-  "welcomeHowStep1": {
-    "message": "از اینترنت دقیقاً مانند همیشه استفاده کنید."
-  },
   "welcomeHowStep2": {
-    "message": "اگر بخواهید یک وب‌سایت خطرناک را باز کنید، Osprey آن را مسدود می‌کند و به جای آن یک صفحه هشدار نشان می‌دهد."
+    "message": "هنگام وب‌گردی، Osprey هر پیوندی را که باز می‌کنید با ارائه‌دهندگان محافظتی که فعال کرده‌اید بررسی می‌کند. اگر وارد یک وب‌سایت خطرناک شوید، Osprey از باز شدن آن جلوگیری می‌کند و به جای آن یک صفحه هشدار به شما نشان می‌دهد:"
   },
-  "welcomeHowStep3": {
-    "message": "دکمه «بازگشت به امنیت» را فشار دهید تا وب‌سایت خطرناک بسته شود."
+  "welcomePrivacyBody": {
+    "message": "Osprey فقط کمترین مقدار داده‌ای را که برای محافظت از شما لازم دارد جمع‌آوری می‌کند. ما داده‌های شما را نمی‌فروشیم و نمی‌توانیم هیچ وب‌سایتی را به شما مرتبط کنیم. هر درخواست به جای نشانی IP شما از نشانی IP سرور پراکسی ما ارسال می‌شود."
   },
-  "welcomeSafeHeading": {
-    "message": "وب‌سایت‌های امن تحت تأثیر قرار نمی‌گیرند"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey فقط زمانی دخالت می‌کند که یک وب‌سایت خطرناک شناخته شده باشد. بقیه موارد مثل همیشه کار می‌کنند."
+  "welcomePrivacyMore": {
+    "message": "برای اطلاعات بیشتر، $LINK$ ما را ببینید.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "سیاست حریم خصوصی"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Osprey کجاست؟"
+    "message": "از کجا بدانم که کار می‌کند؟"
   },
   "welcomeIconBody": {
-    "message": "Osprey بی‌سروصدا در پس‌زمینه کار می‌کند. نماد آن در گوشه بالای مرورگر شماست (اگر آن را نمی‌بینید، روی نماد قطعه پازل کلیک کنید). می‌توانید روی آن کلیک کنید تا ببینید که محافظت می‌شوید."
+    "message": "اگر این متن را می‌خوانید، Osprey از هم‌اکنون بی‌صدا در پس‌زمینه کار می‌کند. اگر لازم است تنظیمات خود را تغییر دهید یا وب‌سایتی را به استثناها اضافه کنید، می‌توانید نماد Osprey را با کلیک روی نماد قطعه پازل در بالای مرورگر، کنار نوار نشانی، پیدا کنید."
   },
   "welcomeWarningPreviewAlt": {
     "message": "نمونه صفحه هشدار"
   },
   "welcomeDoneButton": {
-    "message": "متوجه شدم"
+    "message": "بستن این صفحه"
   },
-  "welcomeLearnMore": {
-    "message": "اطلاعات بیشتر در وب‌سایت ما"
+  "policyWarningTitle": {
+    "message": "این سایت طبق خط‌مشی سازمان شما مسدود شده است"
+  },
+  "managedBlocklistName": {
+    "message": "سازمان شما"
+  },
+  "lookalike": {
+    "message": "دامنه مشابه"
   }
 }

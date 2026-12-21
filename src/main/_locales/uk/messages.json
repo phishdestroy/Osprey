@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "uk"
+  },
   "extensionName": {
     "message": "Osprey: Захист браузера"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey заблокував доступ до цього сайту. Продовжувати небезпечно."
+  },
+  "precautionWarningTitle": {
+    "message": "Цей сайт може бути небезпечним"
+  },
+  "suspiciousRecommendation": {
+    "message": "Постачальник захисту позначив цей сайт як підозрілий, але його шкідливість не підтверджено."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Цей сайт зареєстровано нещодавно, що часто трапляється в шахрайстві."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Цей сайт використовує службу динамічного DNS, якою іноді користуються шахраї."
   },
   "supportContactLabel": {
     "message": "Потрібна допомога?"
@@ -45,7 +60,24 @@
     "message": "Повідомити, що цей сайт безпечний"
   },
   "allowWebsite": {
-    "message": "Додати сайт до винятків"
+    "message": "Завжди дозволяти цей сайт"
+  },
+  "allowWebsiteConfirm": {
+    "message": "Завжди дозволяти $host$? Osprey більше не перевірятиме цей сайт і його піддомени. Скасувати це можна в розділі «$page$» у налаштуваннях.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Завжди дозволяти"
+  },
+  "cancelButton": {
+    "message": "Скасувати"
   },
   "backButton": {
     "message": "Повернутися в безпеку"
@@ -90,10 +122,10 @@
     "message": "Домен динамічного DNS"
   },
   "clearAllowedWebsites": {
-    "message": "Очистити всі виключені сайти"
+    "message": "Очистити всі винятки"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Усі виключені сайти очищено."
+    "message": "Усі винятки очищено."
   },
   "settingsTitle": {
     "message": "Налаштування"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Постачальники захисту"
   },
+  "providersThresholdNote": {
+    "message": "Сайт блокується, коли його позначають два ваші постачальники, або лише один, якщо цю загрозу перевіряють менше чотирьох із них."
+  },
   "resetDefaultProviders": {
     "message": "Скинути постачальників захисту"
   },
   "resetAll": {
     "message": "Скинути все"
+  },
+  "clearAllConfirm": {
+    "message": "Видалити всі виключені сайти та проігноровані попередження? Цю дію не можна скасувати."
+  },
+  "clearAllConfirmButton": {
+    "message": "Видалити все"
+  },
+  "resetAllConfirm": {
+    "message": "Скинути всі налаштування до стандартних? Збережені ключі API також буде видалено. Щоб зберегти копію інших налаштувань, спершу експортуйте їх."
+  },
+  "resetAllConfirmButton": {
+    "message": "Скинути всі налаштування"
+  },
+  "importConfirm": {
+    "message": "Імпортувати налаштування з $FILE$? Вони замінять ваш поточний вибір для кожного постачальника й параметра, указаного у файлі. Щоб зберегти копію поточних налаштувань, спершу експортуйте їх.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Імпортувати налаштування"
+  },
+  "providerOptionsLabel": {
+    "message": "Параметри $PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "Ключ API"
@@ -114,7 +182,7 @@
     "message": "Ігнорувати поріг блокування"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Якщо ввімкнено, будь-який домен, позначений цим постачальником, буде негайно заблоковано в обхід порогу з двох постачальників. Це може збільшити кількість хибних спрацювань."
+    "message": "Блокує будь-який сайт, позначений цим постачальником, навіть якщо жоден інший постачальник його не позначає. Це може збільшити кількість хибних спрацювань."
   },
   "blockNewlyRegistered": {
     "message": "Блокувати нещодавно зареєстровані домени"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Застосувати"
   },
-  "officialPartnerTitle": {
-    "message": "Офіційний партнер"
+  "indicatorPartner": {
+    "message": "Офіційний партнер Osprey."
   },
-  "indicatorIpProtected": {
-    "message": "IP-адресу захищено"
+  "indicatorIpHidden": {
+    "message": "Перевіряється через сервер Osprey, тому постачальник не бачить вашу IP-адресу."
   },
   "showApiKey": {
     "message": "Показати ключ API"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "Не вдалося зберегти."
   },
+  "toastDismissLabel": {
+    "message": "Закрити"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Постачальників захисту відновлено."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "Не вдалося оновити стан постачальника."
   },
-  "statusHeadingSecure": {
-    "message": "Ви захищені"
+  "statusHeadingOn": {
+    "message": "Захист увімкнено"
   },
   "statusHeadingNoProviders": {
     "message": "Немає ввімкнених постачальників"
   },
   "statusIconAltProtected": {
     "message": "Захищено"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey перевіряє цей сайт."
+  },
+  "siteStatusExcluded": {
+    "message": "Ви виключили цей сайт, тому Osprey його не перевіряє."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Ваша організація дозволяє цей сайт, тому Osprey його не перевіряє."
+  },
+  "siteStatusInternal": {
+    "message": "Це адреса локальної мережі, тому Osprey не надсилає її постачальникам."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey перевіряє лише сайти, а не цю сторінку."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey заблокував цей сайт."
   },
   "providersEnabledCount": {
     "message": "Увімкнено постачальників: $enabled$ з $total$",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Перемкнути світлу/темну тему"
   },
+  "welcomeButtonLabel": {
+    "message": "Відкрити сторінку привітання"
+  },
   "unknownOrigin": {
     "message": "Невідомо"
   },
@@ -209,7 +301,7 @@
     "message": "Постачальник"
   },
   "navProviders": {
-    "message": "Постачальники"
+    "message": "Захист"
   },
   "navExclusions": {
     "message": "Винятки"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Виключені сайти"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey не перевірятиме ці сайти та їхні піддомени."
+  },
   "bypassesLabel": {
     "message": "Проігноровані попередження"
+  },
+  "bypassesDescription": {
+    "message": "Це сайти, які ви відкрили, попри попередження. Строк дії кожного запису автоматично спливає через $DURATION$.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Додати"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Керування виключеними сайтами вимкнено вашим адміністратором."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Адміністратор вимкнув виключені сайти, тому сайти нижче й надалі перевіряються."
   },
   "exclusionsLoadError": {
     "message": "Не вдалося завантажити ваші виключені сайти. Спробуйте повторно відкрити цю сторінку."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Про програму"
+  },
+  "backupAndResetLabel": {
+    "message": "Резервне копіювання та скидання"
   },
   "aboutVersion": {
     "message": "Версія $ver$",
@@ -332,48 +442,51 @@
     "message": "Усіх постачальників захисту ввімкнено."
   },
   "welcomeTitle": {
-    "message": "Ласкаво просимо до Osprey"
-  },
-  "welcomeIntro": {
-    "message": "Захист Osprey увімкнено. Більше нічого робити не потрібно."
+    "message": "Ласкаво просимо до Osprey: Захист браузера"
   },
   "welcomeWhyHeading": {
-    "message": "Навіщо мені це?"
+    "message": "Що робить Osprey?"
   },
   "welcomeWhyBody": {
-    "message": "Деякі сайти підроблені. Вони видають себе за ваш банк, службу доставки або онлайн-платформу на кшталт Instagram, щоб викрасти ваші паролі, банківські дані чи особисту інформацію. Такі підроблені сайти можуть виглядати дуже правдоподібно. Osprey блокує до 99% із них ще до того, як вони відкриються, щоб ви безпечно користувалися інтернетом."
+    "message": "Osprey блокує небезпечні сайти, наприклад шахрайські та фішингові. Якщо хтось надішле вам посилання на підроблений сайт, який видає себе за ваш банк або службу доставки, Osprey заблокує його ще до того, як ви передасте шахраям свої дані."
   },
   "welcomeHowHeading": {
     "message": "Як це працює?"
   },
-  "welcomeHowStep1": {
-    "message": "Користуйтеся інтернетом так само, як завжди."
-  },
   "welcomeHowStep2": {
-    "message": "Якщо ви спробуєте відкрити небезпечний сайт, Osprey заблокує його і натомість покаже сторінку з попередженням."
+    "message": "Поки ви користуєтеся інтернетом, Osprey перевіряє кожне посилання, яке ви відкриваєте, в увімкнених вами постачальників захисту. Якщо ви відкриєте небезпечний сайт, Osprey не дасть йому завантажитися і натомість покаже сторінку з попередженням:"
   },
-  "welcomeHowStep3": {
-    "message": "Натисніть кнопку «Повернутися в безпечне місце», щоб закрити небезпечний сайт."
+  "welcomePrivacyBody": {
+    "message": "Osprey збирає лише мінімум даних, потрібний, щоб вас захищати. Ми не продаємо ваші дані й не можемо пов'язати жоден сайт із вами. Кожен запит надходить з IP-адреси нашого проксі-сервера, а не з вашої."
   },
-  "welcomeSafeHeading": {
-    "message": "Безпечні сайти не зачіпаються"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey втручається лише тоді, коли сайт відомий як небезпечний. Усе інше працює як звичайно."
+  "welcomePrivacyMore": {
+    "message": "Докладніше — у розділі $LINK$.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Політика конфіденційності"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Де знаходиться Osprey?"
+    "message": "Як дізнатися, що він працює?"
   },
   "welcomeIconBody": {
-    "message": "Osprey тихо працює у фоновому режимі. Значок розташований у верхньому куті браузера (якщо ви його не бачите, натисніть на значок шматочка пазла). Натисніть на нього, щоб побачити, що ви захищені."
+    "message": "Якщо ви читаєте цей текст, Osprey уже непомітно працює у фоновому режимі. Щоб змінити налаштування або додати сайт до винятків, натисніть значок у вигляді шматочка пазла у верхньому правому куті браузера — там ви знайдете значок Osprey."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Приклад сторінки з попередженням"
   },
   "welcomeDoneButton": {
-    "message": "Зрозуміло"
+    "message": "Закрити цю сторінку"
   },
-  "welcomeLearnMore": {
-    "message": "Дізнайтеся більше на нашому сайті"
+  "policyWarningTitle": {
+    "message": "Цей сайт заблоковано політикою вашої організації"
+  },
+  "managedBlocklistName": {
+    "message": "Ваша організація"
+  },
+  "lookalike": {
+    "message": "Схожий домен"
   }
 }

@@ -48,6 +48,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     let actionInFlight = false;
     let isInitialized = false;
     let revealed = false;
+    let boundBannerTitle = null;
+    let warningTitleFitBound = false;
 
     const revealPage = () => {
         if (revealed) {
@@ -63,6 +65,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         'backButton', 'continueButton', 'warningTitle', 'recommendation',
         'urlLabel', 'reportedByLabel', 'reasonLabel', 'logo', 'reportBreakpoint',
         'reportedByLogo', 'reportedByLink', 'reportedBySuffix', 'supportContact',
+        'allowConfirm', 'allowConfirmText', 'allowConfirmButton', 'allowCancelButton',
     ];
 
     const warningContextFallback = {
@@ -78,6 +81,8 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         reasonLabel: LangUtil.REASON_LABEL,
         reportWebsite: LangUtil.REPORT_WEBSITE,
         allowWebsite: LangUtil.ALLOW_WEBSITE,
+        allowConfirmButton: LangUtil.ALLOW_WEBSITE_CONFIRM_BUTTON,
+        allowCancelButton: LangUtil.CANCEL_BUTTON,
         backButton: LangUtil.BACK_BUTTON,
         continueButton: LangUtil.CONTINUE_BUTTON,
     };
@@ -120,6 +125,18 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
     const resultName = result => LangUtil[String(protectionResult.normalize(result) || protectionResult.resultTypes.FAILED).toUpperCase()] || LangUtil.FAILED;
     const resultNameEnglish = result => protectionResult.messageKeys[protectionResult.normalize(result)] || 'failed';
     const isKnownResult = result => protectionResult.isKnown(result);
+
+    // These results flag a pattern common to scams, not a confirmed threat, so they get a milder
+    // title and a lead that says why. Phishing, malicious, and lookalike keep the strong wording.
+    const precautionLeads = {
+        [protectionResult.resultTypes.SUSPICIOUS]: LangUtil.SUSPICIOUS_RECOMMENDATION,
+        [protectionResult.resultTypes.NEWLY_REGISTERED]: LangUtil.NEWLY_REGISTERED_RECOMMENDATION,
+        [protectionResult.resultTypes.DYNAMIC_DNS]: LangUtil.DYNAMIC_DNS_RECOMMENDATION,
+    };
+
+    // A managed block can't be continued past, so it keeps the policy title and the default lead.
+    const precautionLead = () => (currentContext && !isManagedBlock() && Object.hasOwn(precautionLeads, currentContext.result) ?
+        precautionLeads[currentContext.result] : '');
     const parseOriginParam = raw => typeof raw === 'string' && /^[A-Za-z0-9_-]+$/.test(raw) ? raw : protectionResult.Origin.UNKNOWN;
 
     function setTextContent(element, value) {
@@ -498,12 +515,79 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
     }
 
+    // The header title is one line centered beside the logo. When it does not fit (a narrow
+    // phone, a long translation or organization name), hide it rather than let it run under
+    // the logo. Show it first so it can be measured, since a hidden title has no width.
+    function fitBannerTitle(title) {
+        title.hidden = false;
+        title.hidden = title.scrollWidth > title.clientWidth;
+    }
+
+    function setBannerTitle(text) {
+        const title = document.querySelector('.bannerText');
+
+        if (!title) {
+            return;
+        }
+
+        setTextContent(title, text);
+        fitBannerTitle(title);
+
+        if (title !== boundBannerTitle) {
+            boundBannerTitle = title;
+            globalThis.addEventListener('resize', () => fitBannerTitle(title), {passive: true});
+        }
+    }
+
+    // On narrow screens the heading wraps beside a small icon, and the pair is centered. A
+    // wrapped heading's box stays as wide as the space it was given, which leaves empty room
+    // after its lines and pushes the pair off center, so narrow the box to its longest line.
+    // The lines are measured in viewport px, and the ratio of the box's viewport width to its
+    // own width turns them back into CSS px under the page's zoom. One extra px keeps rounding
+    // under the zoom from wrapping the longest line again.
+    function fitWarningTitle() {
+        const title = domElements.warningTitle;
+
+        if (!title?.style || typeof document.createRange !== 'function') {
+            return;
+        }
+
+        title.style.width = '';
+
+        if (!title.clientWidth) {
+            return;
+        }
+
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const lines = Array.from(range.getClientRects());
+
+        if (lines.length < 2) {
+            return;
+        }
+
+        const left = Math.min(...lines.map(line => line.left));
+        const right = Math.max(...lines.map(line => line.right));
+        const scale = title.getBoundingClientRect().width / title.clientWidth;
+        title.style.width = `${Math.ceil((right - left) / scale) + 1}px`;
+    }
+
+    function setWarningTitle(text) {
+        setTextContent(domElements.warningTitle, text);
+        fitWarningTitle();
+
+        if (!warningTitleFitBound) {
+            warningTitleFitBound = true;
+            globalThis.addEventListener('resize', fitWarningTitle, {passive: true});
+        }
+    }
+
     function localizePage() {
         if (document.title !== LangUtil.WARNING_PROSE) {
             document.title = LangUtil.WARNING_PROSE;
         }
 
-        setTextContent(document.querySelector('.bannerText'), LangUtil.TITLE);
+        setBannerTitle(LangUtil.TITLE);
 
         for (let i = 0, len = domElementIDs.length; i < len; i++) {
             const id = domElementIDs[i];
@@ -514,7 +598,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
             }
         }
 
-        setTextContent(domElements.recommendation, LangUtil.getWarningMessage());
+        setTextContent(domElements.recommendation, LangUtil.getWarningMessage(precautionLead()));
 
         LangUtil.applyLogoAlt(domElements.logo);
     }
@@ -626,7 +710,54 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
     function showContext(context) {
         setTextContent(domElements.reason, context.resultText);
-        setTextContent(domElements.url, context.blockedUrl || LangUtil.URL_UNAVAILABLE);
+        showBlockedUrl(context.blockedUrl);
+    }
+
+    /**
+     * Shows the blocked address with its hostname in bold, so a look-alike such as
+     * "paypa1-account-verify.com" stands out from the path and any user name before an "@".
+     * The whole hostname is bolded rather than a guessed registrable domain: without a public
+     * suffix list, "evil.github.io" would wrongly highlight "github.io".
+     *
+     * @param {string} blockedUrl The normalized http(s) address, or an empty string.
+     */
+    function showBlockedUrl(blockedUrl) {
+        const element = domElements.url;
+
+        if (!element || element.textContent === (blockedUrl || LangUtil.URL_UNAVAILABLE)) {
+            return;
+        }
+
+        if (!blockedUrl) {
+            element.textContent = LangUtil.URL_UNAVAILABLE;
+            return;
+        }
+
+        // blockedUrl is URL.toString() output, so the hostname follows "scheme://" and the last
+        // "@" of the authority (an "@" inside the user name part is percent-encoded).
+        const {protocol, hostname} = new URL(blockedUrl);
+        const authorityStart = protocol.length + 2;
+        const authority = blockedUrl.slice(authorityStart).split(/[/?#]/, 1)[0];
+        const hostStart = authorityStart + authority.lastIndexOf('@') + 1;
+        const hostEnd = hostStart + hostname.length;
+
+        /* c8 ignore next 4 -- URL.toString() always writes the hostname at that position */
+        if (blockedUrl.slice(hostStart, hostEnd) !== hostname) {
+            element.textContent = blockedUrl;
+            return;
+        }
+
+        // A <wbr> after each dot lets a narrow screen wrap the hostname between labels, not inside one.
+        const host = document.createElement('strong');
+        const labels = hostname.split(/(?<=\.)/);
+        host.replaceChildren(...labels.flatMap((label, index) => (index === 0
+            ? [document.createTextNode(label)]
+            : [document.createElement('wbr'), document.createTextNode(label)])));
+        element.replaceChildren(
+            document.createTextNode(blockedUrl.slice(0, hostStart)),
+            host,
+            document.createTextNode(blockedUrl.slice(hostEnd)),
+        );
     }
 
     function syncActionVisibility() {
@@ -636,7 +767,16 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         }
 
         const managedBlock = isManagedBlock();
-        setTextContent(domElements.warningTitle, managedBlock ? LangUtil.POLICY_WARNING_TITLE : LangUtil.WARNING_TITLE);
+        const lead = precautionLead();
+        setWarningTitle(managedBlock ? LangUtil.POLICY_WARNING_TITLE : lead ? LangUtil.PRECAUTION_WARNING_TITLE : LangUtil.WARNING_TITLE);
+        setTextContent(domElements.recommendation, LangUtil.getWarningMessage(lead));
+
+        // The tab title is what shows while the tab is in the background, so it matches the heading.
+        const documentTitle = lead ? LangUtil.PRECAUTION_WARNING_TITLE : LangUtil.WARNING_PROSE;
+
+        if (document.title !== documentTitle) {
+            document.title = documentTitle;
+        }
 
         if (!currentState) {
             return;
@@ -654,10 +794,44 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         setButtonState(domElements.reportWebsite, canReport, canReport);
         const canAllow = canProceed && !appState?.disableUserAllowlist && !appState?.lockUserAllowlist;
         setButtonState(domElements.allowWebsite, canAllow, canAllow);
+        setButtonState(domElements.allowConfirmButton, true, canAllow);
+
+        // A question left open when allowing stops being possible would offer what the page now refuses.
+        if (!canAllow) {
+            setAllowConfirmOpen(false);
+        }
         setButtonState(domElements.continueButton, canContinue, canContinue);
         setButtonState(domElements.backButton, true, true);
         // The break only separates Report from Allow.
         setElementVisibility(domElements.reportBreakpoint, canReport && canAllow);
+    }
+
+    // Always allow saves a lasting exclusion for the site and its subdomains, unlike Continue, so
+    // its first click only asks. The question names the host the exclusion covers (blocking-service.js
+    // allowWebsite stores the canonical host) and where the exclusion can be removed.
+    function setAllowConfirmOpen(open) {
+        setElementVisibility(domElements.allowConfirm, open);
+
+        if (domElements.allowWebsite) {
+            domElements.allowWebsite.setAttribute('aria-expanded', String(open));
+        }
+    }
+
+    function openAllowConfirm() {
+        if (!domElements.allowConfirm) {
+            return;
+        }
+
+        const host = globalThis.OspreyUrlService.canonicalizeHostname(new URL(currentContext.blockedUrl).hostname);
+        setTextContent(domElements.allowConfirmText, LangUtil.format('allowWebsiteConfirm', [host, LangUtil.NAV_EXCLUSIONS]));
+        setAllowConfirmOpen(true);
+        // Focus goes to the question, not to a button, so a repeated Enter allows nothing.
+        domElements.allowConfirm.focus();
+    }
+
+    function cancelAllowConfirm() {
+        setAllowConfirmOpen(false);
+        domElements.allowWebsite.focus();
     }
 
     function applyNextBlockedContext(nextContext) {
@@ -849,7 +1023,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
         const productName = typeof app.brandName === 'string' ? app.brandName.trim() : '';
 
         if (productName) {
-            setTextContent(document.querySelector('.bannerText'), productName);
+            setBannerTitle(productName);
 
             if (domElements.logo) {
                 domElements.logo.alt = productName;
@@ -862,7 +1036,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
 
         const customWarningMessage = typeof app.customWarningMessage === 'string' ? app.customWarningMessage.trim() : '';
         LangUtil.setWarningMessageOverride(customWarningMessage);
-        setTextContent(domElements.recommendation, LangUtil.getWarningMessage());
+        setTextContent(domElements.recommendation, LangUtil.getWarningMessage(precautionLead()));
 
         applySupportContact(app);
     }
@@ -886,7 +1060,7 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
                 await browserAPI.runtimeSendMessage(Object.assign(buildActionMessage(messages.REPORT_WEBSITE), {reportUrl}));
             }],
 
-            [domElements.allowWebsite, () => sendNavigationMessage(buildActionMessage(messages.ALLOW_WEBSITE))],
+            [domElements.allowConfirmButton, () => sendNavigationMessage(buildActionMessage(messages.ALLOW_WEBSITE))],
 
             [domElements.continueButton, async () => {
                 const response = await sendNavigationMessage(buildActionMessage(messages.CONTINUE_TO_WEBSITE));
@@ -912,6 +1086,15 @@ globalThis.WarningSingleton = globalThis.WarningSingleton || (() => {
             if (button) {
                 button.addEventListener('click', createActionHandler(handler));
             }
+        }
+
+        // Opening and closing the question send nothing, so they skip the in-flight guard.
+        if (domElements.allowWebsite) {
+            domElements.allowWebsite.addEventListener('click', openAllowConfirm);
+        }
+
+        if (domElements.allowCancelButton) {
+            domElements.allowCancelButton.addEventListener('click', cancelAllowConfirm);
         }
     }
 

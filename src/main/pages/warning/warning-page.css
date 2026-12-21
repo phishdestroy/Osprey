@@ -76,6 +76,8 @@ html, body {
     right: 0;
     top: 0;
     bottom: 0;
+    /* Keeps the centered title clear of the 50px logo on both sides, so it stays centered. */
+    padding-inline: 56px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -84,22 +86,27 @@ html, body {
 }
 
 .bannerText {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 700;
     text-shadow: var(--banner-text-shadow);
     padding: 8px 0;
+    /* One line only: warning-page.js hides the title when it does not fit. */
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
 }
 
 /* --------------------------------------------------
    Page layout
 -------------------------------------------------- */
 .warning-page-title {
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-label);
-    padding: 14px 0 0 16px;
+    padding-block: 14px 0;
+    padding-inline: 16px 0;
     max-width: 860px;
     margin: 0 auto;
 }
@@ -154,7 +161,7 @@ html, body {
 
 .warning-title {
     margin: 10px 0 0;
-    font-size: 28px;
+    font-size: 1.75rem;
     line-height: 1.15;
     font-weight: 600;
     color: var(--text);
@@ -162,7 +169,7 @@ html, body {
 
 .warning-lead {
     margin: 7px 0 0;
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.6;
     color: var(--text-muted-soft);
 }
@@ -186,7 +193,7 @@ html, body {
 
 .detail-label {
     display: block;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -195,7 +202,7 @@ html, body {
 }
 
 .detail-value {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--text);
 }
@@ -212,6 +219,25 @@ html, body {
 .url-value,
 #url {
     word-break: break-all;
+    /* Web addresses always read left to right. Without this, a right-to-left page moves
+       neutral characters such as a trailing "/" to the wrong end ("/https://example.com"). */
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/* Still line the address up with the other right-aligned values on a right-to-left page. */
+html[dir="rtl"] .url-value,
+html[dir="rtl"] #url {
+    text-align: right;
+}
+
+/* The hostname is bolded so a look-alike domain stands out from the path. It wraps after a dot
+   (the <wbr> warning-page.js adds), not mid-label like the path; only a label too long for the
+   line breaks inside. */
+#url strong {
+    font-weight: 700;
+    word-break: normal;
+    overflow-wrap: anywhere;
 }
 
 .provider-detail {
@@ -265,7 +291,7 @@ html, body {
 -------------------------------------------------- */
 .warning-support {
     margin: 16px 0 0;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.6;
     color: var(--text-muted-soft);
 }
@@ -279,7 +305,7 @@ html, body {
 -------------------------------------------------- */
 .warning-links {
     margin-top: 18px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.8;
 }
 
@@ -300,16 +326,18 @@ html, body {
 /* --------------------------------------------------
    Buttons
 -------------------------------------------------- */
+/* Back to safety first, with the bypass below it rather than beside it. */
 .button-row {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 10px;
-    flex-wrap: wrap;
     margin-top: 22px;
 }
 
 .action-btn {
     font-family: 'Segoe UI', system-ui, sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     padding: 8px 18px;
     border-radius: 5px;
@@ -348,6 +376,21 @@ html, body {
     background-color: var(--accent-faint-strong);
 }
 
+/* Continue anyway is the rare, costly choice here, so it is the quietest action: grey underlined
+   text, with no fill or border to make it look like a second option of equal weight. */
+.quiet-btn {
+    background-color: transparent;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 6px 2px;
+    cursor: pointer;
+}
+
+.quiet-btn:hover {
+    color: var(--text);
+}
+
 /* --------------------------------------------------
    Hidden state
 -------------------------------------------------- */
@@ -367,14 +410,59 @@ html, body {
         padding: 18px 16px 16px;
     }
 
+    /* Too narrow for the large icon beside the heading and its text: a smaller icon sits
+       beside the heading alone, the pair is centered, and the text under it, the report
+       links, and the buttons are centered too. The hero copy's box is dropped so the
+       heading and its text are items of the hero's row: the heading is capped at the room
+       left beside the icon, so it wraps there instead of moving to its own line, and the
+       text takes a full line under the pair. warning-page.js narrows a wrapped heading to
+       its longest line, so the pair stays centered. */
     .warning-hero {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 0 12px;
+    }
+
+    .warning-icon-wrap {
+        flex: none;
+        width: 44px;
+        height: 44px;
+    }
+
+    .warning-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .warning-hero-copy {
+        display: contents;
     }
 
     .warning-title {
-        font-size: 24px;
+        min-width: 0;
+        max-width: calc(100% - 56px);
+        margin: 0;
+        font-size: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+
+    .warning-lead {
+        flex-basis: 100%;
+        margin-top: 14px;
+        text-align: center;
+    }
+
+    .warning-links {
+        text-align: center;
+    }
+
+    .button-row {
+        align-items: center;
+    }
+
+    .allow-confirm-actions {
+        justify-content: center;
     }
 }
 
@@ -384,11 +472,16 @@ html, body {
         padding-right: 14px;
     }
 
+    /* Only the safe action fills the width; Continue anyway stays a short text button. */
     .button-row {
-        flex-direction: column;
+        align-items: stretch;
     }
 
-    .action-btn {
+    .quiet-btn {
+        align-self: center;
+    }
+
+    .allow-confirm-actions .action-btn {
         width: 100%;
     }
 }
@@ -405,9 +498,62 @@ html, body {
     margin: 0;
     font: inherit;
     color: var(--text-muted);
+    /* Always underlined: a pointer cursor is the only other cue, and touch screens have none. */
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
+}
+
+/* Report is the path for a block that looks wrong, so it takes the page's link color (as the
+   support link does); Always allow stays the quieter grey. */
+#reportWebsite {
+    color: var(--accent-ink);
+    text-decoration-color: var(--accent-border);
+}
+
+#reportWebsite:hover:not(:disabled) {
+    color: var(--accent-ink-hover);
+    text-decoration-color: currentColor;
+}
+
+/* Keeps Allow apart from Report above it, so a tap meant for one does not land on the other. */
+#reportBreakpoint:not(.hidden) + #allowWebsite:not(.hidden) {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+/* Always allow asks first: it saves a lasting exclusion, unlike Continue. */
+.allow-confirm {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background-color: var(--detail-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    line-height: 1.5;
+}
+
+.allow-confirm:focus {
+    outline: none;
+}
+
+.allow-confirm:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+.allow-confirm-text {
+    margin: 0 0 10px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.allow-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
 }
 
 .inline-action-btn:disabled {

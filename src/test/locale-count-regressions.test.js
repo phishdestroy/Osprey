@@ -76,6 +76,54 @@ test('popup provider count puts the enabled and total numbers where each locale 
     assert.equal(await renderPopupCount('ko', 3, 20), '20개 중 3개 공급자 활성화됨');
 });
 
+// Loads lang-util with a locale's real messages on a page whose <html> starts as lang="en".
+const pageLanguage = locale => {
+    const documentElement = {lang: 'en', dir: ''};
+    const context = vm.createContext({
+        console, document: {documentElement},
+        OspreyBrowserAPI: {api: {i18n: {getMessage: createGetMessage(readMessages(locale))}}},
+    });
+    load(context, 'shared/lang-util.js');
+    return {lang: documentElement.lang, dir: documentElement.dir};
+};
+
+test('pages take their language and text direction from the translation in use', () => {
+    assert.deepEqual(pageLanguage('ar'), {lang: 'ar', dir: 'rtl'});
+    assert.deepEqual(pageLanguage('fa'), {lang: 'fa', dir: 'rtl'});
+    assert.deepEqual(pageLanguage('en'), {lang: 'en', dir: 'ltr'});
+    assert.deepEqual(pageLanguage('zh_TW'), {lang: 'zh-TW', dir: 'ltr'});
+});
+
+test('every locale names its own language tag', () => {
+    for (const locale of locales) {
+        assert.equal(pageLanguage(locale).lang, locale.replace('_', '-'), locale);
+    }
+});
+
+test('every locale translates every English message', () => {
+    const english = Object.keys(readMessages('en'));
+
+    for (const locale of locales) {
+        const messages = readMessages(locale);
+        assert.deepEqual(english.filter(key => !messages[key]?.message), [], locale);
+    }
+});
+
+test('English warning reasons use sentence case', () => {
+    const english = readMessages('en');
+    // The reasons the warning page shows (lang-util.js result keys), keeping the DNS acronym.
+    const reasons = ['phishing', 'malicious', 'suspicious', 'newlyRegistered', 'dynamicDns', 'lookalike', 'knownSafe', 'allowed', 'failed', 'waiting'];
+
+    for (const key of reasons) {
+        const words = english[key].message.replace('DNS', 'dns').split(' ');
+        assert.ok(words.slice(1).every(word => word === word.toLowerCase()), `${key}: ${english[key].message}`);
+    }
+});
+
+test('the welcome page button names what it does, not how to press it', () => {
+    assert.equal(readMessages('en').welcomeDoneButton.message, 'Close this page');
+});
+
 test('every locale fills both provider-count numbers exactly once', async () => {
     for (const locale of locales) {
         const text = await renderPopupCount(locale, 3, 20);

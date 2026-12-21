@@ -185,11 +185,14 @@ globalThis.OspreyExclusionsPage = (() => {
         className: `excl-dot excl-dot-${variant}`
     });
 
-    const createRemoveButton = (accessibleName, onClick) => {
+    // One remove control for every list, so the same job looks the same. It says Remove on screen;
+    // its accessible name starts with that word and adds what it removes.
+    const createRemoveButton = (target, onClick) => {
+        const accessibleName = `${LangUtil.REMOVE_EXCLUSION_LABEL}: ${target}`;
         const button = formHelpers.createElement('button', {
             type: 'button',
-            className: 'excl-remove',
-            textContent: '\u00D7',
+            className: 'reset-btn reset-providers-btn excl-row-remove',
+            textContent: LangUtil.REMOVE_EXCLUSION_LABEL,
             ariaLabel: accessibleName,
             title: accessibleName,
         });
@@ -201,7 +204,7 @@ globalThis.OspreyExclusionsPage = (() => {
     const createBodyButton = (label, onClick) => {
         const button = formHelpers.createElement('button', {
             type: 'button',
-            className: 'reset-btn reset-providers-btn',
+            className: 'reset-btn reset-providers-btn excl-remove-all',
             textContent: label,
         });
 
@@ -223,8 +226,7 @@ globalThis.OspreyExclusionsPage = (() => {
 
         const nameElement = formHelpers.createElement('span', {
             className: 'provider-name excl-item-host',
-            textContent: title,
-        });
+        }, formHelpers.hostnameNodes(title));
 
         const arrow = formHelpers.createElement('span', {
             className: 'expand-arrow'
@@ -262,10 +264,31 @@ globalThis.OspreyExclusionsPage = (() => {
         return item;
     };
 
-    const createSectionLabel = labelText => formHelpers.createElement('p', {
+    const createSectionLabel = labelText => formHelpers.createElement('h2', {
         className: 'section-label',
         textContent: labelText
     });
+
+    const createSectionDescription = text => formHelpers.createElement('p', {
+        className: 'section-description excl-section-description',
+        textContent: text
+    });
+
+    // Continue saves each ignored warning for the effective cacheExpirationSeconds (blocking-service.js),
+    // which the settings runtime always carries normalized (provider-state-store.js: 60 to 2592000).
+    const formatExpiry = seconds => {
+        if (!Number.isFinite(seconds) || seconds <= 0) {
+            return '';
+        }
+
+        const [unit, size] = seconds % 86400 === 0 ? ['day', 86400] : seconds % 3600 === 0 ? ['hour', 3600] : ['minute', 60];
+        return new Intl.NumberFormat(document.documentElement.lang || undefined, {
+            style: 'unit',
+            unit,
+            unitDisplay: 'long',
+            maximumFractionDigits: 1,
+        }).format(seconds / size);
+    };
 
     const createEmptyState = text => formHelpers.createElement('p', {
         className: 'excl-empty',
@@ -316,29 +339,26 @@ globalThis.OspreyExclusionsPage = (() => {
 
             formHelpers.createElement('span', {
                 className: 'excl-row-host',
-                textContent: host
-            }),
+            }, formHelpers.hostnameNodes(host)),
         );
 
         if (!readOnly) {
-            const removeButton = formHelpers.createElement('button', {
-                type: 'button',
-                className: 'reset-btn reset-providers-btn excl-row-remove',
-                textContent: LangUtil.REMOVE_EXCLUSION_LABEL,
-            });
-
-            removeButton.addEventListener('click', () => removeGlobal(pattern));
-            row.appendChild(removeButton);
+            row.appendChild(createRemoveButton(host, () => removeGlobal(pattern)));
         }
         return row;
     };
 
-    const buildTrustedSection = (patterns, readOnly, canAdd) => {
+    const buildTrustedSection = (patterns, readOnly, canAdd, allowlistDisabled) => {
         const section = formHelpers.createElement('section', {
             className: 'excl-section'
         });
 
         section.appendChild(createSectionLabel(LangUtil.TRUSTED_SITES_LABEL));
+        // A host is stored as *.host and matched with its parent domains (cache-service.js), so subdomains
+        // are included. With the allowlist disabled they are checked after all, which the page's note says.
+        if (!allowlistDisabled) {
+            section.appendChild(createSectionDescription(LangUtil.TRUSTED_SITES_DESCRIPTION));
+        }
 
         if (canAdd) {
             section.appendChild(buildAddRow());
@@ -397,18 +417,20 @@ globalThis.OspreyExclusionsPage = (() => {
             }));
         }
 
-        row.appendChild(formHelpers.createElement('span', {
+        // The badge and Remove stay together at the end edge, and wrap as one on a narrow screen.
+        const trailing = formHelpers.createElement('span', {
+            className: 'excl-entry-trailing'
+        }, formHelpers.createElement('span', {
             className: 'excl-temp-badge',
             textContent: LangUtil.TEMPORARY_BADGE,
             title: LangUtil.TEMPORARY_BADGE_TOOLTIP,
         }));
 
         if (!readOnly) {
-            row.appendChild(createRemoveButton(
-                `${LangUtil.REMOVE_EXCLUSION_LABEL}: ${entry.name} - ${entry.host}`,
-                () => removeProviderEntries([entry]),
-            ));
+            trailing.appendChild(createRemoveButton(`${entry.name} - ${entry.host}`, () => removeProviderEntries([entry])));
         }
+
+        row.appendChild(trailing);
         return row;
     };
 
@@ -472,6 +494,12 @@ globalThis.OspreyExclusionsPage = (() => {
 
         section.appendChild(createSectionLabel(LangUtil.BYPASSES_LABEL));
 
+        const expiry = formatExpiry(currentRuntime?.effectiveState?.app?.cacheExpirationSeconds);
+
+        if (expiry) {
+            section.appendChild(createSectionDescription(LangUtil.format('bypassesDescription', [expiry])));
+        }
+
         const groups = groupBypasses(providers);
 
         if (groups.size === 0) {
@@ -494,6 +522,36 @@ globalThis.OspreyExclusionsPage = (() => {
         return section;
     };
 
+    const readLists = data => ({
+        patterns: Array.isArray(data?.globalAllowPatterns) ? data.globalAllowPatterns : [],
+        providers: data?.providers && typeof data.providers === 'object' ? data.providers : {},
+    });
+
+    // Clear all erases both lists (cache-service.js clearAll replaces the whole snapshot) with no undo,
+    // so it asks first. The counts are read again when it asks, since the background clears what is
+    // stored then, including entries added in another tab after this page rendered.
+    const openClearConfirm = confirmation => {
+        if (isBusy) {
+            return Promise.resolve();
+        }
+
+        return send(messages.GET_EXCLUSIONS, {}).then(response => {
+            if (!response?.ok) {
+                return [];
+            }
+
+            const {patterns, providers} = readLists(response.data);
+            return [
+                `${LangUtil.TRUSTED_SITES_LABEL}: ${patterns.length}`,
+                `${LangUtil.BYPASSES_LABEL}: ${groupBypasses(providers).size}`,
+            ];
+        }, error => {
+            // Without the counts the question is still asked; it just names no numbers.
+            console.error('ExclusionsPage failed to count exclusions', error);
+            return [];
+        }).then(details => confirmation.open(LangUtil.CLEAR_ALL_CONFIRM, details));
+    };
+
     const buildClearFooter = () => {
         const footer = formHelpers.createElement('div', {
             className: 'excl-footer'
@@ -505,8 +563,9 @@ globalThis.OspreyExclusionsPage = (() => {
             textContent: LangUtil.CLEAR_ALLOWED_WEBSITES,
         });
 
-        clearButton.addEventListener('click', () => clearAll());
-        footer.appendChild(clearButton);
+        const confirmation = formHelpers.createConfirmPanel(clearButton, LangUtil.CLEAR_ALL_CONFIRM_BUTTON, () => clearAll());
+        clearButton.addEventListener('click', () => openClearConfirm(confirmation));
+        footer.append(clearButton, confirmation.panel);
         return footer;
     };
 
@@ -525,10 +584,9 @@ globalThis.OspreyExclusionsPage = (() => {
             }));
         }
 
-        const patterns = Array.isArray(data?.globalAllowPatterns) ? data.globalAllowPatterns : [];
-        const providers = data?.providers && typeof data.providers === 'object' ? data.providers : {};
+        const {patterns, providers} = readLists(data);
 
-        wrapper.appendChild(buildTrustedSection(patterns, readOnly, !readOnly && !allowlistDisabled));
+        wrapper.appendChild(buildTrustedSection(patterns, readOnly, !readOnly && !allowlistDisabled, allowlistDisabled));
         wrapper.appendChild(buildBypassSection(providers, readOnly));
 
         if (!readOnly) {

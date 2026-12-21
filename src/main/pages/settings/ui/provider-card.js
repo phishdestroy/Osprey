@@ -127,8 +127,9 @@ globalThis.OspreyProviderCard = (() => {
             item.classList.remove('expanded');
         }
 
+        // The arrow stays in place when the card cannot expand, so the row does not shift.
         if (expandButton) {
-            expandButton.hidden = !expandable;
+            expandButton.disabled = !expandable;
 
             if (!expandable) {
                 expandButton.setAttribute('aria-expanded', 'false');
@@ -260,14 +261,15 @@ globalThis.OspreyProviderCard = (() => {
         const tags = definition.tags;
 
         if (Array.isArray(tags)) {
+            // The same words as the provider list's legend (provider-list.js createBadgeLegend).
             if (tags.includes('proxy')) {
                 indicators.push(createIndicator('proxy-badge',
-                    LangUtil.INDICATOR_IP_PROTECTED, LangUtil.INDICATOR_IP_PROTECTED));
+                    LangUtil.INDICATOR_IP_HIDDEN, LangUtil.INDICATOR_IP_HIDDEN));
             }
 
             if (tags.includes('partner')) {
                 indicators.push(createIndicator('provider-badge partner-badge',
-                    LangUtil.OFFICIAL_PARTNER_TITLE, LangUtil.OFFICIAL_PARTNER_TITLE));
+                    LangUtil.INDICATOR_PARTNER, LangUtil.INDICATOR_PARTNER));
             }
         }
         return indicators;
@@ -291,7 +293,8 @@ globalThis.OspreyProviderCard = (() => {
         const expandButton = formHelpers.createElement('button', {
             type: 'button',
             className: 'expand-arrow',
-            ariaLabel: providerName,
+            // Not the provider name alone: the switch beside it already has that name.
+            ariaLabel: LangUtil.format('providerOptionsLabel', [providerName]),
             attributes: {
                 'aria-expanded': 'false',
             },
@@ -391,6 +394,31 @@ globalThis.OspreyProviderCard = (() => {
         }, captureListenerOptions);
     }
 
+    // Each option's explanation stays visible under it, since a title tooltip never shows on touch or
+    // keyboard focus, and the checkbox names it as its description.
+    function createOptionRow(checkbox, labelText, hintText, disabled) {
+        const hint = formHelpers.createElement('p', {
+            id: `${checkbox.id}-hint`,
+            className: 'provider-option-hint',
+            textContent: hintText,
+        });
+
+        checkbox.setAttribute('aria-describedby', hint.id);
+
+        const row = formHelpers.createElement('label', {
+            className: 'provider-bypass-row',
+            attributes: {for: checkbox.id},
+        }, checkbox, labelText);
+
+        const option = formHelpers.createElement('div', {className: 'provider-option'}, row, hint);
+
+        if (disabled) {
+            row.classList.add('disabled');
+            option.classList.add('disabled');
+        }
+        return option;
+    }
+
     function createBypassThresholdControl(definition, providerState, disabled) {
         const defaultValue = Boolean(definition.bypassBlockingThreshold);
 
@@ -414,16 +442,9 @@ globalThis.OspreyProviderCard = (() => {
             textContent: LangUtil.BYPASS_BLOCKING_THRESHOLD,
         });
 
-        const row = formHelpers.createElement('label', {
-            className: 'provider-bypass-row',
-            attributes: {
-                for: checkboxId,
-                title: LangUtil.BYPASS_BLOCKING_THRESHOLD_TOOLTIP,
-            },
-        }, checkbox, labelText);
+        const row = createOptionRow(checkbox, labelText, LangUtil.BYPASS_BLOCKING_THRESHOLD_TOOLTIP, disabled);
 
         if (disabled) {
-            row.classList.add('disabled');
             return row;
         }
 
@@ -463,16 +484,9 @@ globalThis.OspreyProviderCard = (() => {
             textContent: LangUtil.translate(category.label),
         });
 
-        const row = formHelpers.createElement('label', {
-            className: 'provider-bypass-row',
-            attributes: {
-                for: checkboxId,
-                title: LangUtil.translate(category.tooltip),
-            },
-        }, checkbox, labelText);
+        const row = createOptionRow(checkbox, labelText, LangUtil.translate(category.tooltip), disabled);
 
         if (disabled) {
-            row.classList.add('disabled');
             return row;
         }
 

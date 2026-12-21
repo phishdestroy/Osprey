@@ -30,6 +30,7 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
 
     let cachedExtensionVersion = null;
     let boundWelcomeButton = null;
+    let boundBannerHeading = null;
     let isInitialized = false;
     let activePage = defaultPage;
     let currentRuntime = null;
@@ -52,6 +53,30 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         }
     }
 
+    // The header title is one line centered between the logo and the header buttons. When it
+    // does not fit (a narrow phone, a long translation), hide it rather than let it run under
+    // them. Show it first so it can be measured, since a hidden heading has no width.
+    function fitBannerTitle(heading) {
+        heading.hidden = false;
+        heading.hidden = heading.scrollWidth > heading.clientWidth;
+    }
+
+    function bindBannerTitleFit() {
+        const heading = document.querySelector('.banner-heading');
+
+        if (heading === null) {
+            return;
+        }
+
+        fitBannerTitle(heading);
+
+        // initFooter runs again after a dispose and re-initialize; keep one resize listener.
+        if (heading !== boundBannerHeading) {
+            boundBannerHeading = heading;
+            globalThis.addEventListener('resize', () => fitBannerTitle(heading), {passive: true});
+        }
+    }
+
     function initFooter() {
         if (cachedExtensionVersion === null) {
             cachedExtensionVersion = browserAPI.api?.runtime.getManifest().version || '';
@@ -60,6 +85,7 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         document.title = LangUtil.SETTINGS_TITLE;
         setTextById('version', cachedExtensionVersion);
         setTextBySelector('.bannerText', LangUtil.TITLE);
+        bindBannerTitleFit();
 
         const themeToggle = document.getElementById('themeToggle');
 
@@ -124,23 +150,41 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
                 className: 'nav-item',
                 textContent: item.label,
                 dataset: {page: item.page},
-                ariaPressed: item.page === activePage,
             });
 
             button.addEventListener('click', () => setActivePage(item.page));
             navButtons.set(item.page, button);
             nav.appendChild(button);
         }
-
-        syncNavState();
     }
+
+    // The open tab is kept in the address (#exclusions), so a reload or a link comes back to it.
+    // Protection, the default, is the plain URL. replaceState adds no history entry per tab switch.
+    function pageFromHash() {
+        const page = globalThis.location?.hash.slice(1);
+        return navItems().some(item => item.page === page) ? page : defaultPage;
+    }
+
+    function syncHash() {
+        const location = globalThis.location;
+        const hash = activePage === defaultPage ? '' : `#${activePage}`;
+
+        if (location && location.hash !== hash) {
+            globalThis.history.replaceState(globalThis.history.state, '', hash || location.pathname + location.search);
+        }
+    }
+
+    const onHashChange = () => setActivePage(pageFromHash());
 
     function syncNavState() {
         for (const [page, button] of navButtons.entries()) {
             const isActive = page === activePage;
             button.classList.toggle('active', isActive);
-            button.setAttribute('aria-pressed', String(isActive));
+            // The open tab is the current page of this navigation, not a pressed toggle that a second
+            // press would release. "false" is not exposed to assistive technology.
+            button.setAttribute('aria-current', isActive ? 'page' : 'false');
         }
+        syncHash();
     }
 
     function syncPageVisibility() {
@@ -152,8 +196,9 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         }
     }
 
-    // HideProviderControls hides the Providers page (provider toggles, keys, resets, import and export),
-    // matching the popup, which closes itself under the same policy.
+    // HideProviderControls hides the Providers page (provider toggles, keys, resets) and the Backup and
+    // reset section on About (import, export, reset all), matching the popup, which closes itself
+    // under the same policy.
     const providerControlsHidden = () => Boolean(currentRuntime?.effectiveState?.app?.hideProviderControls);
 
     function syncProviderControlsPolicy() {
@@ -172,8 +217,9 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
     }
 
     function renderActivePage() {
+        // About renders at once; its Backup and reset section appears once the runtime is known.
         if (activePage === 'about') {
-            aboutPage?.render();
+            aboutPage?.render(currentRuntime);
             return;
         }
 
@@ -191,7 +237,9 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
     }
 
     function setActivePage(page) {
+        // A refused page (one policy hides) leaves the open page, and the address back on it.
         if (!navButtons.has(page) || (page === 'providers' && providerControlsHidden())) {
+            syncHash();
             return;
         }
 
@@ -238,9 +286,12 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         }
 
         isInitialized = true;
+        activePage = pageFromHash();
         buildNav();
+        syncNavState();
         syncPageVisibility();
         document.addEventListener('osprey:settings-changed', refresh);
+        globalThis.addEventListener?.('hashchange', onHashChange);
 
         refresh().then(initFooter).catch(onInitError);
     }
@@ -251,6 +302,7 @@ globalThis.SettingsSingleton = globalThis.SettingsSingleton || (() => {
         }
 
         document.removeEventListener('osprey:settings-changed', refresh);
+        globalThis.removeEventListener?.('hashchange', onHashChange);
         isInitialized = false;
     }
 

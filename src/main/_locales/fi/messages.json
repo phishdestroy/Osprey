@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "fi"
+  },
   "extensionName": {
     "message": "Osprey: Selainsuojaus"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey on estänyt pääsyn tälle sivustolle. Jatkaminen ei ole turvallista."
+  },
+  "precautionWarningTitle": {
+    "message": "Tämä sivusto voi olla riskialtis"
+  },
+  "suspiciousRecommendation": {
+    "message": "Suojauksen tarjoaja merkitsi tämän sivuston epäilyttäväksi, mutta sen haitallisuutta ei ole vahvistettu."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Tämä sivusto rekisteröitiin äskettäin, mikä on yleistä huijauksissa."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Tämä sivusto käyttää dynaamista DNS-palvelua, jota huijarit joskus käyttävät."
   },
   "supportContactLabel": {
     "message": "Tarvitsetko apua?"
@@ -45,7 +60,24 @@
     "message": "Ilmoita tämä sivusto turvalliseksi"
   },
   "allowWebsite": {
-    "message": "Lisää sivusto poikkeuksiin"
+    "message": "Salli tämä sivusto aina"
+  },
+  "allowWebsiteConfirm": {
+    "message": "Sallitaanko $host$ aina? Osprey ei enää tarkista tätä sivustoa tai sen aliverkkotunnuksia. Voit kumota tämän asetusten kohdassa $page$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Salli aina"
+  },
+  "cancelButton": {
+    "message": "Peruuta"
   },
   "backButton": {
     "message": "Takaisin turvaan"
@@ -90,10 +122,10 @@
     "message": "Dynaaminen DNS-verkkotunnus"
   },
   "clearAllowedWebsites": {
-    "message": "Tyhjennä kaikki poissuljetut sivustot"
+    "message": "Tyhjennä kaikki poikkeukset"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Kaikki poissuljetut sivustot on tyhjennetty."
+    "message": "Kaikki poikkeukset on tyhjennetty."
   },
   "settingsTitle": {
     "message": "Asetukset"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Suojauksen tarjoajat"
   },
+  "providersThresholdNote": {
+    "message": "Sivusto estetään, kun kaksi tarjoajistasi merkitsee sen, tai vain yksi, jos alle neljä niistä tarkistaa kyseisen uhan."
+  },
   "resetDefaultProviders": {
     "message": "Palauta suojauksen tarjoajat"
   },
   "resetAll": {
     "message": "Palauta kaikki"
+  },
+  "clearAllConfirm": {
+    "message": "Poistetaanko kaikki poissuljetut sivustot ja ohitetut varoitukset? Tätä ei voi kumota."
+  },
+  "clearAllConfirmButton": {
+    "message": "Poista kaikki"
+  },
+  "resetAllConfirm": {
+    "message": "Palautetaanko kaikki asetukset oletusarvoihin? Myös tallennetut API-avaimet poistetaan. Jos haluat säilyttää kopion muista asetuksista, vie ne ensin."
+  },
+  "resetAllConfirmButton": {
+    "message": "Palauta kaikki asetukset"
+  },
+  "importConfirm": {
+    "message": "Tuodaanko asetukset tiedostosta $FILE$? Ne korvaavat nykyiset valintasi jokaiselle tiedostossa mainitulle palveluntarjoajalle ja asetukselle. Jos haluat säilyttää kopion nykyisistä asetuksista, vie ne ensin.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Tuo asetukset"
+  },
+  "providerOptionsLabel": {
+    "message": "Palvelun $PROVIDER$ asetukset",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API-avain"
@@ -114,7 +182,7 @@
     "message": "Ohita estokynnys"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Kun tämä on käytössä, mikä tahansa tämän tarjoajan merkitsemä verkkotunnus estetään välittömästi ohittaen kahden tarjoajan kynnyksen. Tämä voi lisätä vääriä positiivisia tuloksia."
+    "message": "Estää kaikki sivustot, jotka tämä tarjoaja merkitsee, vaikka mikään muu tarjoaja ei merkitsisi niitä. Tämä voi lisätä vääriä hälytyksiä."
   },
   "blockNewlyRegistered": {
     "message": "Estä äskettäin rekisteröidyt verkkotunnukset"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Käytä"
   },
-  "officialPartnerTitle": {
-    "message": "Virallinen kumppani"
+  "indicatorPartner": {
+    "message": "Ospreyn virallinen kumppani."
   },
-  "indicatorIpProtected": {
-    "message": "IP-osoite suojattu"
+  "indicatorIpHidden": {
+    "message": "Tarkistetaan Ospreyn palvelimen kautta, joten palveluntarjoaja ei näe IP-osoitettasi."
   },
   "showApiKey": {
     "message": "Näytä API-avain"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "Tallennus epäonnistui."
   },
+  "toastDismissLabel": {
+    "message": "Sulje"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Suojauksen tarjoajat palautettu."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "Tarjoajan tilan päivitys epäonnistui."
   },
-  "statusHeadingSecure": {
-    "message": "Olet suojattu"
+  "statusHeadingOn": {
+    "message": "Suojaus on käytössä"
   },
   "statusHeadingNoProviders": {
     "message": "Ei käytössä olevia tarjoajia"
   },
   "statusIconAltProtected": {
     "message": "Suojattu"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey tarkistaa tämän sivuston."
+  },
+  "siteStatusExcluded": {
+    "message": "Olet sulkenut tämän sivuston pois, joten Osprey ei tarkista sitä."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Organisaatiosi sallii tämän sivuston, joten Osprey ei tarkista sitä."
+  },
+  "siteStatusInternal": {
+    "message": "Tämä on lähiverkon osoite, joten Osprey ei lähetä sitä palveluntarjoajille."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey tarkistaa vain verkkosivustoja, ei tätä sivua."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey esti tämän sivuston."
   },
   "providersEnabledCount": {
     "message": "$enabled$/$total$ tarjoajaa käytössä",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Vaihda vaalea/tumma tila"
   },
+  "welcomeButtonLabel": {
+    "message": "Avaa tervetulosivu"
+  },
   "unknownOrigin": {
     "message": "Tuntematon"
   },
@@ -209,7 +301,7 @@
     "message": "Tarjoaja"
   },
   "navProviders": {
-    "message": "Palveluntarjoajat"
+    "message": "Suojaus"
   },
   "navExclusions": {
     "message": "Poikkeukset"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Poissuljetut sivustot"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey ei tarkista näitä sivustoja eikä niiden aliverkkotunnuksia."
+  },
   "bypassesLabel": {
     "message": "Ohitetut varoitukset"
+  },
+  "bypassesDescription": {
+    "message": "Nämä ovat sivustoja, joilla kävit varoituksesta huolimatta. Jokainen merkintä vanhenee automaattisesti, kun $DURATION$ on kulunut.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Lisää"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Järjestelmänvalvojasi on poistanut poissuljettujen sivustojen hallinnan käytöstä."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Järjestelmänvalvoja on poistanut poissuljetut sivustot käytöstä, joten alla olevat sivustot tarkistetaan edelleen."
   },
   "exclusionsLoadError": {
     "message": "Poissuljettuja sivustojasi ei voitu ladata. Yritä avata tämä sivu uudelleen."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Tietoja"
+  },
+  "backupAndResetLabel": {
+    "message": "Varmuuskopiointi ja palautus"
   },
   "aboutVersion": {
     "message": "Versio $ver$",
@@ -332,48 +442,51 @@
     "message": "Kaikki suojauksen tarjoajat otettu käyttöön."
   },
   "welcomeTitle": {
-    "message": "Tervetuloa Ospreyhin"
-  },
-  "welcomeIntro": {
-    "message": "Ospreyn suojaus on käytössä. Sinun ei tarvitse tehdä mitään muuta."
+    "message": "Tervetuloa – Osprey: Selainsuojaus"
   },
   "welcomeWhyHeading": {
-    "message": "Miksi tarvitsen tätä?"
+    "message": "Mitä Osprey tekee?"
   },
   "welcomeWhyBody": {
-    "message": "Jotkin verkkosivut ovat väärennettyjä. Ne esittävät pankkiasi, kuljetusyhtiötä tai verkkopalvelua kuten Instagramia varastaakseen salasanasi, pankkitietosi tai henkilötietosi. Nämä väärennetyt sivut voivat näyttää erittäin aidoilta. Osprey estää jopa 99 % niistä ennen kuin ne avautuvat, jotta selaamisesi pysyy turvallisena."
+    "message": "Osprey estää vaaralliset sivustot, kuten huijaukset ja tietojenkalasteluhyökkäykset. Jos joku lähettää sinulle linkin huijaussivustolle, joka esiintyy pankkinasi tai kuljetusyhtiönä, Osprey estää sen ennen kuin annat tietojasi huijareille."
   },
   "welcomeHowHeading": {
     "message": "Miten se toimii?"
   },
-  "welcomeHowStep1": {
-    "message": "Käytä internetiä täsmälleen kuten aina."
-  },
   "welcomeHowStep2": {
-    "message": "Jos yrität avata vaarallisen sivun, Osprey estää sen ja näyttää sen sijaan varoitussivun."
+    "message": "Kun selaat verkkoa, Osprey tarkistaa jokaisen avaamasi linkin käyttöön ottamiesi suojauspalveluiden avulla. Jos avaat vaarallisen sivuston, Osprey estää sen avautumisen ja näyttää sen sijaan varoitussivun:"
   },
-  "welcomeHowStep3": {
-    "message": "Paina 'Takaisin turvaan' -painiketta sulkeaksesi vaarallisen sivun."
+  "welcomePrivacyBody": {
+    "message": "Osprey kerää vain sen verran tietoa kuin se tarvitsee suojatakseen sinua. Emme myy tietojasi emmekä pysty yhdistämään mitään sivustoa sinuun. Jokainen pyyntö lähtee välityspalvelimemme IP-osoitteesta eikä sinun osoitteestasi."
   },
-  "welcomeSafeHeading": {
-    "message": "Turvalliset sivut eivät muutu"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey puuttuu asiaan vain, kun sivu tiedetään vaaralliseksi. Kaikki muu toimii normaalisti."
+  "welcomePrivacyMore": {
+    "message": "Lisätietoja: $LINK$.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Tietosuojakäytäntö"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Missä Osprey on?"
+    "message": "Mistä tiedän, että se toimii?"
   },
   "welcomeIconBody": {
-    "message": "Osprey toimii hiljaa taustalla. Kuvake on selaimen yläkulmassa (napsauta palapelin palan kuvaketta, jos et näe sitä). Napsauttamalla sitä näet, että olet suojattu."
+    "message": "Jos luet tätä, Osprey toimii jo hiljaa taustalla. Jos haluat muuttaa asetuksiasi tai lisätä sivuston poikkeuksiin, löydät Ospreyn kuvakkeen napsauttamalla palapelin palan kuvaketta selaimen oikeassa yläkulmassa."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Esimerkki varoitussivusta"
   },
   "welcomeDoneButton": {
-    "message": "Selvä"
+    "message": "Sulje tämä sivu"
   },
-  "welcomeLearnMore": {
-    "message": "Lue lisää verkkosivustoltamme"
+  "policyWarningTitle": {
+    "message": "Tämä sivusto on estetty organisaatiosi käytännön perusteella"
+  },
+  "managedBlocklistName": {
+    "message": "Organisaatiosi"
+  },
+  "lookalike": {
+    "message": "Samannäköinen verkkotunnus"
   }
 }

@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "hu"
+  },
   "extensionName": {
     "message": "Osprey: Böngészővédelem"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Az Osprey letiltotta a hozzáférést ehhez a webhelyhez. A folytatás nem biztonságos."
+  },
+  "precautionWarningTitle": {
+    "message": "Ez a webhely kockázatos lehet"
+  },
+  "suspiciousRecommendation": {
+    "message": "Egy védelmi szolgáltató gyanúsnak jelölte ezt a webhelyet, de nem igazolt, hogy káros."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Ezt a webhelyet nemrég regisztrálták, ami gyakori a csalásoknál."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Ez a webhely dinamikus DNS-szolgáltatást használ, amelyet a csalók néha használnak."
   },
   "supportContactLabel": {
     "message": "Segítségre van szüksége?"
@@ -45,7 +60,24 @@
     "message": "Webhely biztonságosként való bejelentése"
   },
   "allowWebsite": {
-    "message": "Webhely hozzáadása a kivételekhez"
+    "message": "Webhely engedélyezése mindig"
+  },
+  "allowWebsiteConfirm": {
+    "message": "Mindig engedélyezed ezt: $host$? Az Osprey többé nem ellenőrzi ezt a webhelyet és az aldomainjeit. A beállítások $page$ részében visszavonhatod.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Engedélyezés mindig"
+  },
+  "cancelButton": {
+    "message": "Mégse"
   },
   "backButton": {
     "message": "Vissza a biztonságba"
@@ -90,10 +122,10 @@
     "message": "Dinamikus DNS-domain"
   },
   "clearAllowedWebsites": {
-    "message": "Összes kizárt webhely törlése"
+    "message": "Összes kivétel törlése"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Az összes kizárt webhely törölve lett."
+    "message": "Az összes kivétel törölve."
   },
   "settingsTitle": {
     "message": "Beállítások"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Védelmi szolgáltatók"
   },
+  "providersThresholdNote": {
+    "message": "Egy webhely akkor lesz letiltva, ha két szolgáltatód megjelöli, vagy már egy is, ha négynél kevesebb ellenőrzi az adott fenyegetést."
+  },
   "resetDefaultProviders": {
     "message": "Védelmi szolgáltatók visszaállítása"
   },
   "resetAll": {
     "message": "Összes visszaállítása"
+  },
+  "clearAllConfirm": {
+    "message": "Eltávolítja az összes kizárt webhelyet és figyelmen kívül hagyott figyelmeztetést? Ez nem vonható vissza."
+  },
+  "clearAllConfirmButton": {
+    "message": "Összes eltávolítása"
+  },
+  "resetAllConfirm": {
+    "message": "Visszaállítja az összes beállítást az alapértelmezettre? Ez a mentett API-kulcsokat is törli. Ha meg szeretné őrizni a többi beállítás másolatát, előbb exportálja őket."
+  },
+  "resetAllConfirmButton": {
+    "message": "Összes beállítás visszaállítása"
+  },
+  "importConfirm": {
+    "message": "Importálja a(z) $FILE$ fájl beállításait? Ezek felülírják a jelenlegi választásait minden szolgáltatónál és beállításnál, amelyet a fájl tartalmaz. Ha meg szeretné őrizni a jelenlegi beállítások másolatát, előbb exportálja őket.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Beállítások importálása"
+  },
+  "providerOptionsLabel": {
+    "message": "$PROVIDER$ beállításai",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API-kulcs"
@@ -114,7 +182,7 @@
     "message": "Blokkolási küszöb figyelmen kívül hagyása"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Ha engedélyezve van, a szolgáltató által megjelölt bármely domain azonnal letiltásra kerül, megkerülve a kétszolgáltatós küszöböt. Ez növelheti a téves riasztások számát."
+    "message": "Letilt minden webhelyet, amelyet ez a szolgáltató megjelöl, akkor is, ha más szolgáltató nem jelöli meg. Ez több téves riasztást okozhat."
   },
   "blockNewlyRegistered": {
     "message": "Nemrég regisztrált domainek blokkolása"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Alkalmaz"
   },
-  "officialPartnerTitle": {
-    "message": "Hivatalos partner"
+  "indicatorPartner": {
+    "message": "Az Osprey hivatalos partnere."
   },
-  "indicatorIpProtected": {
-    "message": "IP-cím védve"
+  "indicatorIpHidden": {
+    "message": "Az Osprey szerverén keresztül ellenőrizve, így a szolgáltató nem látja az ön IP-címét."
   },
   "showApiKey": {
     "message": "API-kulcs megjelenítése"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "A mentés sikertelen."
   },
+  "toastDismissLabel": {
+    "message": "Bezárás"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Védelmi szolgáltatók visszaállítva."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "A szolgáltató állapotának frissítése sikertelen."
   },
-  "statusHeadingSecure": {
-    "message": "Ön védve van"
+  "statusHeadingOn": {
+    "message": "A védelem be van kapcsolva"
   },
   "statusHeadingNoProviders": {
     "message": "Nincs engedélyezett szolgáltató"
   },
   "statusIconAltProtected": {
     "message": "Védve"
+  },
+  "siteStatusChecked": {
+    "message": "Az Osprey ellenőrzi ezt a webhelyet."
+  },
+  "siteStatusExcluded": {
+    "message": "Ezt a webhelyet kizárta, ezért az Osprey nem ellenőrzi."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "A szervezete engedélyezi ezt a webhelyet, ezért az Osprey nem ellenőrzi."
+  },
+  "siteStatusInternal": {
+    "message": "Ez egy helyi hálózati cím, ezért az Osprey nem küldi el a szolgáltatóknak."
+  },
+  "siteStatusUnsupported": {
+    "message": "Az Osprey csak webhelyeket ellenőriz, ezt az oldalt nem."
+  },
+  "siteStatusBlocked": {
+    "message": "Az Osprey letiltotta ezt a webhelyet."
   },
   "providersEnabledCount": {
     "message": "$enabled$/$total$ szolgáltató engedélyezve",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Világos/sötét mód váltása"
   },
+  "welcomeButtonLabel": {
+    "message": "Az üdvözlőoldal megnyitása"
+  },
   "unknownOrigin": {
     "message": "Ismeretlen"
   },
@@ -209,7 +301,7 @@
     "message": "Szolgáltató"
   },
   "navProviders": {
-    "message": "Szolgáltatók"
+    "message": "Védelem"
   },
   "navExclusions": {
     "message": "Kivételek"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Kizárt webhelyek"
   },
+  "trustedSitesDescription": {
+    "message": "Az Osprey nem ellenőrzi ezeket a webhelyeket és az aldomainjeiket."
+  },
   "bypassesLabel": {
     "message": "Figyelmen kívül hagyott figyelmeztetések"
+  },
+  "bypassesDescription": {
+    "message": "Ezeket a webhelyeket egy figyelmeztetés ellenére látogattad meg. Mindegyik bejegyzés $DURATION$ elteltével automatikusan lejár.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Hozzáadás"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "A kizárt webhelyek kezelését a rendszergazdád kikapcsolta."
+  },
+  "exclusionsDisabledNote": {
+    "message": "A rendszergazdád kikapcsolta a kizárt webhelyeket, ezért az alábbi webhelyek továbbra is ellenőrzésre kerülnek."
   },
   "exclusionsLoadError": {
     "message": "Nem sikerült betölteni a kizárt webhelyeidet. Próbáld meg újra megnyitni ezt az oldalt."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Névjegy"
+  },
+  "backupAndResetLabel": {
+    "message": "Biztonsági mentés és visszaállítás"
   },
   "aboutVersion": {
     "message": "Verzió: $ver$",
@@ -332,48 +442,51 @@
     "message": "Az összes védelmi szolgáltató engedélyezve."
   },
   "welcomeTitle": {
-    "message": "Üdvözli az Osprey"
-  },
-  "welcomeIntro": {
-    "message": "Az Osprey védelme aktív. Nincs más teendője."
+    "message": "Üdvözli az Osprey: Böngészővédelem"
   },
   "welcomeWhyHeading": {
-    "message": "Miért van erre szükségem?"
+    "message": "Mit csinál az Osprey?"
   },
   "welcomeWhyBody": {
-    "message": "Egyes weboldalak hamisak. A bankjának, egy futárcégnek vagy egy online platformnak, például az Instagramnak adják ki magukat, hogy ellopják a jelszavait, a banki adatait vagy a személyes adatait. Ezek a hamis oldalak nagyon valódinak tűnhetnek. Az Osprey akár 99%-ukat blokkolja, mielőtt megnyílnának, hogy a böngészése biztonságos maradjon."
+    "message": "Az Osprey letiltja a veszélyes weboldalakat, például a csalásokat és az adathalász támadásokat. Ha valaki egy olyan hamis weboldal linkjét küldi el Önnek, amely a bankjának vagy egy futárszolgálatnak adja ki magát, az Osprey letiltja, mielőtt megadná nekik az adatait."
   },
   "welcomeHowHeading": {
     "message": "Hogyan működik?"
   },
-  "welcomeHowStep1": {
-    "message": "Használja az internetet pontosan úgy, ahogy eddig."
-  },
   "welcomeHowStep2": {
-    "message": "Ha veszélyes weboldalt próbál megnyitni, az Osprey blokkolja, és helyette egy figyelmeztető oldalt mutat."
+    "message": "Böngészés közben az Osprey minden megnyitott linket ellenőriz az Ön által bekapcsolt védelmi szolgáltatóknál. Ha veszélyes weboldalt nyit meg, az Osprey megakadályozza a betöltését, és helyette egy figyelmeztető oldalt mutat:"
   },
-  "welcomeHowStep3": {
-    "message": "Nyomja meg a 'Vissza a biztonságba' gombot a veszélyes weboldal bezárásához."
+  "welcomePrivacyBody": {
+    "message": "Az Osprey csak annyi adatot gyűjt, amennyi az Ön védelméhez szükséges. Nem adjuk el az adatait, és egyetlen weboldalt sem tudunk Önhöz kapcsolni. Minden kérés a proxyszerverünk IP-címéről érkezik, nem az Önéről."
   },
-  "welcomeSafeHeading": {
-    "message": "A biztonságos oldalakat nem érinti"
-  },
-  "welcomeSafeBody": {
-    "message": "Az Osprey csak akkor lép közbe, ha egy oldal ismerten veszélyes. Minden más a megszokott módon működik."
+  "welcomePrivacyMore": {
+    "message": "További információért tekintse meg $LINK$ dokumentumunkat.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Adatvédelmi szabályzat"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Hol van az Osprey?"
+    "message": "Honnan tudom, hogy működik?"
   },
   "welcomeIconBody": {
-    "message": "Az Osprey csendben, a háttérben működik. Az ikon a böngésző felső sarkában található (kattintson a kirakódarab ikonra, ha nem látja). Rákattintva láthatja, hogy védve van."
+    "message": "Ha ezt olvassa, az Osprey már csendben dolgozik a háttérben. Ha módosítani szeretné a beállításait, vagy egy weboldalt a kivételekhez szeretne adni, az Osprey ikonját a böngésző jobb felső sarkában található puzzle-darab ikonra kattintva találja meg."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Példa a figyelmeztető oldalra"
   },
   "welcomeDoneButton": {
-    "message": "Értem"
+    "message": "Az oldal bezárása"
   },
-  "welcomeLearnMore": {
-    "message": "További információ a weboldalunkon"
+  "policyWarningTitle": {
+    "message": "Ezt a webhelyet a szervezeted házirendje letiltotta"
+  },
+  "managedBlocklistName": {
+    "message": "A szervezeted"
+  },
+  "lookalike": {
+    "message": "Hasonló domain"
   }
 }

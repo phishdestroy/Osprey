@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "tr"
+  },
   "extensionName": {
     "message": "Osprey: Tarayıcı Koruması"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey bu web sitesine erişimi engelledi. Devam etmek güvenli değil."
+  },
+  "precautionWarningTitle": {
+    "message": "Bu web sitesi riskli olabilir"
+  },
+  "suspiciousRecommendation": {
+    "message": "Bir koruma sağlayıcısı bu web sitesini şüpheli olarak işaretledi, ancak zararlı olduğu doğrulanmadı."
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "Bu web sitesi yakın zamanda kaydedildi; bu, dolandırıcılıklarda yaygındır."
+  },
+  "dynamicDnsRecommendation": {
+    "message": "Bu web sitesi, dolandırıcıların bazen kullandığı bir dinamik DNS hizmeti kullanıyor."
   },
   "supportContactLabel": {
     "message": "Yardım mı gerekiyor?"
@@ -45,7 +60,24 @@
     "message": "Bu web sitesini güvenli olarak bildir"
   },
   "allowWebsite": {
-    "message": "Web sitesini istisnalara ekle"
+    "message": "Bu web sitesine her zaman izin ver"
+  },
+  "allowWebsiteConfirm": {
+    "message": "$host$ sitesine her zaman izin verilsin mi? Osprey bu web sitesini ve alt alan adlarını bir daha denetlemeyecek. Bunu ayarlardaki $page$ bölümünden geri alabilirsiniz.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "Her zaman izin ver"
+  },
+  "cancelButton": {
+    "message": "İptal"
   },
   "backButton": {
     "message": "Güvenliğe geri dön"
@@ -90,10 +122,10 @@
     "message": "Dinamik DNS alan adı"
   },
   "clearAllowedWebsites": {
-    "message": "Tüm hariç tutulan web sitelerini temizle"
+    "message": "Tüm hariç tutmaları temizle"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "Hariç tutulan tüm web siteleri temizlendi."
+    "message": "Tüm hariç tutmalar temizlendi."
   },
   "settingsTitle": {
     "message": "Ayarlar"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "Koruma sağlayıcıları"
   },
+  "providersThresholdNote": {
+    "message": "Bir web sitesi, sağlayıcılarınızdan ikisi onu işaretlediğinde engellenir; bu tehdidi denetleyen sağlayıcı sayısı dörtten azsa biri yeterlidir."
+  },
   "resetDefaultProviders": {
     "message": "Koruma sağlayıcılarını sıfırla"
   },
   "resetAll": {
     "message": "Tümünü sıfırla"
+  },
+  "clearAllConfirm": {
+    "message": "Tüm hariç tutulan web siteleri ve yoksayılan uyarılar kaldırılsın mı? Bu işlem geri alınamaz."
+  },
+  "clearAllConfirmButton": {
+    "message": "Tümünü kaldır"
+  },
+  "resetAllConfirm": {
+    "message": "Tüm ayarlar varsayılana sıfırlansın mı? Kayıtlı API anahtarları da silinir. Diğer ayarlarınızın bir kopyasını saklamak için önce onları dışa aktarın."
+  },
+  "resetAllConfirmButton": {
+    "message": "Tüm ayarları sıfırla"
+  },
+  "importConfirm": {
+    "message": "$FILE$ dosyasındaki ayarlar içe aktarılsın mı? Dosyada yer alan her sağlayıcı ve seçenek için mevcut tercihlerinizin yerini alırlar. Mevcut ayarlarınızın bir kopyasını saklamak için önce onları dışa aktarın.",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "Ayarları içe aktar"
+  },
+  "providerOptionsLabel": {
+    "message": "$PROVIDER$ seçenekleri",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API anahtarı"
@@ -114,7 +182,7 @@
     "message": "Engelleme eşiğini yoksay"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "Etkinleştirildiğinde, bu sağlayıcının işaretlediği herhangi bir alan adı, iki sağlayıcı eşiği atlanarak hemen engellenir. Bu, yanlış pozitifleri artırabilir."
+    "message": "Bu sağlayıcının işaretlediği her web sitesini, başka hiçbir sağlayıcı işaretlemese bile engeller. Bu, yanlış pozitifleri artırabilir."
   },
   "blockNewlyRegistered": {
     "message": "Yakın zamanda kaydedilmiş alan adlarını engelle"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "Uygula"
   },
-  "officialPartnerTitle": {
-    "message": "Resmi ortak"
+  "indicatorPartner": {
+    "message": "Resmi Osprey ortağı."
   },
-  "indicatorIpProtected": {
-    "message": "IP adresi korunuyor"
+  "indicatorIpHidden": {
+    "message": "Osprey sunucusu üzerinden kontrol edilir, bu yüzden sağlayıcı IP adresinizi görmez."
   },
   "showApiKey": {
     "message": "API anahtarını göster"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "Kaydedilemedi."
   },
+  "toastDismissLabel": {
+    "message": "Kapat"
+  },
   "toastDefaultProvidersRestored": {
     "message": "Koruma sağlayıcıları geri yüklendi."
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "Sağlayıcı durumu güncellenemedi."
   },
-  "statusHeadingSecure": {
-    "message": "Güvendesiniz"
+  "statusHeadingOn": {
+    "message": "Koruma açık"
   },
   "statusHeadingNoProviders": {
     "message": "Etkin sağlayıcı yok"
   },
   "statusIconAltProtected": {
     "message": "Korunuyor"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey bu web sitesini kontrol ediyor."
+  },
+  "siteStatusExcluded": {
+    "message": "Bu web sitesini hariç tuttunuz, bu yüzden Osprey kontrol etmiyor."
+  },
+  "siteStatusAdminAllowed": {
+    "message": "Kuruluşunuz bu web sitesine izin veriyor, bu yüzden Osprey kontrol etmiyor."
+  },
+  "siteStatusInternal": {
+    "message": "Bu bir yerel ağ adresi, bu yüzden Osprey sağlayıcılara göndermiyor."
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey yalnızca web sitelerini kontrol eder, bu sayfayı değil."
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey bu web sitesini engelledi."
   },
   "providersEnabledCount": {
     "message": "$total$ sağlayıcıdan $enabled$ tanesi etkin",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "Açık/koyu modu değiştir"
   },
+  "welcomeButtonLabel": {
+    "message": "Karşılama sayfasını aç"
+  },
   "unknownOrigin": {
     "message": "Bilinmiyor"
   },
@@ -209,7 +301,7 @@
     "message": "Sağlayıcı"
   },
   "navProviders": {
-    "message": "Sağlayıcılar"
+    "message": "Koruma"
   },
   "navExclusions": {
     "message": "İstisnalar"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "Hariç tutulan web siteleri"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey bu web sitelerini ve alt alan adlarını denetlemez."
+  },
   "bypassesLabel": {
     "message": "Yoksayılan uyarılar"
+  },
+  "bypassesDescription": {
+    "message": "Bunlar, bir uyarıya rağmen ziyaret ettiğiniz web siteleridir. Her kaydın süresi $DURATION$ sonra otomatik olarak dolar.",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "Ekle"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "Hariç tutulan web sitelerini yönetme, yöneticiniz tarafından kapatıldı."
+  },
+  "exclusionsDisabledNote": {
+    "message": "Yöneticiniz hariç tutulan web sitelerini kapattı, bu nedenle aşağıdaki web siteleri hâlâ denetleniyor."
   },
   "exclusionsLoadError": {
     "message": "Hariç tutulan web siteleriniz yüklenemedi. Bu sayfayı yeniden açmayı deneyin."
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "Hakkında"
+  },
+  "backupAndResetLabel": {
+    "message": "Yedekleme ve sıfırlama"
   },
   "aboutVersion": {
     "message": "Sürüm $ver$",
@@ -332,48 +442,51 @@
     "message": "Tüm koruma sağlayıcıları etkinleştirildi."
   },
   "welcomeTitle": {
-    "message": "Osprey'e hoş geldiniz"
-  },
-  "welcomeIntro": {
-    "message": "Osprey koruması etkinleştirildi. Başka bir şey yapmanıza gerek yok."
+    "message": "Osprey: Tarayıcı Koruması'na hoş geldiniz"
   },
   "welcomeWhyHeading": {
-    "message": "Buna neden ihtiyacım var?"
+    "message": "Osprey ne yapar?"
   },
   "welcomeWhyBody": {
-    "message": "Bazı web siteleri sahtedir. Şifrelerinizi, banka bilgilerinizi veya kişisel bilgilerinizi çalmak için bankanız, bir kargo şirketi ya da Instagram gibi bir çevrimiçi platform gibi davranırlar. Bu sahte siteler son derece gerçek görünebilir. Osprey, güvenli gezinmeniz için bunların %99'una kadarını açılmadan önce engeller."
+    "message": "Osprey, dolandırıcılık siteleri ve kimlik avı saldırıları gibi tehlikeli web sitelerini engeller. Biri size bankanızı veya bir kargo şirketini taklit eden sahte bir web sitesinin bağlantısını gönderirse, Osprey bilgilerinizi onlara vermeden önce siteyi engeller."
   },
   "welcomeHowHeading": {
     "message": "Nasıl çalışır?"
   },
-  "welcomeHowStep1": {
-    "message": "İnterneti her zamanki gibi kullanın."
-  },
   "welcomeHowStep2": {
-    "message": "Tehlikeli bir web sitesini açmaya çalışırsanız Osprey onu engeller ve bunun yerine bir uyarı sayfası gösterir."
+    "message": "Siz internette gezinirken Osprey, ziyaret ettiğiniz her bağlantıyı etkinleştirdiğiniz koruma sağlayıcılarıyla kontrol eder. Tehlikeli bir web sitesini ziyaret ederseniz, Osprey sitenin açılmasını engeller ve bunun yerine size bir uyarı sayfası gösterir:"
   },
-  "welcomeHowStep3": {
-    "message": "Tehlikeli web sitesini kapatmak için 'Güvenli yere dön' düğmesine basın."
+  "welcomePrivacyBody": {
+    "message": "Osprey yalnızca sizi korumak için ihtiyaç duyduğu en az veriyi toplar. Verilerinizi satmayız ve hiçbir web sitesini sizinle ilişkilendiremeyiz. Her istek sizin IP adresiniz yerine proxy sunucumuzun IP adresinden gelir."
   },
-  "welcomeSafeHeading": {
-    "message": "Güvenli web siteleri etkilenmez"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey yalnızca bir sitenin tehlikeli olduğu bilindiğinde devreye girer. Diğer her şey normal şekilde çalışır."
+  "welcomePrivacyMore": {
+    "message": "Daha fazla bilgi için $LINK$ sayfamıza bakın.",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Gizlilik Politikası"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Osprey nerede?"
+    "message": "Çalıştığını nasıl anlarım?"
   },
   "welcomeIconBody": {
-    "message": "Osprey arka planda sessizce çalışır. Simge tarayıcınızın üst köşesindedir (görmüyorsanız yapboz parçası simgesine tıklayın). Korunduğunuzu görmek için tıklayabilirsiniz."
+    "message": "Bunu okuyorsanız, Osprey zaten arka planda sessizce çalışıyor demektir. Ayarlarınızı değiştirmeniz veya bir web sitesini istisnalarınıza eklemeniz gerekirse, tarayıcınızın sağ üst köşesindeki yapboz parçası simgesine tıklayarak Osprey'in simgesini bulabilirsiniz."
   },
   "welcomeWarningPreviewAlt": {
     "message": "Uyarı sayfası örneği"
   },
   "welcomeDoneButton": {
-    "message": "Anladım"
+    "message": "Bu sayfayı kapat"
   },
-  "welcomeLearnMore": {
-    "message": "Web sitemizden daha fazla bilgi edinin"
+  "policyWarningTitle": {
+    "message": "Bu site, kuruluşunuzun politikası tarafından engellendi"
+  },
+  "managedBlocklistName": {
+    "message": "Kuruluşunuz"
+  },
+  "lookalike": {
+    "message": "Benzer alan adı"
   }
 }

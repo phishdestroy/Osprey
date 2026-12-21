@@ -584,11 +584,17 @@ test('built-in card renders header, indicators, website link, and bypass control
     assert.equal(logo.alt, 'providerLogoAlt:Alpha Shield');
     assert.equal(logo.getAttribute('referrerpolicy'), 'no-referrer');
     assert.equal(header.querySelector('.provider-name').textContent, 'Alpha Shield');
-    assert.equal(header.querySelector('.proxy-badge').getAttribute('aria-label'), 'INDICATOR_IP_PROTECTED');
-    assert.equal(header.querySelector('.partner-badge').getAttribute('data-tooltip'), 'OFFICIAL_PARTNER_TITLE');
+    // Each badge's name and tooltip say what it means, in the same words as the list's legend.
+    for (const [selector, text] of [['.proxy-badge', 'INDICATOR_IP_HIDDEN'], ['.partner-badge', 'INDICATOR_PARTNER']]) {
+        assert.equal(header.querySelector(selector).getAttribute('aria-label'), text);
+        assert.equal(header.querySelector(selector).getAttribute('data-tooltip'), text);
+    }
     assert.ok(toggle.classList.contains('on'));
     assert.equal(toggle.getAttribute('aria-checked'), 'true');
     assert.equal(toggle.getAttribute('aria-label'), 'Alpha Shield');
+    // The expand button is a different control from the switch, so it is not named only after the provider.
+    assert.notEqual(expand.getAttribute('aria-label'), toggle.getAttribute('aria-label'));
+    assert.equal(expand.getAttribute('aria-label'), 'providerOptionsLabel:Alpha Shield');
     assert.equal(expand.hidden, false);
     const link = body.querySelector('.provider-website-link');
     assert.equal(link.getAttribute('aria-label'), 'Alpha Shield, WEBSITE_LINK');
@@ -824,13 +830,32 @@ test('block categories render user-visible entries with stored or default values
     ]);
     // A non-boolean stored value falls back to the category default.
     assert.deepEqual(boxes.map(box => box.checked), [true, false, true]);
-    assert.equal(rows[0].getAttribute('title'), 't:adsTip');
+    assert.equal(rows[0].querySelector('.provider-option-hint').textContent, 't:adsTip');
     assert.equal(rows[0].querySelector('.provider-bypass-label-text').textContent, 't:adsLabel');
 
     boxes[1].checked = true;
     boxes[1].fire('change');
     await settle();
     assert.deepEqual(store.calls, [['setBlockCategory', 'alpha', 'adult', true]]);
+});
+
+test('each provider option shows what it does as visible text tied to its checkbox, not a tooltip', () => {
+    const optionHints = item => item.querySelectorAll('.provider-option').map(option => {
+        const box = option.querySelector('INPUT');
+        const hint = option.querySelector('.provider-option-hint');
+        assert.equal(option.querySelector('.provider-bypass-row').getAttribute('title'), null);
+        assert.equal(box.getAttribute('aria-describedby'), hint.id);
+        return [box.id, hint.textContent];
+    });
+    const definition = builtIn({blockCategories: [{key: 'ads', label: 'adsLabel', tooltip: 'adsTip'}]});
+
+    for (const runtime of [null, {effectiveState: {app: {lockProviderSettings: true}}}]) {
+        const {card} = createCardFixture();
+        assert.deepEqual(optionHints(card.buildProviderCard(definition, {}, runtime)), [
+            ['bypass-threshold-alpha', 'BYPASS_BLOCKING_THRESHOLD_TOOLTIP'],
+            ['block-category-alpha-ads', 't:adsTip'],
+        ]);
+    }
 });
 
 test('block category change reverts and reports when saving fails', async () => {
@@ -950,7 +975,9 @@ test('disable-all gates expansion on the card being enabled', () => {
     const {header, toggle, expand} = parts(item);
 
     assert.equal(item.dataset.expandGate, 'enabled');
-    assert.equal(expand.hidden, true);
+    // The arrow stays in place (so the row does not shift) but cannot be used.
+    assert.equal(expand.hidden, false);
+    assert.equal(expand.disabled, true);
     assert.equal(expand.getAttribute('aria-expanded'), 'false');
     assert.ok(toggle.classList.contains('disabled'));
 
@@ -958,11 +985,12 @@ test('disable-all gates expansion on the card being enabled', () => {
     header.fire('click');
     assert.ok(item.classList.contains('expanded'));
 
-    // Once the toggle shows off, a header click collapses and hides the arrow instead.
+    // Once the toggle shows off, a header click collapses the card and leaves the arrow disabled.
     toggle.classList.remove('on');
     header.fire('click');
     assert.ok(!item.classList.contains('expanded'));
-    assert.equal(expand.hidden, true);
+    assert.equal(expand.hidden, false);
+    assert.equal(expand.disabled, true);
 
     // A gated card whose header lost its toggle counts as enabled.
     toggle.remove();
@@ -993,7 +1021,8 @@ test('commercially disabled card turns off, explains why, and cannot expand', ()
     assert.equal(item.dataset.expandGate, 'enabled');
     assert.ok(toggle.classList.contains('off'));
     assert.equal(toggle.getAttribute('aria-checked'), 'false');
-    assert.equal(expand.hidden, true);
+    assert.equal(expand.hidden, false);
+    assert.equal(expand.disabled, true);
 });
 
 test('direct card renders the API key field, links, and a disabled apply button', () => {
@@ -1202,7 +1231,8 @@ test('direct card under disable-all or commercial disable locks fields and gates
     const master = card.buildProviderCard(direct(), {enabled: true, apiKey: 'k'},
         {effectiveState: {app: {disableAllProviders: true}}});
     assert.equal(master.dataset.expandGate, 'enabled');
-    assert.equal(master.querySelector('.expand-arrow').hidden, true);
+    assert.equal(master.querySelector('.expand-arrow').hidden, false);
+    assert.equal(master.querySelector('.expand-arrow').disabled, true);
     assert.equal(master.querySelector('.field-input').disabled, true);
 
     const commercial = card.buildProviderCard(direct(), {enabled: true, apiKey: 'k'},
@@ -1232,10 +1262,11 @@ const createListFixture = (options = {}) => {
     return {...fixture, container};
 };
 
+// The provider section, then the footer that holds the disable-all switch and the reset.
 const listParts = container => ({
-    toggle: container.children[0].querySelector('.toggle-switch'),
-    section: container.children[1],
-    footer: container.children[2],
+    toggle: container.children[1].children[0].querySelector('.toggle-switch'),
+    section: container.children[0],
+    footer: container.children[1],
 });
 
 test('render builds the disable-all row, built-in section, and reset footer', () => {
@@ -1250,10 +1281,10 @@ test('render builds the disable-all row, built-in section, and reset footer', ()
 
     list.render({providers: {alpha: {enabled: true}}, app: {}}, runtime);
 
-    assert.equal(container.children.length, 3);
+    assert.equal(container.children.length, 2);
     const {toggle, section, footer} = listParts(container);
-    assert.ok(container.children[0].classList.contains('master-disable-row'));
-    assert.equal(container.children[0].querySelector('.master-disable-label').textContent, 'MASTER_DISABLE_ALL');
+    assert.ok(footer.children[0].classList.contains('master-disable-row'));
+    assert.equal(footer.children[0].querySelector('.master-disable-label').textContent, 'MASTER_DISABLE_ALL');
     assert.ok(toggle.classList.contains('off'));
     assert.equal(toggle.tabIndex, 0);
     assert.equal(section.children[0].textContent, 'PROVIDERS_SECTION');
@@ -1263,11 +1294,59 @@ test('render builds the disable-all row, built-in section, and reset footer', ()
     assert.ok(inner.children[0].querySelector('.toggle-switch').classList.contains('on'));
     assert.ok(inner.children[1].querySelector('.toggle-switch').classList.contains('off'));
     assert.ok(!inner.classList.contains('providers-locked'));
+    // Protection keeps only its own reset; the settings-wide actions live on About.
     const buttons = footer.querySelectorAll('BUTTON');
-    assert.deepEqual(buttons.map(button => button.id), ['resetDefaultProvidersBtn', 'resetAllBtn']);
-    assert.deepEqual(buttons.map(button => button.disabled), [false, false]);
+    assert.deepEqual(buttons.map(button => button.id), ['resetDefaultProvidersBtn']);
+    assert.deepEqual(buttons.map(button => button.disabled), [false]);
     assert.equal(footer.children.length, 2);
-    assert.deepEqual(builtControls, [runtime]);
+    assert.deepEqual(builtControls, []);
+});
+
+test('the disable-all switch sits in the footer after the provider list, not above it', () => {
+    const {list, container} = createListFixture();
+    list.render({providers: {}, app: {}}, {effectiveState: {app: {}}});
+
+    // The list starts with the providers; turning everything off is a rare, costly action at the end.
+    assert.ok(container.children[0].classList.contains('provider-section'));
+    const footer = container.children.at(-1);
+    assert.ok(footer.classList.contains('reset-footer'));
+    assert.ok(footer.children[0].classList.contains('master-disable-row'));
+    assert.ok(footer.children[1].classList.contains('reset-footer-row'));
+});
+
+test('the provider list explains the blocking threshold under its label', () => {
+    const {list, container} = createListFixture();
+    list.render({providers: {}, app: {}}, {effectiveState: {app: {}}});
+
+    const section = container.children[0];
+    assert.deepEqual(section.children.slice(0, 2).map(child => [child.classList.contains('section-label'), child.textContent]),
+        [[true, 'PROVIDERS_SECTION'], [false, 'PROVIDERS_THRESHOLD_NOTE']]);
+    assert.ok(section.children[1].classList.contains('section-description'));
+    // The label is a heading, so a screen reader's heading list reaches the provider list.
+    assert.equal(section.children[0].tagName, 'H2');
+});
+
+test('the provider list explains its badges in a visible legend, for the badges its cards show', () => {
+    const legendOf = definitions => {
+        const {list, container} = createListFixture({definitions});
+        list.render({providers: {}, app: {}}, {effectiveState: {app: {}}});
+        const legend = container.querySelector('.badge-legend');
+        return legend && legend.children.map(item => {
+            const icon = item.children[0];
+            return [['proxy-badge', 'partner-badge'].find(name => icon.classList.contains(name)),
+                icon.getAttribute('aria-hidden'), item.children[1].textContent];
+        });
+    };
+
+    // Without hovering or focusing a badge, the list says what the shield and the star mean.
+    assert.deepEqual(legendOf([builtIn({tags: ['proxy', 'partner']}), direct()]), [
+        ['proxy-badge', 'true', 'INDICATOR_IP_HIDDEN'],
+        ['partner-badge', 'true', 'INDICATOR_PARTNER'],
+    ]);
+    // A badge no card shows is not explained.
+    assert.deepEqual(legendOf([builtIn({tags: ['proxy']}), direct({tags: ['proxy']})]),
+        [['proxy-badge', 'true', 'INDICATOR_IP_HIDDEN']]);
+    assert.equal(legendOf([builtIn({tags: 'proxy'}), direct()]), null);
 });
 
 test('render marks providers locked under disable-all and without provider state', () => {
@@ -1279,8 +1358,8 @@ test('render marks providers locked under disable-all and without provider state
     assert.ok(toggle.classList.contains('on'));
     assert.equal(toggle.getAttribute('aria-checked'), 'true');
     assert.ok(section.querySelector('.provider-list-inner').classList.contains('providers-locked'));
-    // Without an import/export page the footer holds only the reset row.
-    assert.equal(footer.children.length, 1);
+    // The footer holds the disable-all row and the reset row.
+    assert.equal(footer.children.length, 2);
 });
 
 test('render disables the reset buttons and master toggle under a policy lock', async () => {
@@ -1333,7 +1412,7 @@ test('master toggle enables and disables all providers by click and keyboard', a
 test('re-rendering after a settings action keeps expanded cards open and keyboard focus in place', () => {
     const {list, container, document} = createListFixture({requiresApiKey: () => false});
     const runtime = {effectiveState: {app: {}}};
-    const cards = () => container.children[1].querySelector('.provider-list-inner').children;
+    const cards = () => container.children[0].querySelector('.provider-list-inner').children;
     const card = id => cards().find(item => item.dataset.id === id);
     list.render({providers: {alpha: {enabled: true}, delta: {enabled: true}}, app: {}}, runtime);
 
@@ -1372,7 +1451,7 @@ test('re-rendering returns focus to the same field, and leaves it when the focus
     const definitions = [builtIn(), direct({id: 'delta'})];
     const {list, container, document} = createListFixture({definitions, requiresApiKey: () => false});
     const runtime = {effectiveState: {app: {}}};
-    const card = id => container.children[1].querySelector('.provider-list-inner').children.find(item => item.dataset.id === id);
+    const card = id => container.children[0].querySelector('.provider-list-inner').children.find(item => item.dataset.id === id);
     const keyField = () => card('delta').querySelectorAll('INPUT').find(input => input.dataset.field === 'apiKey');
     list.render({providers: {delta: {enabled: true}}, app: {}}, runtime);
 
@@ -1388,45 +1467,43 @@ test('re-rendering returns focus to the same field, and leaves it when the focus
     assert.equal(document.activeElement, focused);
 });
 
-test('reset buttons restore defaults through event delegation', async () => {
+test('the reset button restores default providers through event delegation', async () => {
     const {list, container, store, toasts, document} = createListFixture();
     list.render({providers: {}});
     const {footer} = listParts(container);
-    const [resetProviders, resetAll] = footer.querySelectorAll('BUTTON');
+    const [resetProviders] = footer.querySelectorAll('BUTTON');
 
     container.fire('click', {target: resetProviders});
     await settle();
-    container.fire('click', {target: resetAll});
-    await settle();
 
-    assert.deepEqual(store.calls, [['resetDefaultProviders'], ['resetAll']]);
-    assert.deepEqual(toasts, [
-        ['TOAST_DEFAULT_PROVIDERS_RESTORED', false],
-        ['TOAST_ALL_SETTINGS_RESTORED', false],
-    ]);
-    assert.deepEqual(document.dispatched, ['osprey:settings-changed', 'osprey:settings-changed']);
+    assert.deepEqual(store.calls, [['resetDefaultProviders']]);
+    assert.deepEqual(toasts, [['TOAST_DEFAULT_PROVIDERS_RESTORED', false]]);
+    assert.deepEqual(document.dispatched, ['osprey:settings-changed']);
 
-    // Clicks elsewhere, and on other reset buttons, do nothing.
+    // Clicks elsewhere, and on other reset buttons (Reset All now lives on About), do nothing.
     container.fire('click', {target: footer});
-    const otherReset = new FakeElement('button');
-    otherReset.className = 'reset-btn';
-    otherReset.id = 'somethingElse';
-    container.fire('click', {target: otherReset});
+
+    for (const id of ['somethingElse', 'resetAllBtn']) {
+        const otherReset = new FakeElement('button');
+        otherReset.className = 'reset-btn';
+        otherReset.id = id;
+        container.fire('click', {target: otherReset});
+    }
     await settle();
-    assert.equal(store.calls.length, 2);
+    assert.equal(store.calls.length, 1);
 });
 
 test('a failed reset reports the error instead of success', async () => {
     const {list, container, toasts, errors, document} = createListFixture({
-        storeResults: {resetAll: new Error('nope')},
+        storeResults: {resetDefaultProviders: new Error('nope')},
     });
     list.render({providers: {}});
 
-    container.fire('click', {target: listParts(container).footer.querySelectorAll('BUTTON')[1]});
+    container.fire('click', {target: listParts(container).footer.querySelectorAll('BUTTON')[0]});
     await settle();
 
     assert.deepEqual(toasts, [['TOAST_FAILED_TO_SAVE', true]]);
-    assert.equal(errors[0][0], 'ProviderList failed to reset all settings');
+    assert.equal(errors[0][0], 'ProviderList failed to reset default providers');
     assert.deepEqual(document.dispatched, []);
 });
 
@@ -1439,7 +1516,7 @@ test('render reuses a connected container and rebinds after it is replaced', () 
     list.render({providers: {}});
     list.render({providers: {}});
     assert.equal(first.listenerCount('click'), 1);
-    assert.equal(first.children.length, 3);
+    assert.equal(first.children.length, 2);
 
     // The page replaced the container: the new one is found and gets its own listener.
     first.isConnected = false;
@@ -1447,7 +1524,7 @@ test('render reuses a connected container and rebinds after it is replaced', () 
     elements.providerList = second;
     list.render({providers: {}});
     assert.equal(second.listenerCount('click'), 1);
-    assert.equal(second.children.length, 3);
+    assert.equal(second.children.length, 2);
 
     // With no container in the page, render warns and stops.
     second.isConnected = false;

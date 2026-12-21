@@ -1,4 +1,7 @@
 {
+  "languageCode": {
+    "message": "zh-TW"
+  },
   "extensionName": {
     "message": "Osprey：瀏覽器保護"
   },
@@ -19,6 +22,18 @@
   },
   "recommendation": {
     "message": "Osprey 已封鎖對此網站的存取。繼續存取並不安全。"
+  },
+  "precautionWarningTitle": {
+    "message": "此網站可能有風險"
+  },
+  "suspiciousRecommendation": {
+    "message": "有保護提供者將此網站標記為可疑，但尚未確認其有害。"
+  },
+  "newlyRegisteredRecommendation": {
+    "message": "此網站是近期註冊的，這在詐騙中很常見。"
+  },
+  "dynamicDnsRecommendation": {
+    "message": "此網站使用動態 DNS 服務，詐騙者有時會使用此類服務。"
   },
   "supportContactLabel": {
     "message": "需要協助？"
@@ -45,7 +60,24 @@
     "message": "回報此網站為安全"
   },
   "allowWebsite": {
-    "message": "將網站加入排除清單"
+    "message": "一律允許此網站"
+  },
+  "allowWebsiteConfirm": {
+    "message": "一律允許 $host$？Osprey 將不再檢查此網站及其子網域。你可以在設定的「$page$」中復原此操作。",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "allowWebsiteConfirmButton": {
+    "message": "一律允許"
+  },
+  "cancelButton": {
+    "message": "取消"
   },
   "backButton": {
     "message": "返回安全頁面"
@@ -90,10 +122,10 @@
     "message": "動態 DNS 網域"
   },
   "clearAllowedWebsites": {
-    "message": "清除所有已排除的網站"
+    "message": "清除所有排除項目"
   },
   "clearAllowedWebsitesMessage": {
-    "message": "已清除所有已排除的網站。"
+    "message": "已清除所有排除項目。"
   },
   "settingsTitle": {
     "message": "設定"
@@ -101,11 +133,47 @@
   "providersSection": {
     "message": "保護提供者"
   },
+  "providersThresholdNote": {
+    "message": "當你的兩個提供者標記某個網站時，該網站會被封鎖；如果檢查該威脅的提供者少於四個，則一個即可。"
+  },
   "resetDefaultProviders": {
     "message": "重設保護提供者"
   },
   "resetAll": {
     "message": "全部重設"
+  },
+  "clearAllConfirm": {
+    "message": "要移除所有已排除的網站和已忽略的警告嗎？此動作無法復原。"
+  },
+  "clearAllConfirmButton": {
+    "message": "全部移除"
+  },
+  "resetAllConfirm": {
+    "message": "要將所有設定重設為預設值嗎？這也會刪除所有已儲存的 API 金鑰。如需保留其他設定的副本，請先匯出。"
+  },
+  "resetAllConfirmButton": {
+    "message": "重設所有設定"
+  },
+  "importConfirm": {
+    "message": "要匯入 $FILE$ 中的設定嗎？這些設定將取代檔案中列出的每個提供者和選項的目前選擇。如需保留目前設定的副本，請先匯出。",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "osprey-settings-2026-12-01.json"
+      }
+    }
+  },
+  "importConfirmButton": {
+    "message": "匯入設定"
+  },
+  "providerOptionsLabel": {
+    "message": "$PROVIDER$ 選項",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Cloudflare"
+      }
+    }
   },
   "fieldLabelApiKey": {
     "message": "API 金鑰"
@@ -114,7 +182,7 @@
     "message": "忽略封鎖門檻"
   },
   "bypassBlockingThresholdTooltip": {
-    "message": "啟用後，此提供者標記的任何網域都會立即被封鎖，並略過兩家提供者的門檻。這可能會增加誤判。"
+    "message": "封鎖此提供者標記的任何網站，即使沒有其他提供者標記。這可能會增加誤判。"
   },
   "blockNewlyRegistered": {
     "message": "封鎖近期註冊的網域"
@@ -137,11 +205,11 @@
   "applyButton": {
     "message": "套用"
   },
-  "officialPartnerTitle": {
-    "message": "官方合作夥伴"
+  "indicatorPartner": {
+    "message": "Osprey 官方合作夥伴。"
   },
-  "indicatorIpProtected": {
-    "message": "IP 位址受保護"
+  "indicatorIpHidden": {
+    "message": "透過 Osprey 的伺服器檢查，因此提供者看不到你的 IP 位址。"
   },
   "showApiKey": {
     "message": "顯示 API 金鑰"
@@ -158,6 +226,9 @@
   "toastFailedToSave": {
     "message": "儲存失敗。"
   },
+  "toastDismissLabel": {
+    "message": "關閉"
+  },
   "toastDefaultProvidersRestored": {
     "message": "已還原保護提供者。"
   },
@@ -170,14 +241,32 @@
   "toastFailedToUpdateState": {
     "message": "更新提供者狀態失敗。"
   },
-  "statusHeadingSecure": {
-    "message": "您已受到保護"
+  "statusHeadingOn": {
+    "message": "保護已開啟"
   },
   "statusHeadingNoProviders": {
     "message": "未啟用任何提供者"
   },
   "statusIconAltProtected": {
     "message": "受保護"
+  },
+  "siteStatusChecked": {
+    "message": "Osprey 會檢查此網站。"
+  },
+  "siteStatusExcluded": {
+    "message": "你已排除此網站，因此 Osprey 不會檢查它。"
+  },
+  "siteStatusAdminAllowed": {
+    "message": "你的組織允許此網站，因此 Osprey 不會檢查它。"
+  },
+  "siteStatusInternal": {
+    "message": "這是本機網路位址，因此 Osprey 不會將其傳送給提供者。"
+  },
+  "siteStatusUnsupported": {
+    "message": "Osprey 只檢查網站，不檢查此頁面。"
+  },
+  "siteStatusBlocked": {
+    "message": "Osprey 已封鎖此網站。"
   },
   "providersEnabledCount": {
     "message": "已啟用 $enabled$ 家提供者（共 $total$ 家）",
@@ -196,6 +285,9 @@
   "themeToggleLabel": {
     "message": "切換淺色/深色模式"
   },
+  "welcomeButtonLabel": {
+    "message": "開啟歡迎頁面"
+  },
   "unknownOrigin": {
     "message": "未知"
   },
@@ -209,7 +301,7 @@
     "message": "提供者"
   },
   "navProviders": {
-    "message": "提供者"
+    "message": "保護"
   },
   "navExclusions": {
     "message": "排除清單"
@@ -217,8 +309,20 @@
   "trustedSitesLabel": {
     "message": "已排除的網站"
   },
+  "trustedSitesDescription": {
+    "message": "Osprey 不會檢查這些網站及其子網域。"
+  },
   "bypassesLabel": {
     "message": "已忽略的警告"
+  },
+  "bypassesDescription": {
+    "message": "這些是你在出現警告後仍然前往的網站。每一項會在 $DURATION$後自動到期。",
+    "placeholders": {
+      "duration": {
+        "content": "$1",
+        "example": "7 days"
+      }
+    }
   },
   "addSiteButton": {
     "message": "新增"
@@ -246,6 +350,9 @@
   },
   "exclusionsLockedNote": {
     "message": "已排除網站的管理已被你的管理員關閉。"
+  },
+  "exclusionsDisabledNote": {
+    "message": "你的管理員已關閉已排除的網站，因此下方的網站仍會受到檢查。"
   },
   "exclusionsLoadError": {
     "message": "無法載入你已排除的網站。請嘗試重新開啟此頁面。"
@@ -286,6 +393,9 @@
   },
   "aboutLabel": {
     "message": "關於"
+  },
+  "backupAndResetLabel": {
+    "message": "備份與重設"
   },
   "aboutVersion": {
     "message": "版本 $ver$",
@@ -332,48 +442,51 @@
     "message": "已啟用所有保護提供者。"
   },
   "welcomeTitle": {
-    "message": "歡迎使用 Osprey"
-  },
-  "welcomeIntro": {
-    "message": "Osprey 的保護已啟用。您不需要再做任何事。"
+    "message": "歡迎使用 Osprey：瀏覽器保護"
   },
   "welcomeWhyHeading": {
-    "message": "為什麼需要它？"
+    "message": "Osprey 有什麼用？"
   },
   "welcomeWhyBody": {
-    "message": "有些網站是假的。它們冒充您的銀行、快遞公司或 Instagram 等網路平台，藉此竊取您的密碼、銀行資料或個人資料。這些假網站可能看起來非常真實。Osprey 會在它們開啟前攔截其中高達 99% 的網站，保護您的瀏覽安全。"
+    "message": "Osprey 會攔截危險網站，例如詐騙網站和網路釣魚攻擊。如果有人傳給您一個冒充您的銀行或物流公司的假網站連結，Osprey 會在您向對方提供個人資料之前將其攔截。"
   },
   "welcomeHowHeading": {
     "message": "它是如何運作的？"
   },
-  "welcomeHowStep1": {
-    "message": "像平常一樣使用網際網路。"
-  },
   "welcomeHowStep2": {
-    "message": "如果您嘗試開啟危險的網站，Osprey 會攔截它，並改為顯示警告頁面。"
+    "message": "在您瀏覽網頁時，Osprey 會透過您啟用的保護提供者檢查您造訪的每個連結。如果您造訪危險網站，Osprey 會阻止它開啟，並改為向您顯示警告頁面："
   },
-  "welcomeHowStep3": {
-    "message": "按下「返回安全頁面」按鈕即可關閉危險網站。"
+  "welcomePrivacyBody": {
+    "message": "Osprey 只會收集保護您所需的最少資料。我們不會出售您的資料，也無法將任何網站與您連結起來。每個請求都來自我們代理伺服器的 IP 位址，而不是您的 IP 位址。"
   },
-  "welcomeSafeHeading": {
-    "message": "安全的網站不受影響"
-  },
-  "welcomeSafeBody": {
-    "message": "Osprey 只會在網站已知危險時介入。其他一切照常運作。"
+  "welcomePrivacyMore": {
+    "message": "如需詳細資訊，請參閱我們的$LINK$。",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "隱私權政策"
+      }
+    }
   },
   "welcomeIconHeading": {
-    "message": "Osprey 在哪裡？"
+    "message": "我怎麼知道它正在運作？"
   },
   "welcomeIconBody": {
-    "message": "Osprey 在背景安靜運作。圖示位於瀏覽器的上方角落（如果沒看到，請點一下拼圖圖示）。您可以點一下它來確認自己受到保護。"
+    "message": "如果您正在閱讀這段文字，表示 Osprey 已經在背景默默運作了。如果您需要變更設定，或將某個網站加入排除清單，請點選瀏覽器右上角的拼圖圖示，即可找到 Osprey 的圖示。"
   },
   "welcomeWarningPreviewAlt": {
     "message": "警告頁面範例"
   },
   "welcomeDoneButton": {
-    "message": "知道了"
+    "message": "關閉此頁面"
   },
-  "welcomeLearnMore": {
-    "message": "在我們的網站上進一步了解"
+  "policyWarningTitle": {
+    "message": "此網站已被你的組織政策封鎖"
+  },
+  "managedBlocklistName": {
+    "message": "你的組織"
+  },
+  "lookalike": {
+    "message": "相似網域"
   }
 }
