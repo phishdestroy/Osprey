@@ -642,6 +642,23 @@ test('an error toast stays until it is dismissed, with a close button keyboards 
     assert.deepEqual([...timers.values()].map(timer => timer.delay), [5000]);
 });
 
+test('a red notice of a change that worked fades after five seconds with no close button', () => {
+    const {toast, container, runFrames, timers} = createToast();
+    toast.show('Failed to save', true);
+    toast.show('All protection providers disabled.', true, false);
+    runFrames();
+    const [failure, notice] = container.children;
+
+    assert.ok(notice.classList.contains('toast-error'), 'it keeps its red color');
+    assert.equal(notice.querySelector('button.toast-close'), null);
+    assert.deepEqual([...timers.values()].map(timer => timer.delay), [5000]);
+    // The change worked, so the earlier failure no longer applies.
+    assert.ok(!failure.classList.contains('toast-visible'));
+
+    [...timers.values()][0].callback();
+    assert.ok(!notice.classList.contains('toast-visible'));
+});
+
 test('a later success clears error toasts it supersedes', () => {
     const {toast, container, runFrames} = createToast();
     toast.show('Failed to save', true);
@@ -1206,11 +1223,18 @@ test('removing one bypass sends only that entry; remove-all sends every entry fo
     const fixture = createExclusions({data: bypassData()});
     await fixture.page.render(runtimeWith());
     const card = fixture.container.querySelector('.excl-item');
+
+    // The card already says each entry expires, so a row carries no Temporary label, only Remove.
+    const trailing = card.querySelector('.excl-entry-trailing');
+    assert.equal(trailing.querySelector('.excl-temp-badge'), null);
+    assert.deepEqual(trailing.children.map(child => child.className), ['reset-btn reset-providers-btn excl-row-remove']);
+
     card.querySelector('.excl-row-remove').click();
     await settle();
     assert.deepEqual(fixture.sentOf('REMOVE_PROVIDER_EXCLUSION').map(({providerId, lookupKey}) => [providerId, lookupKey]),
         [['alpha', 'https://site.example/a']]);
-    assert.deepEqual(fixture.shown, [['TOAST_EXCLUSION_REMOVED', false]]);
+    // An ignored warning is not an exclusion, so the toast names what was removed.
+    assert.deepEqual(fixture.shown, [['TOAST_IGNORED_WARNING_REMOVED', false]]);
 
     fixture.sent.length = 0;
     fixture.container.querySelector('.excl-item').querySelector('.excl-remove-all').click();
@@ -1218,6 +1242,7 @@ test('removing one bypass sends only that entry; remove-all sends every entry fo
     assert.deepEqual(fixture.sentOf('REMOVE_PROVIDER_EXCLUSION').map(({providerId}) => providerId).sort(),
         ['alpha', 'beta']);
     assert.equal(fixture.sentOf('GET_EXCLUSIONS').length, 1);
+    assert.deepEqual(fixture.shown[1], ['TOAST_IGNORED_WARNINGS_REMOVED', false]);
 });
 
 test('a partly failed bypass removal reports the failure and still re-renders', async () => {

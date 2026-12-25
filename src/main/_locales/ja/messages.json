@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "$OPTION$ について",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "ブロックしきい値を無視"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API キー"
   },
@@ -206,7 +215,7 @@
     "message": "適用"
   },
   "indicatorPartner": {
-    "message": "Osprey の公式パートナー。"
+    "message": "Osprey の公式パートナー"
   },
   "indicatorIpHidden": {
     "message": "Osprey のサーバー経由でチェックされるため、プロバイダーにはあなたの IP アドレスが見えません。"
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "保護はオンです"
   },
-  "statusHeadingNoProviders": {
-    "message": "有効なプロバイダーがありません"
+  "statusHeadingOff": {
+    "message": "保護はオフです"
   },
   "statusIconAltProtected": {
     "message": "保護済み"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey はこのウェブサイトをチェックしています。"
   },
   "siteStatusExcluded": {
     "message": "このウェブサイトは除外しているため、Osprey はチェックしません。"
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "すべて削除"
   },
-  "temporaryBadge": {
-    "message": "一時的"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "この除外は自動的に期限切れになります。"
-  },
   "noTrustedSites": {
     "message": "除外したウェブサイトはまだありません。"
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "除外を削除しました。"
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "無視した警告を削除しました。"
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "無視した警告を削除しました。"
   },
   "toastSettingsImported": {
     "message": "設定をインポートしました。"

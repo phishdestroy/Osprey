@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Σχετικά με $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Παράβλεψη ορίου αποκλεισμού"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "Κλειδί API"
   },
@@ -206,7 +215,7 @@
     "message": "Εφαρμογή"
   },
   "indicatorPartner": {
-    "message": "Επίσημος συνεργάτης του Osprey."
+    "message": "Επίσημος συνεργάτης του Osprey"
   },
   "indicatorIpHidden": {
     "message": "Ελέγχεται μέσω του διακομιστή του Osprey, ώστε ο πάροχος να μη βλέπει τη διεύθυνση IP σας."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Η προστασία είναι ενεργή"
   },
-  "statusHeadingNoProviders": {
-    "message": "Δεν έχει ενεργοποιηθεί κανένας πάροχος"
+  "statusHeadingOff": {
+    "message": "Η προστασία είναι ανενεργή"
   },
   "statusIconAltProtected": {
     "message": "Προστατευμένος"
-  },
-  "siteStatusChecked": {
-    "message": "Το Osprey ελέγχει αυτόν τον ιστότοπο."
   },
   "siteStatusExcluded": {
     "message": "Εξαιρέσατε αυτόν τον ιστότοπο, οπότε το Osprey δεν τον ελέγχει."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Αφαίρεση όλων"
   },
-  "temporaryBadge": {
-    "message": "Προσωρινό"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Αυτή η εξαίρεση λήγει από μόνη της."
-  },
   "noTrustedSites": {
     "message": "Δεν υπάρχουν ακόμη εξαιρούμενοι ιστότοποι."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Η εξαίρεση αφαιρέθηκε."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Η αγνοημένη προειδοποίηση αφαιρέθηκε."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Οι αγνοημένες προειδοποιήσεις αφαιρέθηκαν."
   },
   "toastSettingsImported": {
     "message": "Οι ρυθμίσεις εισήχθησαν."

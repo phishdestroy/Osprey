@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "$OPTION$ 정보",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "차단 임계값 무시"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API 키"
   },
@@ -206,7 +215,7 @@
     "message": "적용"
   },
   "indicatorPartner": {
-    "message": "Osprey 공식 파트너."
+    "message": "Osprey 공식 파트너"
   },
   "indicatorIpHidden": {
     "message": "Osprey 서버를 통해 확인하므로 제공업체에는 사용자의 IP 주소가 보이지 않습니다."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "보호 기능이 켜져 있음"
   },
-  "statusHeadingNoProviders": {
-    "message": "활성화된 공급자 없음"
+  "statusHeadingOff": {
+    "message": "보호 기능이 꺼져 있음"
   },
   "statusIconAltProtected": {
     "message": "보호됨"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey가 이 웹사이트를 확인합니다."
   },
   "siteStatusExcluded": {
     "message": "이 웹사이트를 제외했으므로 Osprey가 확인하지 않습니다."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "모두 제거"
   },
-  "temporaryBadge": {
-    "message": "임시"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "이 제외 항목은 자동으로 만료됩니다."
-  },
   "noTrustedSites": {
     "message": "아직 제외된 웹사이트가 없습니다."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "제외 항목을 제거했습니다."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "무시한 경고를 제거했습니다."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "무시한 경고를 제거했습니다."
   },
   "toastSettingsImported": {
     "message": "설정을 가져왔습니다."

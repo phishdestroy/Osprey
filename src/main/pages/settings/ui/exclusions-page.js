@@ -160,7 +160,7 @@ globalThis.OspreyExclusionsPage = (() => {
         })));
 
         if (results.every(result => result.status === 'fulfilled' && result.value?.ok)) {
-            toast.show(LangUtil.TOAST_EXCLUSION_REMOVED);
+            toast.show(entries.length === 1 ? LangUtil.TOAST_IGNORED_WARNING_REMOVED : LangUtil.TOAST_IGNORED_WARNINGS_REMOVED);
         } else {
             const refused = results.find(result => result.status === 'fulfilled' && result.value?.reason === 'managed');
             showFailure(refused?.value);
@@ -417,20 +417,13 @@ globalThis.OspreyExclusionsPage = (() => {
             }));
         }
 
-        // The badge and Remove stay together at the end edge, and wrap as one on a narrow screen.
-        const trailing = formHelpers.createElement('span', {
-            className: 'excl-entry-trailing'
-        }, formHelpers.createElement('span', {
-            className: 'excl-temp-badge',
-            textContent: LangUtil.TEMPORARY_BADGE,
-            title: LangUtil.TEMPORARY_BADGE_TOOLTIP,
-        }));
-
+        // Remove keeps to the end edge, on its own line too on a narrow screen.
         if (!readOnly) {
-            trailing.appendChild(createRemoveButton(`${entry.name} - ${entry.host}`, () => removeProviderEntries([entry])));
+            row.appendChild(formHelpers.createElement('span', {
+                className: 'excl-entry-trailing'
+            }, createRemoveButton(`${entry.name} - ${entry.host}`, () => removeProviderEntries([entry]))));
         }
 
-        row.appendChild(trailing);
         return row;
     };
 

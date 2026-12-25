@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "关于$OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "忽略拦截阈值"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API 密钥"
   },
@@ -206,7 +215,7 @@
     "message": "应用"
   },
   "indicatorPartner": {
-    "message": "Osprey 官方合作伙伴。"
+    "message": "Osprey 官方合作伙伴"
   },
   "indicatorIpHidden": {
     "message": "通过 Osprey 的服务器检查，因此提供商看不到你的 IP 地址。"
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "保护已开启"
   },
-  "statusHeadingNoProviders": {
-    "message": "未启用任何提供商"
+  "statusHeadingOff": {
+    "message": "保护已关闭"
   },
   "statusIconAltProtected": {
     "message": "受保护"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey 会检查此网站。"
   },
   "siteStatusExcluded": {
     "message": "你已排除此网站，因此 Osprey 不会检查它。"
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "全部移除"
   },
-  "temporaryBadge": {
-    "message": "临时"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "此排除项会自动过期。"
-  },
   "noTrustedSites": {
     "message": "尚无已排除的网站。"
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "已移除排除项。"
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "已移除已忽略的警告。"
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "已移除已忽略的警告。"
   },
   "toastSettingsImported": {
     "message": "设置已导入。"

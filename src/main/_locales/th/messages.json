@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "เกี่ยวกับ $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "ละเว้นเกณฑ์การบล็อก"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "คีย์ API"
   },
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "การป้องกันเปิดอยู่"
   },
-  "statusHeadingNoProviders": {
-    "message": "ไม่มีผู้ให้บริการที่เปิดใช้งาน"
+  "statusHeadingOff": {
+    "message": "การป้องกันปิดอยู่"
   },
   "statusIconAltProtected": {
     "message": "ได้รับการป้องกัน"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey ตรวจสอบเว็บไซต์นี้"
   },
   "siteStatusExcluded": {
     "message": "คุณยกเว้นเว็บไซต์นี้ไว้ Osprey จึงไม่ตรวจสอบ"
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "นำออกทั้งหมด"
   },
-  "temporaryBadge": {
-    "message": "ชั่วคราว"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "การยกเว้นนี้จะหมดอายุเอง"
-  },
   "noTrustedSites": {
     "message": "ยังไม่มีเว็บไซต์ที่ยกเว้น"
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "นำการยกเว้นออกแล้ว"
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "นำคำเตือนที่ถูกเพิกเฉยออกแล้ว"
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "นำคำเตือนที่ถูกเพิกเฉยออกแล้ว"
   },
   "toastSettingsImported": {
     "message": "นำเข้าการตั้งค่าแล้ว"

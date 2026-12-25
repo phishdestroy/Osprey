@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Info zu $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Blockierschwelle ignorieren"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API-Schlüssel"
   },
@@ -206,7 +215,7 @@
     "message": "Anwenden"
   },
   "indicatorPartner": {
-    "message": "Offizieller Osprey-Partner."
+    "message": "Offizieller Osprey-Partner"
   },
   "indicatorIpHidden": {
     "message": "Wird über den Osprey-Server geprüft, sodass der Anbieter Ihre IP-Adresse nicht sieht."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Schutz ist aktiv"
   },
-  "statusHeadingNoProviders": {
-    "message": "Keine Anbieter aktiviert"
+  "statusHeadingOff": {
+    "message": "Schutz ist inaktiv"
   },
   "statusIconAltProtected": {
     "message": "Geschützt"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey prüft diese Website."
   },
   "siteStatusExcluded": {
     "message": "Sie haben diese Website ausgeschlossen, daher prüft Osprey sie nicht."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Alle entfernen"
   },
-  "temporaryBadge": {
-    "message": "Vorübergehend"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Diese Ausnahme läuft von selbst ab."
-  },
   "noTrustedSites": {
     "message": "Noch keine ausgeschlossenen Websites."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Ausnahme entfernt."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Ignorierte Warnung entfernt."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Ignorierte Warnungen entfernt."
   },
   "toastSettingsImported": {
     "message": "Einstellungen importiert."

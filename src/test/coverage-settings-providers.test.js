@@ -47,6 +47,18 @@ class FakeElement extends FakeNode {
         this.id = '';
         this.isConnected = true;
         this.classes = new Set();
+        this.style = {
+            properties: new Map(),
+            setProperty(name, value) {
+                this.properties.set(name, String(value));
+            },
+        };
+        // The box getBoundingClientRect reports; a test sets it to place the element.
+        this.rect = {left: 0, width: 0};
+    }
+
+    getBoundingClientRect() {
+        return this.rect;
     }
 
     get className() {
@@ -251,9 +263,18 @@ const createCountingURL = () => {
 
 const createDocument = (elements = {}) => {
     const dispatched = [];
+    const listeners = [];
     focusState.active = null;
     return {
         dispatched,
+        listeners,
+        addEventListener: (type, listener) => listeners.push({type, listener}),
+        // Calls the document's own listeners for an event that bubbled up to it.
+        fire(type, props = {}) {
+            for (const entry of listeners.filter(item => item.type === type)) {
+                entry.listener({type, ...props});
+            }
+        },
         get activeElement() {
             return focusState.active;
         },
@@ -309,9 +330,27 @@ const createCardFixture = ({
     const toasts = [];
     const opened = [];
     const store = createStore(storeResults);
+    // Timers the test runs by hand: tick(ms) runs every timer due within ms.
+    const timers = {now: 0, next: 1, pending: new Map()};
+    timers.tick = ms => {
+        timers.now += ms;
+        for (const [id, timer] of [...timers.pending]) {
+            if (timer.at <= timers.now) {
+                timers.pending.delete(id);
+                timer.fn();
+            }
+        }
+    };
     const globals = {
         console,
         document,
+        setTimeout: (fn, ms) => {
+            const id = timers.next++;
+            timers.pending.set(id, {fn, at: timers.now + ms});
+            return id;
+        },
+        clearTimeout: id => timers.pending.delete(id),
+        getComputedStyle: element => ({borderLeftWidth: element.borderLeftWidth ?? '1px'}),
         URL: CountingURL,
         Node: FakeNode,
         CustomEvent: FakeCustomEvent,
@@ -322,7 +361,11 @@ const createCardFixture = ({
             getAllDefinitions: () => definitions,
         },
         OspreyProviderStateStore: store,
-        OspreyToast: {show: (message, isError = false) => toasts.push([message, isError])},
+        // Records whether a toast persists only when that differs from the default (errors persist).
+        OspreyToast: {
+            show: (message, isError = false, persist = isError) => toasts.push(persist === isError ?
+                [message, isError] : [message, isError, persist]),
+        },
     };
     if (withLangUtil) {
         globals.LangUtil = createLangUtil();
@@ -340,7 +383,7 @@ const createCardFixture = ({
         load(context, 'pages/settings/ui/provider-list.js');
     }
     return {
-        context, document, toasts, opened, store, errors, warnings, urlCounter: counter,
+        context, document, toasts, opened, store, errors, warnings, timers, urlCounter: counter,
         helpers: context.OspreyFormHelpers,
         card: context.OspreyProviderCard,
         list: context.OspreyProviderList,
@@ -584,7 +627,7 @@ test('built-in card renders header, indicators, website link, and bypass control
     assert.equal(logo.alt, 'providerLogoAlt:Alpha Shield');
     assert.equal(logo.getAttribute('referrerpolicy'), 'no-referrer');
     assert.equal(header.querySelector('.provider-name').textContent, 'Alpha Shield');
-    // Each badge's name and tooltip say what it means, in the same words as the list's legend.
+    // Each badge's name and tooltip say what it means.
     for (const [selector, text] of [['.proxy-badge', 'INDICATOR_IP_HIDDEN'], ['.partner-badge', 'INDICATOR_PARTNER']]) {
         assert.equal(header.querySelector(selector).getAttribute('aria-label'), text);
         assert.equal(header.querySelector(selector).getAttribute('data-tooltip'), text);
@@ -830,7 +873,7 @@ test('block categories render user-visible entries with stored or default values
     ]);
     // A non-boolean stored value falls back to the category default.
     assert.deepEqual(boxes.map(box => box.checked), [true, false, true]);
-    assert.equal(rows[0].querySelector('.provider-option-hint').textContent, 't:adsTip');
+    assert.equal(rows[0].querySelector('.field-tip').textContent, 't:adsTip');
     assert.equal(rows[0].querySelector('.provider-bypass-label-text').textContent, 't:adsLabel');
 
     boxes[1].checked = true;
@@ -839,23 +882,113 @@ test('block categories render user-visible entries with stored or default values
     assert.deepEqual(store.calls, [['setBlockCategory', 'alpha', 'adult', true]]);
 });
 
-test('each provider option shows what it does as visible text tied to its checkbox, not a tooltip', () => {
-    const optionHints = item => item.querySelectorAll('.provider-option').map(option => {
+test('each provider option explains itself in a tooltip behind a help button, as in the Osprey console', () => {
+    const optionHelp = item => item.querySelectorAll('.provider-option').map(option => {
+        // The explanation is no longer printed under the option.
+        assert.equal(option.querySelector('.provider-option-hint'), null);
+        // Not the page's .field-label, which is the API key field's uppercase caption.
+        assert.equal(option.classList.contains('field-label'), false);
         const box = option.querySelector('INPUT');
-        const hint = option.querySelector('.provider-option-hint');
-        assert.equal(option.querySelector('.provider-bypass-row').getAttribute('title'), null);
-        assert.equal(box.getAttribute('aria-describedby'), hint.id);
-        return [box.id, hint.textContent];
+        const help = option.querySelector('.field-help');
+        const tip = option.querySelector('.field-tip');
+        // The button sits beside the label, not in it, so pressing it never toggles the option.
+        assert.equal(help.closest('.provider-bypass-row'), null);
+        assert.equal(help.tagName, 'BUTTON');
+        assert.equal(help.type, 'button');
+        assert.equal(help.disabled, false);
+        assert.equal(help.getAttribute('aria-controls'), tip.id);
+        assert.equal(help.getAttribute('aria-expanded'), 'false');
+        assert.equal(tip.getAttribute('role'), 'tooltip');
+        assert.equal(tip.hidden, true);
+        assert.equal(box.getAttribute('aria-describedby'), tip.id);
+        return [box.id, help.getAttribute('aria-label'), tip.textContent];
     });
     const definition = builtIn({blockCategories: [{key: 'ads', label: 'adsLabel', tooltip: 'adsTip'}]});
 
+    // Locked options still explain themselves: only the checkbox is disabled.
     for (const runtime of [null, {effectiveState: {app: {lockProviderSettings: true}}}]) {
         const {card} = createCardFixture();
-        assert.deepEqual(optionHints(card.buildProviderCard(definition, {}, runtime)), [
-            ['bypass-threshold-alpha', 'BYPASS_BLOCKING_THRESHOLD_TOOLTIP'],
-            ['block-category-alpha-ads', 't:adsTip'],
+        assert.deepEqual(optionHelp(card.buildProviderCard(definition, {}, runtime)), [
+            ['bypass-threshold-alpha', 'optionHelpLabel:BYPASS_BLOCKING_THRESHOLD', 'BYPASS_BLOCKING_THRESHOLD_TOOLTIP'],
+            ['block-category-alpha-ads', 'optionHelpLabel:t:adsLabel', 't:adsTip'],
         ]);
     }
+});
+
+test('an option tooltip opens on focus, click, or a resting pointer, and closes on blur, leaving, or Escape', () => {
+    const {card, document, timers} = createCardFixture();
+    const item = card.buildProviderCard(builtIn({blockCategories: [{key: 'ads', label: 'l', tooltip: 't'}]}), {});
+    const [first, second] = item.querySelectorAll('.provider-option');
+    const help = first.querySelector('.field-help');
+    const tip = first.querySelector('.field-tip');
+    const label = first.querySelector('.provider-bypass-row');
+    const isOpen = () => [tip.hidden === false, help.getAttribute('aria-expanded')];
+
+    // Focus opens it at once, with its arrow under the icon's center; blur closes it.
+    help.rect = {left: 130, width: 24};
+    tip.rect = {left: 100, width: 200};
+    help.focus();
+    help.fire('focus');
+    assert.deepEqual(isOpen(), [true, 'true']);
+    assert.equal(tip.style.properties.get('--tip-arrow-x'), '41px');
+    focusState.active = null;
+    help.fire('blur');
+    assert.deepEqual(isOpen(), [false, 'false']);
+    // A border width that does not parse counts as none.
+    tip.borderLeftWidth = '';
+    help.fire('click');
+    assert.equal(tip.style.properties.get('--tip-arrow-x'), '42px');
+    help.fire('blur');
+
+    // A pointer opens it only after resting 300ms; passing over it never flashes it open.
+    help.fire('mouseenter');
+    timers.tick(299);
+    assert.deepEqual(isOpen(), [false, 'false']);
+    help.fire('mouseleave', {relatedTarget: label});
+    timers.tick(10);
+    assert.deepEqual(isOpen(), [false, 'false']);
+    help.fire('mouseenter');
+    timers.tick(300);
+    assert.deepEqual(isOpen(), [true, 'true']);
+    // Entering again while open starts no second timer.
+    help.fire('mouseenter');
+    assert.equal(timers.pending.size, 0);
+
+    // It stays open while the pointer moves onto the tooltip, and closes once it leaves both.
+    help.fire('mouseleave', {relatedTarget: tip});
+    assert.deepEqual(isOpen(), [true, 'true']);
+    tip.fire('mouseleave', {relatedTarget: help});
+    assert.deepEqual(isOpen(), [true, 'true']);
+    tip.fire('mouseleave', {relatedTarget: label});
+    assert.deepEqual(isOpen(), [false, 'false']);
+
+    // A focused button keeps its tooltip open when the pointer leaves; leaving the window closes the rest.
+    help.focus();
+    help.fire('focus');
+    help.fire('mouseleave', {relatedTarget: null});
+    assert.deepEqual(isOpen(), [true, 'true']);
+    focusState.active = null;
+    help.fire('mouseleave', {relatedTarget: null});
+    assert.deepEqual(isOpen(), [false, 'false']);
+
+    // A click opens it at once, even with a hover timer running.
+    help.fire('mouseenter');
+    help.fire('click');
+    assert.deepEqual(isOpen(), [true, 'true']);
+    assert.equal(timers.pending.size, 0);
+
+    // Escape closes every open tooltip; other keys leave them open.
+    const otherHelp = second.querySelector('.field-help');
+    otherHelp.fire('click');
+    document.fire('keydown', {key: 'Enter'});
+    assert.deepEqual(isOpen(), [true, 'true']);
+    document.fire('keydown', {key: 'Escape'});
+    assert.deepEqual(isOpen(), [false, 'false']);
+    assert.equal(otherHelp.getAttribute('aria-expanded'), 'false');
+    assert.equal(second.querySelector('.field-tip').hidden, true);
+    // One Escape listener serves every card the page builds.
+    card.buildProviderCard(builtIn({id: 'beta'}), {});
+    assert.equal(document.listeners.filter(entry => entry.type === 'keydown').length, 1);
 });
 
 test('block category change reverts and reports when saving fails', async () => {
@@ -1326,27 +1459,13 @@ test('the provider list explains the blocking threshold under its label', () => 
     assert.equal(section.children[0].tagName, 'H2');
 });
 
-test('the provider list explains its badges in a visible legend, for the badges its cards show', () => {
-    const legendOf = definitions => {
-        const {list, container} = createListFixture({definitions});
-        list.render({providers: {}, app: {}}, {effectiveState: {app: {}}});
-        const legend = container.querySelector('.badge-legend');
-        return legend && legend.children.map(item => {
-            const icon = item.children[0];
-            return [['proxy-badge', 'partner-badge'].find(name => icon.classList.contains(name)),
-                icon.getAttribute('aria-hidden'), item.children[1].textContent];
-        });
-    };
+test('the provider list has no badge legend; each badge explains itself on hover or focus', () => {
+    const {list, container} = createListFixture({definitions: [builtIn({tags: ['proxy', 'partner']}), direct()]});
+    list.render({providers: {}, app: {}}, {effectiveState: {app: {}}});
 
-    // Without hovering or focusing a badge, the list says what the shield and the star mean.
-    assert.deepEqual(legendOf([builtIn({tags: ['proxy', 'partner']}), direct()]), [
-        ['proxy-badge', 'true', 'INDICATOR_IP_HIDDEN'],
-        ['partner-badge', 'true', 'INDICATOR_PARTNER'],
-    ]);
-    // A badge no card shows is not explained.
-    assert.deepEqual(legendOf([builtIn({tags: ['proxy']}), direct({tags: ['proxy']})]),
-        [['proxy-badge', 'true', 'INDICATOR_IP_HIDDEN']]);
-    assert.equal(legendOf([builtIn({tags: 'proxy'}), direct()]), null);
+    assert.equal(container.querySelector('.badge-legend'), null);
+    assert.equal(container.querySelector('.legend-icon'), null);
+    // Each card's badges keep their name and tooltip ('built-in card renders header, indicators, ...').
 });
 
 test('render marks providers locked under disable-all and without provider state', () => {
@@ -1392,7 +1511,8 @@ test('master toggle enables and disables all providers by click and keyboard', a
     toggle.fire('click');
     await settle();
     assert.deepEqual(store.calls, [['setDisableAllProviders', true]]);
-    assert.deepEqual(toasts, [['TOAST_ALL_PROVIDERS_DISABLED', true]]);
+    // Red, since protection is now off, but it reports a change that worked, so it fades on its own.
+    assert.deepEqual(toasts, [['TOAST_ALL_PROVIDERS_DISABLED', true, false]]);
     assert.deepEqual(document.dispatched, ['osprey:settings-changed']);
 
     toggle.classList.add('on');

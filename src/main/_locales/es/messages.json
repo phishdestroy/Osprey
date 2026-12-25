@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Acerca de $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Ignorar el umbral de bloqueo"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "Clave de API"
   },
@@ -206,7 +215,7 @@
     "message": "Aplicar"
   },
   "indicatorPartner": {
-    "message": "Socio oficial de Osprey."
+    "message": "Socio oficial de Osprey"
   },
   "indicatorIpHidden": {
     "message": "Se comprueba a través del servidor de Osprey, así que el proveedor no ve tu dirección IP."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "La protección está activada"
   },
-  "statusHeadingNoProviders": {
-    "message": "Ningún proveedor activado"
+  "statusHeadingOff": {
+    "message": "La protección está desactivada"
   },
   "statusIconAltProtected": {
     "message": "Protegido"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey comprueba este sitio web."
   },
   "siteStatusExcluded": {
     "message": "Excluiste este sitio web, así que Osprey no lo comprueba."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Quitar todo"
   },
-  "temporaryBadge": {
-    "message": "Temporal"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Esta exclusión caduca por sí sola."
-  },
   "noTrustedSites": {
     "message": "Aún no hay sitios web excluidos."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Exclusión eliminada."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Advertencia ignorada eliminada."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Advertencias ignoradas eliminadas."
   },
   "toastSettingsImported": {
     "message": "Configuración importada."

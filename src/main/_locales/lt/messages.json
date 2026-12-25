@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Apie parinktį „$OPTION$“",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Nepaisyti blokavimo slenksčio"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API raktas"
   },
@@ -206,7 +215,7 @@
     "message": "Taikyti"
   },
   "indicatorPartner": {
-    "message": "Oficialus Osprey partneris."
+    "message": "Oficialus Osprey partneris"
   },
   "indicatorIpHidden": {
     "message": "Tikrinama per Osprey serverį, todėl tiekėjas nemato jūsų IP adreso."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Apsauga įjungta"
   },
-  "statusHeadingNoProviders": {
-    "message": "Nėra įjungtų tiekėjų"
+  "statusHeadingOff": {
+    "message": "Apsauga išjungta"
   },
   "statusIconAltProtected": {
     "message": "Apsaugota"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey tikrina šią svetainę."
   },
   "siteStatusExcluded": {
     "message": "Šią svetainę išskyrėte, todėl Osprey jos netikrina."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Pašalinti viską"
   },
-  "temporaryBadge": {
-    "message": "Laikina"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Ši išimtis baigia galioti savaime."
-  },
   "noTrustedSites": {
     "message": "Kol kas nėra išskirtų svetainių."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Išimtis pašalinta."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Nepaisytas įspėjimas pašalintas."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Nepaisyti įspėjimai pašalinti."
   },
   "toastSettingsImported": {
     "message": "Nustatymai importuoti."

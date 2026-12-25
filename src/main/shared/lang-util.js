@@ -66,9 +66,8 @@
         VERSION: 'version',
         PRIVACY_POLICY: 'privacyPolicy',
         STATUS_HEADING_ON: 'statusHeadingOn',
-        STATUS_HEADING_NO_PROVIDERS: 'statusHeadingNoProviders',
+        STATUS_HEADING_OFF: 'statusHeadingOff',
         STATUS_ICON_ALT_PROTECTED: 'statusIconAltProtected',
-        SITE_STATUS_CHECKED: 'siteStatusChecked',
         SITE_STATUS_EXCLUDED: 'siteStatusExcluded',
         SITE_STATUS_ADMIN_ALLOWED: 'siteStatusAdminAllowed',
         SITE_STATUS_INTERNAL: 'siteStatusInternal',
@@ -162,8 +161,6 @@
         ADD_SITE_ARIA_LABEL: 'addSiteAriaLabel',
         REMOVE_EXCLUSION_LABEL: 'removeExclusionLabel',
         REMOVE_ALL_FOR_SITE: 'removeAllForSite',
-        TEMPORARY_BADGE: 'temporaryBadge',
-        TEMPORARY_BADGE_TOOLTIP: 'temporaryBadgeTooltip',
         NO_TRUSTED_SITES: 'noTrustedSites',
         NO_BYPASSES: 'noBypasses',
         EXCLUSIONS_LOCKED_NOTE: 'exclusionsLockedNote',
@@ -171,6 +168,8 @@
         MANAGED_BLOCKLIST_NAME: 'managedBlocklistName',
         EXCLUSIONS_LOAD_ERROR: 'exclusionsLoadError',
         TOAST_EXCLUSION_REMOVED: 'toastExclusionRemoved',
+        TOAST_IGNORED_WARNING_REMOVED: 'toastIgnoredWarningRemoved',
+        TOAST_IGNORED_WARNINGS_REMOVED: 'toastIgnoredWarningsRemoved',
         TOAST_EXCLUSION_INVALID: 'toastExclusionInvalid',
     };
 

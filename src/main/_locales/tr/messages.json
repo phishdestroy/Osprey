@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "$OPTION$ hakkında",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Engelleme eşiğini yoksay"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API anahtarı"
   },
@@ -206,7 +215,7 @@
     "message": "Uygula"
   },
   "indicatorPartner": {
-    "message": "Resmi Osprey ortağı."
+    "message": "Resmi Osprey ortağı"
   },
   "indicatorIpHidden": {
     "message": "Osprey sunucusu üzerinden kontrol edilir, bu yüzden sağlayıcı IP adresinizi görmez."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Koruma açık"
   },
-  "statusHeadingNoProviders": {
-    "message": "Etkin sağlayıcı yok"
+  "statusHeadingOff": {
+    "message": "Koruma kapalı"
   },
   "statusIconAltProtected": {
     "message": "Korunuyor"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey bu web sitesini kontrol ediyor."
   },
   "siteStatusExcluded": {
     "message": "Bu web sitesini hariç tuttunuz, bu yüzden Osprey kontrol etmiyor."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Tümünü kaldır"
   },
-  "temporaryBadge": {
-    "message": "Geçici"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Bu istisna kendiliğinden sona erer."
-  },
   "noTrustedSites": {
     "message": "Henüz hariç tutulan web sitesi yok."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "İstisna kaldırıldı."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Yoksayılan uyarı kaldırıldı."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Yoksayılan uyarılar kaldırıldı."
   },
   "toastSettingsImported": {
     "message": "Ayarlar içe aktarıldı."

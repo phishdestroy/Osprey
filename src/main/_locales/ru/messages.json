@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "О параметре «$OPTION$»",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Игнорировать порог блокировки"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "Ключ API"
   },
@@ -206,7 +215,7 @@
     "message": "Применить"
   },
   "indicatorPartner": {
-    "message": "Официальный партнёр Osprey."
+    "message": "Официальный партнёр Osprey"
   },
   "indicatorIpHidden": {
     "message": "Проверяется через сервер Osprey, поэтому поставщик не видит ваш IP-адрес."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Защита включена"
   },
-  "statusHeadingNoProviders": {
-    "message": "Нет включённых поставщиков"
+  "statusHeadingOff": {
+    "message": "Защита выключена"
   },
   "statusIconAltProtected": {
     "message": "Защищено"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey проверяет этот сайт."
   },
   "siteStatusExcluded": {
     "message": "Вы исключили этот сайт, поэтому Osprey его не проверяет."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Удалить все"
   },
-  "temporaryBadge": {
-    "message": "Временное"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Это исключение истекает само по себе."
-  },
   "noTrustedSites": {
     "message": "Исключённых сайтов пока нет."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Исключение удалено."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Проигнорированное предупреждение удалено."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Проигнорированные предупреждения удалены."
   },
   "toastSettingsImported": {
     "message": "Настройки импортированы."

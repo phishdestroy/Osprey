@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Về $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Bỏ qua ngưỡng chặn"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "Khóa API"
   },
@@ -206,7 +215,7 @@
     "message": "Áp dụng"
   },
   "indicatorPartner": {
-    "message": "Đối tác chính thức của Osprey."
+    "message": "Đối tác chính thức của Osprey"
   },
   "indicatorIpHidden": {
     "message": "Được kiểm tra qua máy chủ của Osprey, nên nhà cung cấp không thấy địa chỉ IP của bạn."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Đã bật bảo vệ"
   },
-  "statusHeadingNoProviders": {
-    "message": "Không có nhà cung cấp nào được bật"
+  "statusHeadingOff": {
+    "message": "Đã tắt bảo vệ"
   },
   "statusIconAltProtected": {
     "message": "Được bảo vệ"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey kiểm tra trang web này."
   },
   "siteStatusExcluded": {
     "message": "Bạn đã loại trừ trang web này nên Osprey không kiểm tra."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Xóa tất cả"
   },
-  "temporaryBadge": {
-    "message": "Tạm thời"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Mục loại trừ này sẽ tự hết hạn."
-  },
   "noTrustedSites": {
     "message": "Chưa có trang web nào bị loại trừ."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Đã xóa mục loại trừ."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Đã xóa cảnh báo đã bỏ qua."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Đã xóa cảnh báo đã bỏ qua."
   },
   "toastSettingsImported": {
     "message": "Đã nhập cài đặt."

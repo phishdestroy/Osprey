@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Om $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Ignorer blokkeringsterskel"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API-nøkkel"
   },
@@ -206,7 +215,7 @@
     "message": "Bruk"
   },
   "indicatorPartner": {
-    "message": "Offisiell Osprey-partner."
+    "message": "Offisiell Osprey-partner"
   },
   "indicatorIpHidden": {
     "message": "Sjekkes via Ospreys server, så leverandøren ser ikke IP-adressen din."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Beskyttelse er på"
   },
-  "statusHeadingNoProviders": {
-    "message": "Ingen leverandører aktivert"
+  "statusHeadingOff": {
+    "message": "Beskyttelse er av"
   },
   "statusIconAltProtected": {
     "message": "Beskyttet"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey sjekker dette nettstedet."
   },
   "siteStatusExcluded": {
     "message": "Du har ekskludert dette nettstedet, så Osprey sjekker det ikke."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Fjern alle"
   },
-  "temporaryBadge": {
-    "message": "Midlertidig"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Dette unntaket utløper av seg selv."
-  },
   "noTrustedSites": {
     "message": "Ingen ekskluderte nettsteder ennå."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Unntak fjernet."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Ignorert advarsel fjernet."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Ignorerte advarsler fjernet."
   },
   "toastSettingsImported": {
     "message": "Innstillinger importert."

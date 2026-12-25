@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Over $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Blokkeerdrempel negeren"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API-sleutel"
   },
@@ -206,7 +215,7 @@
     "message": "Toepassen"
   },
   "indicatorPartner": {
-    "message": "Officiële partner van Osprey."
+    "message": "Officiële partner van Osprey"
   },
   "indicatorIpHidden": {
     "message": "Gecontroleerd via de server van Osprey, dus de provider ziet je IP-adres niet."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Bescherming staat aan"
   },
-  "statusHeadingNoProviders": {
-    "message": "Geen providers ingeschakeld"
+  "statusHeadingOff": {
+    "message": "Bescherming staat uit"
   },
   "statusIconAltProtected": {
     "message": "Beschermd"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey controleert deze website."
   },
   "siteStatusExcluded": {
     "message": "Je hebt deze website uitgesloten, dus Osprey controleert hem niet."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Alles verwijderen"
   },
-  "temporaryBadge": {
-    "message": "Tijdelijk"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Deze uitzondering verloopt vanzelf."
-  },
   "noTrustedSites": {
     "message": "Nog geen uitgesloten websites."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Uitzondering verwijderd."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Genegeerde waarschuwing verwijderd."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Genegeerde waarschuwingen verwijderd."
   },
   "toastSettingsImported": {
     "message": "Instellingen geïmporteerd."

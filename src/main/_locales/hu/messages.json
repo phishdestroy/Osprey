@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Tudnivalók: $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Blokkolási küszöb figyelmen kívül hagyása"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API-kulcs"
   },
@@ -206,7 +215,7 @@
     "message": "Alkalmaz"
   },
   "indicatorPartner": {
-    "message": "Az Osprey hivatalos partnere."
+    "message": "Az Osprey hivatalos partnere"
   },
   "indicatorIpHidden": {
     "message": "Az Osprey szerverén keresztül ellenőrizve, így a szolgáltató nem látja az ön IP-címét."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "A védelem be van kapcsolva"
   },
-  "statusHeadingNoProviders": {
-    "message": "Nincs engedélyezett szolgáltató"
+  "statusHeadingOff": {
+    "message": "A védelem ki van kapcsolva"
   },
   "statusIconAltProtected": {
     "message": "Védve"
-  },
-  "siteStatusChecked": {
-    "message": "Az Osprey ellenőrzi ezt a webhelyet."
   },
   "siteStatusExcluded": {
     "message": "Ezt a webhelyet kizárta, ezért az Osprey nem ellenőrzi."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Összes eltávolítása"
   },
-  "temporaryBadge": {
-    "message": "Ideiglenes"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Ez a kivétel magától lejár."
-  },
   "noTrustedSites": {
     "message": "Még nincsenek kizárt webhelyek."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Kivétel eltávolítva."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Figyelmen kívül hagyott figyelmeztetés eltávolítva."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Figyelmen kívül hagyott figyelmeztetések eltávolítva."
   },
   "toastSettingsImported": {
     "message": "Beállítások importálva."

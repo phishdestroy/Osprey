@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "حول $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "تجاهل حد الحظر"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "مفتاح API"
   },
@@ -206,7 +215,7 @@
     "message": "تطبيق"
   },
   "indicatorPartner": {
-    "message": "شريك رسمي لـ Osprey."
+    "message": "شريك رسمي لـ Osprey"
   },
   "indicatorIpHidden": {
     "message": "يُفحص عبر خادم Osprey، لذا لا يرى المزوّد عنوان IP الخاص بك."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "الحماية مفعّلة"
   },
-  "statusHeadingNoProviders": {
-    "message": "لا يوجد مزوّدون مفعّلون"
+  "statusHeadingOff": {
+    "message": "الحماية متوقفة"
   },
   "statusIconAltProtected": {
     "message": "محمي"
-  },
-  "siteStatusChecked": {
-    "message": "يفحص Osprey هذا الموقع."
   },
   "siteStatusExcluded": {
     "message": "لقد استثنيت هذا الموقع، لذا لا يفحصه Osprey."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "إزالة الكل"
   },
-  "temporaryBadge": {
-    "message": "مؤقت"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "ينتهي هذا الاستثناء تلقائيًا."
-  },
   "noTrustedSites": {
     "message": "لا توجد مواقع مستثناة بعد."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "تمت إزالة الاستثناء."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "تمت إزالة التحذير المتجاهَل."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "تمت إزالة التحذيرات المتجاهَلة."
   },
   "toastSettingsImported": {
     "message": "تم استيراد الإعدادات."

@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Om $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Ignorera blockeringströskel"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API-nyckel"
   },
@@ -206,7 +215,7 @@
     "message": "Tillämpa"
   },
   "indicatorPartner": {
-    "message": "Officiell Osprey-partner."
+    "message": "Officiell Osprey-partner"
   },
   "indicatorIpHidden": {
     "message": "Kontrolleras via Ospreys server, så leverantören ser inte din IP-adress."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Skyddet är på"
   },
-  "statusHeadingNoProviders": {
-    "message": "Inga leverantörer aktiverade"
+  "statusHeadingOff": {
+    "message": "Skyddet är av"
   },
   "statusIconAltProtected": {
     "message": "Skyddad"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey kontrollerar den här webbplatsen."
   },
   "siteStatusExcluded": {
     "message": "Du har undantagit den här webbplatsen, så Osprey kontrollerar den inte."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Ta bort alla"
   },
-  "temporaryBadge": {
-    "message": "Tillfällig"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Det här undantaget upphör att gälla av sig självt."
-  },
   "noTrustedSites": {
     "message": "Inga undantagna webbplatser ännu."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Undantag borttaget."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Ignorerad varning borttagen."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Ignorerade varningar borttagna."
   },
   "toastSettingsImported": {
     "message": "Inställningar importerade."

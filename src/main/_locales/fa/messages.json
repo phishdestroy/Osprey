@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "درباره $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "نادیده گرفتن آستانه مسدودسازی"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "کلید API"
   },
@@ -206,7 +215,7 @@
     "message": "اعمال"
   },
   "indicatorPartner": {
-    "message": "شریک رسمی Osprey."
+    "message": "شریک رسمی Osprey"
   },
   "indicatorIpHidden": {
     "message": "از طریق سرور Osprey بررسی می‌شود، بنابراین ارائه‌دهنده نشانی IP شما را نمی‌بیند."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "محافظت روشن است"
   },
-  "statusHeadingNoProviders": {
-    "message": "هیچ ارائه‌دهنده‌ای فعال نیست"
+  "statusHeadingOff": {
+    "message": "محافظت خاموش است"
   },
   "statusIconAltProtected": {
     "message": "محافظت‌شده"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey این وب‌سایت را بررسی می‌کند."
   },
   "siteStatusExcluded": {
     "message": "شما این وب‌سایت را مستثنا کرده‌اید، پس Osprey آن را بررسی نمی‌کند."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "حذف همه"
   },
-  "temporaryBadge": {
-    "message": "موقت"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "این استثنا خودبه‌خود منقضی می‌شود."
-  },
   "noTrustedSites": {
     "message": "هنوز هیچ وب‌سایت مستثنایی وجود ندارد."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "استثنا حذف شد."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "هشدار نادیده‌گرفته‌شده حذف شد."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "هشدارهای نادیده‌گرفته‌شده حذف شدند."
   },
   "toastSettingsImported": {
     "message": "تنظیمات وارد شد."

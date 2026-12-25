@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "O opciji $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Zanemari prag blokiranja"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API ključ"
   },
@@ -206,7 +215,7 @@
     "message": "Primijeni"
   },
   "indicatorPartner": {
-    "message": "Službeni partner Ospreyja."
+    "message": "Službeni partner Ospreyja"
   },
   "indicatorIpHidden": {
     "message": "Provjerava se preko Ospreyjeva poslužitelja, pa pružatelj ne vidi vašu IP adresu."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Zaštita je uključena"
   },
-  "statusHeadingNoProviders": {
-    "message": "Nijedan pružatelj nije omogućen"
+  "statusHeadingOff": {
+    "message": "Zaštita je isključena"
   },
   "statusIconAltProtected": {
     "message": "Zaštićeno"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey provjerava ovu web-stranicu."
   },
   "siteStatusExcluded": {
     "message": "Isključili ste ovu web-stranicu, pa je Osprey ne provjerava."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Ukloni sve"
   },
-  "temporaryBadge": {
-    "message": "Privremeno"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Ova iznimka istječe sama od sebe."
-  },
   "noTrustedSites": {
     "message": "Još nema isključenih web-stranica."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Iznimka uklonjena."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Zanemareno upozorenje uklonjeno."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Zanemarena upozorenja uklonjena."
   },
   "toastSettingsImported": {
     "message": "Postavke uvezene."

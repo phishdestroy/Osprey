@@ -175,6 +175,15 @@
       }
     }
   },
+  "optionHelpLabel": {
+    "message": "Tietoja: $OPTION$",
+    "placeholders": {
+      "option": {
+        "content": "$1",
+        "example": "Ohita estokynnys"
+      }
+    }
+  },
   "fieldLabelApiKey": {
     "message": "API-avain"
   },
@@ -206,7 +215,7 @@
     "message": "Käytä"
   },
   "indicatorPartner": {
-    "message": "Ospreyn virallinen kumppani."
+    "message": "Ospreyn virallinen kumppani"
   },
   "indicatorIpHidden": {
     "message": "Tarkistetaan Ospreyn palvelimen kautta, joten palveluntarjoaja ei näe IP-osoitettasi."
@@ -244,14 +253,11 @@
   "statusHeadingOn": {
     "message": "Suojaus on käytössä"
   },
-  "statusHeadingNoProviders": {
-    "message": "Ei käytössä olevia tarjoajia"
+  "statusHeadingOff": {
+    "message": "Suojaus ei ole käytössä"
   },
   "statusIconAltProtected": {
     "message": "Suojattu"
-  },
-  "siteStatusChecked": {
-    "message": "Osprey tarkistaa tämän sivuston."
   },
   "siteStatusExcluded": {
     "message": "Olet sulkenut tämän sivuston pois, joten Osprey ei tarkista sitä."
@@ -336,12 +342,6 @@
   "removeAllForSite": {
     "message": "Poista kaikki"
   },
-  "temporaryBadge": {
-    "message": "Väliaikainen"
-  },
-  "temporaryBadgeTooltip": {
-    "message": "Tämä poikkeus vanhenee itsestään."
-  },
   "noTrustedSites": {
     "message": "Ei vielä poissuljettuja sivustoja."
   },
@@ -378,6 +378,12 @@
   },
   "toastExclusionRemoved": {
     "message": "Poikkeus poistettu."
+  },
+  "toastIgnoredWarningRemoved": {
+    "message": "Ohitettu varoitus poistettu."
+  },
+  "toastIgnoredWarningsRemoved": {
+    "message": "Ohitetut varoitukset poistettu."
   },
   "toastSettingsImported": {
     "message": "Asetukset tuotu."
